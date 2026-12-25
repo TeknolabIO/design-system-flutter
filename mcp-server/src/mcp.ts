@@ -19,7 +19,16 @@ export interface Catalog {
   packages: CatalogPackage[];
 }
 
-const here = dirname(fileURLToPath(import.meta.url));
+export const MAX_BODY_BYTES = 256 * 1024;
+export const SUPPORTED_PROTOCOL_VERSIONS = ["2025-03-26", "2025-06-18", "2025-11-25"] as const;
+export const LATEST_PROTOCOL_VERSION = "2025-11-25";
+const CALL_TIMEOUT_MS = 3000;
+const MAX_CONCURRENT = 16;
+
+// Works for both the ESM build (tsc) and the CommonJS Lambda bundle (esbuild).
+declare const __dirname: string | undefined;
+const here: string =
+  typeof __dirname === "string" ? __dirname : dirname(fileURLToPath(import.meta.url));
 
 export function contentRoot(): string {
   if (process.env.DS_CONTENT_ROOT) return resolve(process.env.DS_CONTENT_ROOT);
@@ -55,11 +64,61 @@ function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(left, right);
 }
 
-export function authorize(header: string | undefined): boolean {
-  const expected = process.env.MCP_BEARER_TOKEN ?? "";
-  if (!expected) return false;
-  if (!header || !header.startsWith("Bearer ")) return false;
-  return safeEqual(header.slice("Bearer ".length), expected);
+// ---------------------------------------------------------------------------
+// Bearer token source: SSM SecureString (cached per cold start), falling back
+// to MCP_BEARER_TOKEN for local development. Fail-closed when neither works.
+// ---------------------------------------------------------------------------
+
+type TokenState = { configured: true; token: string } | { configured: false };
+
+let cachedToken: Promise<TokenState> | undefined;
+
+async function fetchSsmParameter(name: string): Promise<string> {
+  const mod = (await import("@aws-sdk/client-ssm")) as typeof import("@aws-sdk/client-ssm");
+  const client = new mod.SSMClient({});
+  try {
+    const out = await client.send(new mod.GetParameterCommand({ Name: name, WithDecryption: true }));
+    return out.Parameter?.Value ?? "";
+  } finally {
+    client.destroy();
+  }
+}
+
+async function loadToken(): Promise<TokenState> {
+  const paramName = (process.env.MCP_BEARER_TOKEN_SSM_PARAM ?? "").trim();
+  if (paramName) {
+    try {
+      const value = (await fetchSsmParameter(paramName)).trim();
+      if (value) return { configured: true, token: value };
+      console.error("bearer token parameter is empty");
+    } catch (error) {
+      const name = error instanceof Error ? error.name : "Error";
+      console.error("failed to load bearer token parameter: " + name);
+    }
+    // Do not cache failures so a transient SSM error can recover on the next call.
+    cachedToken = undefined;
+    return { configured: false };
+  }
+  const local = (process.env.MCP_BEARER_TOKEN ?? "").trim();
+  if (local) return { configured: true, token: local };
+  cachedToken = undefined;
+  return { configured: false };
+}
+
+export function getTokenState(): Promise<TokenState> {
+  if (!cachedToken) cachedToken = loadToken();
+  return cachedToken;
+}
+
+export function resetTokenCacheForTests(): void {
+  cachedToken = undefined;
+}
+
+function bearerFromHeader(header: string | undefined): string | null {
+  if (!header) return null;
+  const match = /^Bearer\s+(.+)$/i.exec(header.trim());
+  if (!match) return null;
+  return match[1].trim();
 }
 
 function textResult(text: string) {
@@ -254,19 +313,28 @@ interface RpcRequest {
   params?: Record<string, unknown>;
 }
 
+function negotiateProtocol(params: Record<string, unknown> | undefined): string {
+  const requested = params?.protocolVersion;
+  if (typeof requested === "string" && (SUPPORTED_PROTOCOL_VERSIONS as readonly string[]).includes(requested)) {
+    return requested;
+  }
+  return LATEST_PROTOCOL_VERSION;
+}
+
 export function handleRpc(catalog: Catalog, message: RpcRequest) {
   const id = message.id ?? null;
   const method = message.method ?? "";
-  if (method.startsWith("notifications/")) return null;
   try {
     if (method === "initialize") {
       return {
         jsonrpc: "2.0",
         id,
         result: {
-          protocolVersion: "2025-03-26",
+          protocolVersion: negotiateProtocol(message.params),
           capabilities: { tools: {}, resources: {} },
-          serverInfo: { name: catalog.name, version: "0.1.0" },
+          serverInfo: { name: catalog.name, version: "0.2.0" },
+          instructions:
+            "Read-only " + catalog.name + " design system. Start with get_agents_md, then list_tiers and list_skills.",
         },
       };
     }
@@ -304,14 +372,14 @@ function normalizePath(url: string): string {
   return path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path;
 }
 
-export function isHealthPath(path: string): boolean {
+export function isHealthPath(path: string, endpoint: string): boolean {
   const normalized = normalizePath(path);
-  return normalized === "/health" || normalized.endsWith("/health");
+  return normalized === "/health" || normalized === endpoint + "/health";
 }
 
 export function isMcpPath(path: string, endpoint: string): boolean {
   const normalized = normalizePath(path);
-  return normalized === "/" || normalized === endpoint || normalized.endsWith(endpoint);
+  return normalized === "/" || normalized === endpoint || normalized === endpoint + "/mcp";
 }
 
 export interface HttpResult {
@@ -320,74 +388,146 @@ export interface HttpResult {
   body: string;
 }
 
-export function handleHttp(
+const SECURITY_HEADERS: Record<string, string> = {
+  "cache-control": "no-store",
+  "x-content-type-options": "nosniff",
+};
+
+function json(status: number, payload: unknown, extra: Record<string, string> = {}): HttpResult {
+  return {
+    status,
+    headers: { ...SECURITY_HEADERS, "content-type": "application/json", ...extra },
+    body: JSON.stringify(payload),
+  };
+}
+
+function rpcError(status: number, code: number, message: string, extra: Record<string, string> = {}): HttpResult {
+  return json(status, { jsonrpc: "2.0", id: null, error: { code, message } }, extra);
+}
+
+function unauthorized(): HttpResult {
+  return json(401, { error: "Unauthorized" }, { "www-authenticate": 'Bearer realm="mcp"' });
+}
+
+function acceptsJson(accept: string | undefined): boolean {
+  if (!accept || accept.trim() === "") return true;
+  const lower = accept.toLowerCase();
+  return lower.includes("application/json") || lower.includes("text/event-stream") || lower.includes("*/*");
+}
+
+function originAllowed(headers: Record<string, string | undefined>): boolean {
+  const origin = headers.origin;
+  if (!origin) return true;
+  const allowed = (process.env.MCP_ALLOWED_ORIGINS ?? "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  if (allowed.includes(origin)) return true;
+  try {
+    const parsed = new URL(origin);
+    const host = headers.host ?? headers[":authority"] ?? "";
+    return host !== "" && parsed.host.toLowerCase() === host.toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
+let activeCalls = 0;
+
+export async function handleHttp(
   catalog: Catalog,
   method: string,
   url: string,
-  headers: Record<string, string | undefined>,
-  body: string,
-): HttpResult {
-  if (method === "GET" && isHealthPath(url)) {
-    return {
-      status: 200,
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ok: true, service: catalog.name }),
-    };
+  rawHeaders: Record<string, string | undefined>,
+  body: string | Buffer,
+): Promise<HttpResult> {
+  const headers: Record<string, string | undefined> = {};
+  for (const [key, value] of Object.entries(rawHeaders)) headers[key.toLowerCase()] = value;
+  const upperMethod = method.toUpperCase();
+
+  if (upperMethod === "GET" && isHealthPath(url, catalog.endpoint)) {
+    return json(200, { ok: true, service: catalog.name });
   }
   if (!isMcpPath(url, catalog.endpoint)) {
-    return {
-      status: 404,
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ error: "Not found" }),
-    };
-  }
-  const auth = headers.authorization ?? headers.Authorization;
-  if (!authorize(auth)) {
-    return {
-      status: 401,
-      headers: { "content-type": "application/json", "www-authenticate": "Bearer" },
-      body: JSON.stringify({ error: "Unauthorized" }),
-    };
-  }
-  if (method === "GET") {
-    return {
-      status: 405,
-      headers: { "content-type": "application/json", allow: "POST" },
-      body: JSON.stringify({ error: "Use POST for MCP Streamable HTTP" }),
-    };
-  }
-  if (method !== "POST") {
-    return {
-      status: 405,
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ error: "Method not allowed" }),
-    };
+    return json(404, { error: "Not found" });
   }
 
-  let parsed: RpcRequest | RpcRequest[];
+  const tokenState = await getTokenState();
+  if (!tokenState.configured) {
+    return json(503, { error: "Service unavailable" });
+  }
+  const presented = bearerFromHeader(headers.authorization);
+  if (presented === null || !safeEqual(presented, tokenState.token)) {
+    return unauthorized();
+  }
+
+  if (!originAllowed(headers)) {
+    return json(403, { error: "Origin denied" });
+  }
+  if (upperMethod !== "POST") {
+    return json(405, { error: "Use POST for MCP Streamable HTTP" }, { allow: "POST" });
+  }
+
+  const protocolHeader = headers["mcp-protocol-version"];
+  if (protocolHeader && !(SUPPORTED_PROTOCOL_VERSIONS as readonly string[]).includes(protocolHeader.trim())) {
+    return rpcError(400, -32600, "Unsupported MCP-Protocol-Version");
+  }
+
+  const contentType = (headers["content-type"] ?? "").split(";")[0].trim().toLowerCase();
+  if (contentType !== "application/json") {
+    return rpcError(415, -32600, "Content-Type must be application/json");
+  }
+  if (!acceptsJson(headers.accept)) {
+    return rpcError(406, -32600, "Accept must include application/json or text/event-stream");
+  }
+
+  const bodyBuffer = Buffer.isBuffer(body) ? body : Buffer.from(body, "utf8");
+  if (bodyBuffer.byteLength > MAX_BODY_BYTES) {
+    return rpcError(413, -32600, "Request body too large");
+  }
+
+  let parsed: unknown;
   try {
-    parsed = JSON.parse(body || "{}") as RpcRequest | RpcRequest[];
+    parsed = JSON.parse(bodyBuffer.toString("utf8") || "");
   } catch {
-    return {
-      status: 400,
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        jsonrpc: "2.0",
-        id: null,
-        error: { code: -32700, message: "Parse error" },
-      }),
-    };
+    return rpcError(400, -32700, "Parse error");
+  }
+  if (Array.isArray(parsed)) {
+    return rpcError(400, -32600, "Batch requests are not supported");
+  }
+  if (parsed === null || typeof parsed !== "object") {
+    return rpcError(400, -32600, "Invalid Request");
+  }
+  const message = parsed as RpcRequest;
+  if (message.jsonrpc !== "2.0" || typeof message.method !== "string") {
+    // A JSON-RPC response from the client has no method; acknowledge it.
+    if (message.jsonrpc === "2.0" && ("result" in message || "error" in message)) {
+      return { status: 202, headers: { ...SECURITY_HEADERS }, body: "" };
+    }
+    return rpcError(400, -32600, "Invalid Request");
   }
 
-  const messages = Array.isArray(parsed) ? parsed : [parsed];
-  const responses = messages.map((message) => handleRpc(catalog, message)).filter((item) => item !== null);
-  if (responses.length === 0) return { status: 202, headers: {}, body: "" };
-  const payload = Array.isArray(parsed) ? responses : responses[0];
-  return {
-    status: 200,
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(payload),
-  };
+  const isNotification = !("id" in message) || message.id === undefined;
+  if (isNotification || message.method.startsWith("notifications/")) {
+    return { status: 202, headers: { ...SECURITY_HEADERS }, body: "" };
+  }
+
+  if (activeCalls >= MAX_CONCURRENT) {
+    return json(503, { error: "Too many concurrent requests" }, { "retry-after": "1" });
+  }
+  activeCalls++;
+  try {
+    const response = await Promise.race([
+      Promise.resolve().then(() => handleRpc(catalog, message)),
+      new Promise<null>((resolveTimeout) => setTimeout(() => resolveTimeout(null), CALL_TIMEOUT_MS)),
+    ]);
+    if (response === null) {
+      return rpcError(504, -32000, "Request timed out");
+    }
+    return json(200, response);
+  } finally {
+    activeCalls--;
+  }
 }
 
 function headerMap(req: IncomingMessage): Record<string, string | undefined> {
@@ -401,17 +541,27 @@ function headerMap(req: IncomingMessage): Record<string, string | undefined> {
 export function createNodeServer(catalog: Catalog) {
   return createServer((req: IncomingMessage, res: ServerResponse) => {
     const chunks: Buffer[] = [];
-    req.on("data", (chunk) => chunks.push(Buffer.from(chunk)));
+    let size = 0;
+    let tooLarge = false;
+    req.on("data", (chunk: Buffer) => {
+      size += chunk.length;
+      if (size > MAX_BODY_BYTES) {
+        tooLarge = true;
+        return;
+      }
+      chunks.push(Buffer.from(chunk));
+    });
     req.on("end", () => {
-      const result = handleHttp(
-        catalog,
-        req.method ?? "GET",
-        req.url ?? "/",
-        headerMap(req),
-        Buffer.concat(chunks).toString("utf8"),
-      );
-      res.writeHead(result.status, result.headers);
-      res.end(result.body);
+      const body = tooLarge ? Buffer.alloc(MAX_BODY_BYTES + 1) : Buffer.concat(chunks);
+      handleHttp(catalog, req.method ?? "GET", req.url ?? "/", headerMap(req), body)
+        .then((result) => {
+          res.writeHead(result.status, result.headers);
+          res.end(result.body);
+        })
+        .catch(() => {
+          res.writeHead(500, { ...SECURITY_HEADERS, "content-type": "application/json" });
+          res.end(JSON.stringify({ error: "Internal error" }));
+        });
     });
   });
 }
@@ -422,7 +572,7 @@ export interface LambdaEvent {
   headers?: Record<string, string | undefined>;
   body?: string | null;
   isBase64Encoded?: boolean;
-  requestContext?: { http?: { method?: string } };
+  requestContext?: { http?: { method?: string }; domainName?: string };
   httpMethod?: string;
 }
 
@@ -431,12 +581,17 @@ export function createLambdaHandler(catalog: Catalog) {
     const method = event.requestContext?.http?.method ?? event.httpMethod ?? "GET";
     const url = event.rawPath ?? event.path ?? "/";
     const raw = event.body ?? "";
-    const body = event.isBase64Encoded ? Buffer.from(raw, "base64").toString("utf8") : raw;
+    const body = event.isBase64Encoded ? Buffer.from(raw, "base64") : Buffer.from(raw, "utf8");
     const headers: Record<string, string | undefined> = {};
     for (const [key, value] of Object.entries(event.headers ?? {})) {
       headers[key.toLowerCase()] = value;
     }
-    const result = handleHttp(catalog, method, url, headers, body);
-    return { statusCode: result.status, headers: result.headers, body: result.body };
+    const result = await handleHttp(catalog, method, url, headers, body);
+    return {
+      statusCode: result.status,
+      headers: result.headers,
+      body: result.body,
+      isBase64Encoded: false,
+    };
   };
 }

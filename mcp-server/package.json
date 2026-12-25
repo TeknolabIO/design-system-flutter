@@ -8,13 +8,16 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/copy-content.mjs",
     "start": "MCP_STANDALONE=1 node dist/index.js",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "build:lambda": "tsc -p tsconfig.json --noEmit && node scripts/copy-content.mjs --lambda"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
+    "@aws-sdk/client-ssm": "^3.1197.0",
     "@types/node": "^24.0.0",
+    "esbuild": "^0.28.2",
     "typescript": "^5.9.0"
   }
 }

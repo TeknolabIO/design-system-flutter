@@ -60,7 +60,7 @@ MCP methods require:
 Authorization: Bearer <token>
 ```
 
-The server compares the bearer token with `MCP_BEARER_TOKEN` using a constant-time comparison. A missing or invalid token returns `401 Unauthorized`.
+The server compares the bearer token in constant time with the token stored in SSM Parameter Store (or `MCP_BEARER_TOKEN` for local development). A missing or invalid token returns `401 Unauthorized` with `WWW-Authenticate: Bearer`. If no token is configured, MCP requests return `503 Service Unavailable`. See `.mcp.json` for a client configuration template and `mcp-server/README.md` for protocol details.
 
 Do not commit the token. Do not print it in logs or chat.
 

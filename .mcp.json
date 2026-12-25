@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "design-system-flutter": {
+      "type": "http",
+      "url": "https://mcp.teknolab.io/design-system-flutter",
+      "headers": {
+        "Authorization": "Bearer ${MCP_BEARER_TOKEN}"
+      }
+    }
+  }
+}
