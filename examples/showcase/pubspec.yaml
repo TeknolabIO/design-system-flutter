@@ -1,0 +1,32 @@
+name: ds_showcase
+description: Interactive multi-tier showcase for TeknolabIO Flutter Design System.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.8.0
+  flutter: ">=3.32.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ds_tokens:
+    path: ../../packages/ds_tokens
+  ds_starter:
+    path: ../../packages/ds_starter
+  ds_shadcn:
+    path: ../../packages/ds_shadcn
+  ds_mix:
+    path: ../../packages/ds_mix
+  ds_material:
+    path: ../../packages/ds_material
+  shadcn_ui: ^0.61.2
+  mix: ^2.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
