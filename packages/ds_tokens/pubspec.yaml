@@ -1,0 +1,17 @@
+name: ds_tokens
+description: Brand tokens and ThemeExtension builders shared by every TeknolabIO Flutter design-system tier.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.8.0
+  flutter: ">=3.32.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

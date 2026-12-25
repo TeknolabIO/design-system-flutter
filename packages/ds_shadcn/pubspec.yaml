@@ -1,0 +1,22 @@
+name: ds_shadcn
+description: Minimalist Flutter tier bridging BrandConfig to shadcn_ui.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.8.0
+  flutter: ">=3.32.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ds_tokens:
+    path: ../ds_tokens
+  ds_starter:
+    path: ../ds_starter
+  shadcn_ui: ^0.61.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

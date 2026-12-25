@@ -1,0 +1,21 @@
+name: ds_material
+description: Rapid catalog-ready Flutter tier using Material 3 presets.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.8.0
+  flutter: ">=3.32.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ds_tokens:
+    path: ../ds_tokens
+  ds_starter:
+    path: ../ds_starter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
