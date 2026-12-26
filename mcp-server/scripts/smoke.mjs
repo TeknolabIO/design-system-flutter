@@ -107,6 +107,13 @@ try {
     assert(names.includes(required), "missing tool " + required);
   }
   results.tools = names;
+  const listedTools = listed.json?.result?.tools ?? [];
+  assert(listedTools.length > 0, "tools/list returned no tools");
+  for (const tool of listedTools) {
+    const a = tool.annotations ?? {};
+    assert(a.readOnlyHint === true && a.destructiveHint === false && a.idempotentHint === true && a.openWorldHint === false, "tool " + tool.name + " missing read-only annotations: " + JSON.stringify(a));
+  }
+  results.readOnlyAnnotations = listedTools.length;
 
   const called = await rpc({
     jsonrpc: "2.0",

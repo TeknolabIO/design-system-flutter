@@ -176,7 +176,16 @@ export function generateBrandTokens(catalog: Catalog, args: Record<string, unkno
   return { brandName, primary, secondary, accent, surface, fontFamily: fontFamily ?? null, typescript, css };
 }
 
-const tools = [
+// Every tool only reads bundled design-system content or computes values in memory,
+// so all tools are advertised as read-only to MCP clients.
+const READ_ONLY_ANNOTATIONS = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+} as const;
+
+const toolDefinitions = [
   { name: "list_packages", description: "List design-system packages.", inputSchema: { type: "object", properties: {} } },
   { name: "list_tiers", description: "List tiers, visual lines, and the official default tier rule.", inputSchema: { type: "object", properties: {} } },
   {
@@ -223,6 +232,8 @@ const tools = [
     },
   },
 ];
+
+const tools = toolDefinitions.map((tool) => ({ ...tool, annotations: READ_ONLY_ANNOTATIONS }));
 
 function recommendTier(catalog: Catalog, args: Record<string, unknown>) {
   const text = (String(args.preference ?? "") + " " + String(args.context ?? "")).toLowerCase();
