@@ -1,10 +1,13 @@
-// ignore_for_file: deprecated_member_use, avoid_web_libraries_in_flutter
-import 'dart:html' as html;
+import 'dart:js_interop';
 
 import 'package:flutter/widgets.dart';
+import 'package:web/web.dart' as web;
 
 import 'file_model.dart';
 
+/// Browser implementation of the OS drag-and-drop region, built on
+/// `package:web` and `dart:js_interop` so it compiles for both JavaScript
+/// and WebAssembly.
 Widget wrapOsDropRegion({
   required Widget child,
   required ValueChanged<List<DsPickedFile>>? onDrop,
@@ -30,53 +33,57 @@ class _WebDropRegion extends StatefulWidget {
 
 class _WebDropRegionState extends State<_WebDropRegion> {
   final GlobalKey _key = GlobalKey();
-  late final html.EventListener _over;
-  late final html.EventListener _leave;
-  late final html.EventListener _drop;
+  late final web.EventListener _over;
+  late final web.EventListener _leave;
+  late final web.EventListener _drop;
 
   @override
   void initState() {
     super.initState();
-    _over = (html.Event event) {
+    _over = ((web.Event event) {
       if (!_inside(event)) return;
       event.preventDefault();
       widget.onHover?.call(true);
-    };
-    _leave = (html.Event event) {
+    }).toJS;
+    _leave = ((web.Event event) {
       widget.onHover?.call(false);
-    };
-    _drop = (html.Event event) {
+    }).toJS;
+    _drop = ((web.Event event) {
       if (!_inside(event)) return;
       event.preventDefault();
       widget.onHover?.call(false);
-      final drag = event as html.MouseEvent;
-      final files = drag.dataTransfer.files;
-      if (files == null || widget.onDrop == null) return;
+      final onDrop = widget.onDrop;
+      if (onDrop == null || !event.isA<web.DragEvent>()) return;
+      final files = (event as web.DragEvent).dataTransfer?.files;
+      if (files == null) return;
       final picked = <DsPickedFile>[];
-      for (final file in files) {
+      for (var i = 0; i < files.length; i++) {
+        final file = files.item(i);
+        if (file == null) continue;
         picked.add(DsPickedFile(name: file.name, sizeBytes: file.size, mimeType: file.type));
       }
-      widget.onDrop!(picked);
-    };
-    html.window.addEventListener('dragover', _over);
-    html.window.addEventListener('dragleave', _leave);
-    html.window.addEventListener('drop', _drop);
+      onDrop(picked);
+    }).toJS;
+    web.window.addEventListener('dragover', _over);
+    web.window.addEventListener('dragleave', _leave);
+    web.window.addEventListener('drop', _drop);
   }
 
-  bool _inside(html.Event event) {
+  bool _inside(web.Event event) {
     final box = _key.currentContext?.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return false;
-    final mouse = event as html.MouseEvent;
+    if (!event.isA<web.MouseEvent>()) return false;
+    final mouse = event as web.MouseEvent;
     final origin = box.localToGlobal(Offset.zero);
     final rect = origin & box.size;
-    return rect.contains(Offset(mouse.client.x.toDouble(), mouse.client.y.toDouble()));
+    return rect.contains(Offset(mouse.clientX.toDouble(), mouse.clientY.toDouble()));
   }
 
   @override
   void dispose() {
-    html.window.removeEventListener('dragover', _over);
-    html.window.removeEventListener('dragleave', _leave);
-    html.window.removeEventListener('drop', _drop);
+    web.window.removeEventListener('dragover', _over);
+    web.window.removeEventListener('dragleave', _leave);
+    web.window.removeEventListener('drop', _drop);
     super.dispose();
   }
 
