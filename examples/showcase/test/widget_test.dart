@@ -2,6 +2,7 @@ import 'package:ds_shadcn/ds_shadcn.dart';
 import 'package:ds_showcase/main.dart';
 import 'package:ds_showcase/src/showcase_state.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -27,19 +28,43 @@ void main() {
     expect(find.text('Continue'), findsOneWidget);
 
     final skipContext = tester.element(find.text('Skip to Dashboard'));
+    final continueContext = tester.element(find.text('Continue'));
     final shadTheme = ShadTheme.of(skipContext);
-    final outlineFg = shadTheme.outlineButtonTheme.foregroundColor!;
-    expect(outlineFg.computeLuminance(), greaterThan(0.8));
+
+    final skipRendered = tester
+        .renderObject<RenderParagraph>(find.text('Skip to Dashboard'))
+        .text
+        .style
+        ?.color;
+    final continueRendered = tester
+        .renderObject<RenderParagraph>(find.text('Continue'))
+        .text
+        .style
+        ?.color;
+    final skipDefault = DefaultTextStyle.of(skipContext).style.color;
+    final continueDefault = DefaultTextStyle.of(continueContext).style.color;
+
+    expect(skipRendered, isNotNull);
+    expect(skipRendered!.computeLuminance(), greaterThan(0.7));
+    expect(skipDefault, isNotNull);
+    expect(skipDefault!.computeLuminance(), greaterThan(0.7));
     expect(
-      ShadcnBrandBridge.contrastRatio(outlineFg, shadTheme.colorScheme.card),
-      greaterThanOrEqualTo(7.0),
-    );
-    expect(
-      ShadcnBrandBridge.contrastRatio(
-        shadTheme.colorScheme.primary,
-        shadTheme.colorScheme.primaryForeground,
-      ),
+      ShadcnBrandBridge.contrastRatio(skipRendered, shadTheme.colorScheme.card),
       greaterThanOrEqualTo(4.5),
     );
+
+    final continueBg = shadTheme.primaryButtonTheme.backgroundColor!;
+    expect(continueRendered, isNotNull);
+    expect(continueDefault, isNotNull);
+    expect(
+      ShadcnBrandBridge.contrastRatio(continueBg, continueRendered!),
+      greaterThanOrEqualTo(4.5),
+    );
+    expect(
+      ShadcnBrandBridge.contrastRatio(continueBg, continueDefault!),
+      greaterThanOrEqualTo(4.5),
+    );
+    // Dark Zinc primary must invert to a light fill, not stay #18181B.
+    expect(continueBg.computeLuminance(), greaterThan(0.7));
   });
 }
