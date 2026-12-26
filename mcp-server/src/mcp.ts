@@ -15,6 +15,8 @@ export interface CatalogPackage {
 
 export interface Catalog {
   name: string;
+  /** Official display name advertised as serverInfo.title and in the WWW-Authenticate realm. */
+  title: string;
   endpoint: string;
   kind: "flutter" | "astro";
   defaultTier: string;
@@ -499,7 +501,7 @@ export function handleRpc(catalog: Catalog, message: RpcRequest) {
         result: {
           protocolVersion: negotiateProtocol(message.params),
           capabilities: { tools: {}, resources: {}, prompts: {} },
-          serverInfo: { name: catalog.name, version: "0.3.0" },
+          serverInfo: { name: catalog.name, title: catalog.title, version: "0.3.0" },
           instructions: serverInstructions(catalog),
         },
       };
@@ -578,8 +580,10 @@ function rpcError(status: number, code: number, message: string, extra: Record<s
   return json(status, { jsonrpc: "2.0", id: null, error: { code, message } }, extra);
 }
 
-function unauthorized(): HttpResult {
-  return json(401, { error: "Unauthorized" }, { "www-authenticate": 'Bearer realm="mcp"' });
+function unauthorized(catalog: Catalog): HttpResult {
+  // Plain RFC 6750 challenge: no resource_metadata or OAuth parameters, so
+  // clients keep detecting the API key sign-in method.
+  return json(401, { error: "Unauthorized" }, { "www-authenticate": 'Bearer realm="' + catalog.title + '"' });
 }
 
 function acceptsJson(accept: string | undefined): boolean {
@@ -631,7 +635,7 @@ export async function handleHttp(
   }
   const presented = bearerFromHeader(headers.authorization);
   if (presented === null || !safeEqual(presented, tokenState.token)) {
-    return unauthorized();
+    return unauthorized(catalog);
   }
 
   if (!originAllowed(headers)) {

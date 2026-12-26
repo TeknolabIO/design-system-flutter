@@ -66,9 +66,13 @@ try {
 
   const missing = await rpc({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} });
   assert(missing.status === 401, "expected 401 without token, got " + missing.status);
-  assert((missing.headers.get("www-authenticate") ?? "").startsWith("Bearer"), "missing WWW-Authenticate");
+  const expectedTitle = "TeknolabIO - Flutter Design System";
+  const expectedChallenge = 'Bearer realm="' + expectedTitle + '"';
+  assert(missing.headers.get("www-authenticate") === expectedChallenge, "unexpected WWW-Authenticate without token: " + missing.headers.get("www-authenticate"));
+  results.wwwAuthenticate = expectedChallenge;
   const bad = await rpc({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }, "Bearer wrong-token");
   assert(bad.status === 401, "expected 401 with invalid token, got " + bad.status);
+  assert(bad.headers.get("www-authenticate") === expectedChallenge, "unexpected WWW-Authenticate with invalid token: " + bad.headers.get("www-authenticate"));
   results.unauthorizedMissing = missing.status;
   results.unauthorizedInvalid = bad.status;
 
@@ -92,6 +96,8 @@ try {
   }, auth, {}, path);
   assert(init.status === 200 && init.json?.result?.serverInfo?.name, "initialize failed: " + JSON.stringify(init.json));
   assert(init.json.result.protocolVersion === "2025-06-18", "protocol negotiation failed");
+  assert(init.json.result.serverInfo.title === expectedTitle, "unexpected serverInfo.title: " + JSON.stringify(init.json.result.serverInfo));
+  results.serverInfoTitle = init.json.result.serverInfo.title;
   const instructions = init.json.result.instructions ?? "";
   assert(typeof instructions === "string" && instructions.length > 0, "initialize missing instructions");
   assert(init.json.result.capabilities?.prompts && typeof init.json.result.capabilities.prompts === "object", "initialize missing capabilities.prompts");

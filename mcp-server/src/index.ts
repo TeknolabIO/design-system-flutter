@@ -2,6 +2,7 @@ import { createLambdaHandler, createNodeServer, type Catalog } from "./mcp.js";
 
 export const catalog: Catalog = {
   name: "design-system-flutter",
+  title: "TeknolabIO - Flutter Design System",
   endpoint: "/design-system-flutter",
   kind: "flutter",
   defaultTier: "ds_shadcn",
