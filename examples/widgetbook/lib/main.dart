@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 import 'src/brand_presets.dart';
+import 'src/catalog_stories.dart';
 import 'src/tier_stories.dart';
 import 'src/tokens_stories.dart';
 
@@ -26,6 +27,7 @@ class DsWidgetbookApp extends StatelessWidget {
       directories: [
         buildTokensFolder(),
         ...buildTierDirectories(tier),
+        ...buildCatalogFolders(),
       ],
       addons: [
         ThemeAddon<WbThemePreset>(
@@ -57,7 +59,10 @@ class DsWidgetbookApp extends StatelessWidget {
                 child: wrapped,
               );
             }
-            return wrapped;
+            return DsCatalogScope(
+              look: catalogLookForTier(tier),
+              child: wrapped,
+            );
           },
         ),
         ViewportAddon([

@@ -153,7 +153,7 @@ class ShadcnBrandApp extends StatelessWidget {
       theme: ShadcnBrandBridge.theme(brand, brightness: brightness),
       home: Theme(
         data: dark ? BrandTheme.dark(brand) : BrandTheme.light(brand),
-        child: home,
+        child: DsCatalogScope(look: DsVisualLook.shadcn, child: home),
       ),
     );
   }

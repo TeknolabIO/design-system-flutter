@@ -1,7 +1,7 @@
 import 'package:ds_tokens/ds_tokens.dart';
 import 'package:flutter/material.dart';
 
-enum DsButtonVariant { primary, secondary, ghost, destructive }
+enum DsButtonVariant { primary, secondary, outline, ghost, destructive }
 
 /// Opinionated button. Visuals come from the ambient [BrandConfig].
 class DsButton extends StatelessWidget {
@@ -56,6 +56,16 @@ class DsButton extends StatelessWidget {
           onPressed: loading ? null : onPressed,
           style: FilledButton.styleFrom(
             foregroundColor: brand.secondary,
+            shape: RoundedRectangleBorder(borderRadius: radius),
+          ),
+          child: child,
+        );
+      case DsButtonVariant.outline:
+        return OutlinedButton(
+          onPressed: loading ? null : onPressed,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: brand.primary,
+            side: BorderSide(color: brand.primary),
             shape: RoundedRectangleBorder(borderRadius: radius),
           ),
           child: child,

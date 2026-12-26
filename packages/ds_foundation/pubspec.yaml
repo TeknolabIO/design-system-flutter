@@ -1,0 +1,19 @@
+name: ds_foundation
+description: Shared Atomic Design catalog for every TeknolabIO Flutter tier. Components read the ambient tier look and contrast mode.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.8.0
+  flutter: ">=3.32.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ds_tokens:
+    path: ../ds_tokens
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

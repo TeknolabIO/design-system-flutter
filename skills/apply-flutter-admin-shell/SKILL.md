@@ -31,3 +31,12 @@ Use `ds_starter` unless the user chose another tier. The other tiers reuse or ad
 - Each section owns its sub-options.
 - Empty, loading and error states are reachable.
 - The layout is checked at compact, medium and expanded widths.
+
+## Expanded catalog
+
+Prefer the shared catalog exported by the chosen tier:
+
+- Shell and pages: DsAppShell, DsHubTemplate, DsAuthTemplate, DsSectionTemplate.
+- Theme: DsThemeToolbar with DsThemeMode and DsContrastMode.
+- Feedback: showDsToast, DsEmptyState, DsLoadingState, DsErrorState.
+- Data: DsCatalogTable, DsFilterBar, DsPagination, DsMetricCard.

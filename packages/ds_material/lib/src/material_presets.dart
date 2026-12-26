@@ -58,7 +58,7 @@ class DsMaterialApp extends StatelessWidget {
       title: brand.brandName,
       theme: DsMaterialThemes.light(brand, preset: preset),
       darkTheme: DsMaterialThemes.dark(brand, preset: preset),
-      home: home,
+      home: DsCatalogScope(look: DsVisualLook.material, child: home),
     );
   }
 }

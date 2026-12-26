@@ -12,6 +12,10 @@ dependencies:
     sdk: flutter
   ds_tokens:
     path: ../ds_tokens
+  ds_foundation:
+    path: ../ds_foundation
+  ds_starter:
+    path: ../ds_starter
   mix: ^2.5.0
   remix: ^0.2.0
 

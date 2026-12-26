@@ -1,5 +1,4 @@
 import 'package:ds_shadcn/ds_shadcn.dart';
-import 'package:ds_starter/ds_starter.dart';
 import 'package:flutter/material.dart';
 
 import 'shared_widgets.dart';

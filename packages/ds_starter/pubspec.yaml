@@ -12,6 +12,8 @@ dependencies:
     sdk: flutter
   ds_tokens:
     path: ../ds_tokens
+  ds_foundation:
+    path: ../ds_foundation
 
 dev_dependencies:
   flutter_test:

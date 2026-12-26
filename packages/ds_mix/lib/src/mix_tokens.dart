@@ -1,4 +1,4 @@
-import 'package:ds_tokens/ds_tokens.dart';
+import 'package:ds_foundation/ds_foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:mix/mix.dart';
 
@@ -58,7 +58,7 @@ class DsMixScope extends StatelessWidget {
       radii: DsMixTokens.radii(brand),
       child: Theme(
         data: BrandTheme.light(brand),
-        child: child,
+        child: DsCatalogScope(look: DsVisualLook.mix, child: child),
       ),
     );
   }

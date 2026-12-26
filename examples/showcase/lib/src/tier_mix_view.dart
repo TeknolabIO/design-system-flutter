@@ -1,5 +1,4 @@
 import 'package:ds_mix/ds_mix.dart';
-import 'package:ds_starter/ds_starter.dart';
 import 'package:flutter/material.dart';
 
 import 'shared_widgets.dart';

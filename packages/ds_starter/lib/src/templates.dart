@@ -1,4 +1,4 @@
-import 'package:ds_tokens/ds_tokens.dart';
+import 'package:ds_foundation/ds_foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'components.dart';
@@ -250,7 +250,7 @@ class DsStarterApp extends StatelessWidget {
       theme: BrandTheme.light(brand),
       darkTheme: BrandTheme.dark(brand),
       themeMode: themeMode,
-      home: home,
+      home: DsCatalogScope(look: DsVisualLook.starter, child: home),
     );
   }
 }

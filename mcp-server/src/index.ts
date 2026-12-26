@@ -9,7 +9,8 @@ export const catalog: Catalog = {
   defaultRule:
     "When the user asks to build a Flutter dashboard or app without specifying a design-system tier (or when inferred from conversation context), default to ds_shadcn together with ds_tokens.",
   packages: [
-    { id: "ds_tokens", tier: "shared", line: "all", path: "packages/ds_tokens", summary: "BrandConfig and ThemeExtension builders." },
+    { id: "ds_tokens", tier: "shared", line: "all", path: "packages/ds_tokens", summary: "BrandConfig, ThemeExtension builders, theme mode and high-contrast tokens." },
+    { id: "ds_foundation", tier: "shared", line: "all", path: "packages/ds_foundation", summary: "Shared Atomic Design catalog exported by every Flutter tier." },
     { id: "ds_shadcn", tier: "minimalist", line: "A", path: "packages/ds_shadcn", summary: "Official default. Minimalist shadcn_ui bridge with ShadApp, ShadcnBrandBridge, and ShadcnAdminShellAdapter.", default: true },
     { id: "ds_starter", tier: "restricted", line: "general", path: "packages/ds_starter", summary: "Opinionated restricted admin and dashboard shell." },
     { id: "ds_mix", tier: "customizable", line: "B", path: "packages/ds_mix", summary: "Mix and Remix composable primitives for full token overrides." },

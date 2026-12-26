@@ -1,0 +1,963 @@
+import 'package:ds_tokens/ds_tokens.dart';
+import 'package:flutter/material.dart';
+
+import 'atoms.dart';
+import 'look.dart';
+
+enum DsFieldVariant { outline, filled, underline }
+
+/// Text field with tier border, focus ring and visual variant.
+class DsCatalogTextField extends StatefulWidget {
+  const DsCatalogTextField({
+    super.key,
+    required this.label,
+    this.controller,
+    this.hint,
+    this.helper,
+    this.errorText,
+    this.variant = DsFieldVariant.outline,
+    this.obscureText = false,
+    this.onChanged,
+    this.prefixIcon,
+  });
+
+  final String label;
+  final TextEditingController? controller;
+  final String? hint;
+  final String? helper;
+  final String? errorText;
+  final DsFieldVariant variant;
+  final bool obscureText;
+  final ValueChanged<String>? onChanged;
+  final IconData? prefixIcon;
+
+  @override
+  State<DsCatalogTextField> createState() => _DsCatalogTextFieldState();
+}
+
+class _DsCatalogTextFieldState extends State<DsCatalogTextField> {
+  final FocusNode _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    final focused = _focus.hasFocus;
+    final error = widget.errorText != null;
+    final borderColor = error
+        ? paint.colors.danger
+        : focused
+            ? paint.colors.focus
+            : paint.colors.border;
+    final radius = widget.variant == DsFieldVariant.underline
+        ? BorderRadius.zero
+        : paint.controlShape;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        DsLabel(text: widget.label),
+        SizedBox(height: paint.brand.spacing.xs),
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          decoration: BoxDecoration(
+            color: widget.variant == DsFieldVariant.filled ? paint.colors.canvas : paint.colors.surface,
+            borderRadius: radius,
+            border: widget.variant == DsFieldVariant.underline
+                ? Border(bottom: BorderSide(color: borderColor, width: focused ? paint.focusWidth : paint.borderWidth))
+                : Border.all(color: borderColor, width: focused ? paint.focusWidth : paint.borderWidth),
+            boxShadow: focused && !paint.colors.isHighContrast
+                ? [BoxShadow(color: paint.colors.focus.withValues(alpha: 0.22), blurRadius: 0, spreadRadius: 3)]
+                : null,
+          ),
+          child: TextField(
+            controller: widget.controller,
+            focusNode: _focus,
+            obscureText: widget.obscureText,
+            onChanged: widget.onChanged,
+            style: TextStyle(color: paint.colors.ink),
+            decoration: InputDecoration(
+              hintText: widget.hint,
+              hintStyle: TextStyle(color: paint.colors.muted),
+              prefixIcon: widget.prefixIcon == null ? null : Icon(widget.prefixIcon, color: paint.colors.muted),
+              border: InputBorder.none,
+              filled: false,
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: paint.brand.spacing.md,
+                vertical: paint.brand.spacing.sm,
+              ),
+            ),
+          ),
+        ),
+        if (widget.errorText != null || widget.helper != null) ...[
+          SizedBox(height: paint.brand.spacing.xs),
+          Text(
+            widget.errorText ?? widget.helper!,
+            style: TextStyle(color: error ? paint.colors.danger : paint.colors.muted, fontSize: 12),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+@immutable
+class DsSelectItem<T> {
+  const DsSelectItem({required this.value, required this.label, this.icon});
+
+  final T value;
+  final String label;
+  final IconData? icon;
+}
+
+class DsSelect<T> extends StatelessWidget {
+  const DsSelect({
+    super.key,
+    required this.label,
+    required this.items,
+    this.value,
+    this.onChanged,
+    this.hint = 'Select',
+  });
+
+  final String label;
+  final List<DsSelectItem<T>> items;
+  final T? value;
+  final ValueChanged<T?>? onChanged;
+  final String hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        DsLabel(text: label),
+        SizedBox(height: paint.brand.spacing.xs),
+        DropdownButtonFormField<T>(
+          initialValue: value,
+          items: [
+            for (final item in items)
+              DropdownMenuItem<T>(
+                value: item.value,
+                child: Row(
+                  children: [
+                    if (item.icon != null) ...[
+                      Icon(item.icon, size: 16, color: paint.colors.muted),
+                      SizedBox(width: paint.brand.spacing.sm),
+                    ],
+                    Text(item.label),
+                  ],
+                ),
+              ),
+          ],
+          onChanged: onChanged,
+          hint: Text(hint),
+          dropdownColor: paint.colors.surface,
+          style: TextStyle(color: paint.colors.ink),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: paint.colors.surface,
+            contentPadding: EdgeInsets.symmetric(horizontal: paint.brand.spacing.md, vertical: paint.brand.spacing.sm),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: paint.controlShape,
+              borderSide: BorderSide(color: paint.colors.border, width: paint.borderWidth),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: paint.controlShape,
+              borderSide: BorderSide(color: paint.colors.focus, width: paint.focusWidth),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+@immutable
+class DsRadioOption<T> {
+  const DsRadioOption({required this.value, required this.label});
+
+  final T value;
+  final String label;
+}
+
+class DsRadioGroup<T> extends StatelessWidget {
+  const DsRadioGroup({
+    super.key,
+    required this.options,
+    required this.groupValue,
+    this.onChanged,
+    this.label,
+  });
+
+  final List<DsRadioOption<T>> options;
+  final T? groupValue;
+  final ValueChanged<T?>? onChanged;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (label != null) ...[
+          DsLabel(text: label!),
+          SizedBox(height: paint.brand.spacing.xs),
+        ],
+        for (final option in options)
+          DsRadio<T>(
+            value: option.value,
+            groupValue: groupValue,
+            onChanged: onChanged,
+            label: option.label,
+          ),
+      ],
+    );
+  }
+}
+
+enum DsSegmentedStyle { pill, underline }
+
+@immutable
+class DsSegment<T> {
+  const DsSegment({required this.value, required this.label, this.icon});
+
+  final T value;
+  final String label;
+  final IconData? icon;
+}
+
+class DsSegmentedControl<T> extends StatelessWidget {
+  const DsSegmentedControl({
+    super.key,
+    required this.segments,
+    required this.value,
+    this.onChanged,
+    this.style = DsSegmentedStyle.pill,
+  });
+
+  final List<DsSegment<T>> segments;
+  final T value;
+  final ValueChanged<T>? onChanged;
+  final DsSegmentedStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: style == DsSegmentedStyle.pill ? paint.colors.canvas : Colors.transparent,
+        borderRadius: paint.controlShape,
+        border: style == DsSegmentedStyle.pill
+            ? Border.all(color: paint.colors.border, width: paint.borderWidth)
+            : Border(bottom: BorderSide(color: paint.colors.border, width: paint.borderWidth)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final segment in segments)
+            InkWell(
+              onTap: onChanged == null ? null : () => onChanged!(segment.value),
+              borderRadius: paint.controlShape,
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: paint.brand.spacing.md, vertical: paint.brand.spacing.sm),
+                decoration: BoxDecoration(
+                  color: segment.value == value && style == DsSegmentedStyle.pill ? paint.colors.surface : Colors.transparent,
+                  borderRadius: paint.controlShape,
+                  border: segment.value == value && style == DsSegmentedStyle.underline
+                      ? Border(bottom: BorderSide(color: paint.colors.primary, width: 2))
+                      : null,
+                ),
+                child: Row(
+                  children: [
+                    if (segment.icon != null) ...[
+                      Icon(segment.icon, size: 16, color: segment.value == value ? paint.colors.ink : paint.colors.muted),
+                      SizedBox(width: paint.brand.spacing.xs),
+                    ],
+                    Text(
+                      segment.label,
+                      style: TextStyle(
+                        color: segment.value == value ? paint.colors.ink : paint.colors.muted,
+                        fontWeight: segment.value == value ? FontWeight.w700 : FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class DsQuantityStepper extends StatelessWidget {
+  const DsQuantityStepper({
+    super.key,
+    required this.value,
+    this.onChanged,
+    this.min = 0,
+    this.max = 99,
+    this.step = 1,
+  });
+
+  final int value;
+  final ValueChanged<int>? onChanged;
+  final int min;
+  final int max;
+  final int step;
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: paint.controlShape,
+        border: Border.all(color: paint.colors.border, width: paint.borderWidth),
+        color: paint.colors.surface,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          DsIconButton(
+            icon: Icons.remove,
+            tooltip: 'Decrease',
+            onPressed: onChanged == null || value <= min ? null : () => onChanged!(value - step),
+          ),
+          SizedBox(
+            width: 36,
+            child: Text(
+              '$value',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: paint.colors.ink, fontWeight: FontWeight.w700),
+            ),
+          ),
+          DsIconButton(
+            icon: Icons.add,
+            tooltip: 'Increase',
+            onPressed: onChanged == null || value >= max ? null : () => onChanged!(value + step),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+enum DsTabsStyle { underline, pills }
+
+@immutable
+class DsTabItem {
+  const DsTabItem({required this.id, required this.label, this.icon});
+
+  final String id;
+  final String label;
+  final IconData? icon;
+}
+
+class DsTabs extends StatelessWidget {
+  const DsTabs({
+    super.key,
+    required this.tabs,
+    required this.selectedId,
+    this.onSelected,
+    this.style = DsTabsStyle.underline,
+  });
+
+  final List<DsTabItem> tabs;
+  final String selectedId;
+  final ValueChanged<String>? onSelected;
+  final DsTabsStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final tab in tabs)
+            Padding(
+              padding: EdgeInsets.only(right: paint.brand.spacing.xs),
+              child: InkWell(
+                onTap: onSelected == null ? null : () => onSelected!(tab.id),
+                borderRadius: paint.controlShape,
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: paint.brand.spacing.md, vertical: paint.brand.spacing.sm),
+                  decoration: BoxDecoration(
+                    color: style == DsTabsStyle.pills && tab.id == selectedId ? paint.colors.primary : Colors.transparent,
+                    borderRadius: paint.controlShape,
+                    border: style == DsTabsStyle.underline
+                        ? Border(
+                            bottom: BorderSide(
+                              color: tab.id == selectedId ? paint.colors.primary : Colors.transparent,
+                              width: 2,
+                            ),
+                          )
+                        : null,
+                  ),
+                  child: Text(
+                    tab.label,
+                    style: TextStyle(
+                      color: style == DsTabsStyle.pills && tab.id == selectedId
+                          ? paint.colors.onPrimary
+                          : tab.id == selectedId
+                              ? paint.colors.ink
+                              : paint.colors.muted,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class DsFilterBar extends StatelessWidget {
+  const DsFilterBar({
+    super.key,
+    this.searchHint = 'Search',
+    this.onSearchChanged,
+    this.filters = const [],
+    this.selectedFilters = const {},
+    this.onFilterToggled,
+    this.onClear,
+    this.actions = const [],
+  });
+
+  final String searchHint;
+  final ValueChanged<String>? onSearchChanged;
+  final List<String> filters;
+  final Set<String> selectedFilters;
+  final ValueChanged<String>? onFilterToggled;
+  final VoidCallback? onClear;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    return Wrap(
+      spacing: paint.brand.spacing.sm,
+      runSpacing: paint.brand.spacing.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        SizedBox(
+          width: 240,
+          child: TextField(
+            onChanged: onSearchChanged,
+            style: TextStyle(color: paint.colors.ink),
+            decoration: InputDecoration(
+              hintText: searchHint,
+              prefixIcon: Icon(Icons.search, color: paint.colors.muted),
+              isDense: true,
+              filled: true,
+              fillColor: paint.colors.surface,
+              enabledBorder: OutlineInputBorder(
+                borderRadius: paint.controlShape,
+                borderSide: BorderSide(color: paint.colors.border, width: paint.borderWidth),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: paint.controlShape,
+                borderSide: BorderSide(color: paint.colors.focus, width: paint.focusWidth),
+              ),
+            ),
+          ),
+        ),
+        for (final filter in filters)
+          DsChip(
+            label: filter,
+            kind: DsChipKind.filter,
+            selected: selectedFilters.contains(filter),
+            tone: DsTone.primary,
+            onSelected: onFilterToggled == null ? null : (_) => onFilterToggled!(filter),
+          ),
+        if (onClear != null) TextButton(onPressed: onClear, child: const Text('Clear')),
+        ...actions,
+      ],
+    );
+  }
+}
+
+class DsPagination extends StatelessWidget {
+  const DsPagination({
+    super.key,
+    required this.page,
+    required this.pageCount,
+    this.totalCount,
+    this.onPageChanged,
+  });
+
+  final int page;
+  final int pageCount;
+  final int? totalCount;
+  final ValueChanged<int>? onPageChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    final pages = <int>[];
+    final start = (page - 2).clamp(1, pageCount < 1 ? 1 : pageCount);
+    final end = (start + 4).clamp(1, pageCount < 1 ? 1 : pageCount);
+    for (var i = start; i <= end; i++) {
+      pages.add(i);
+    }
+    return Wrap(
+      spacing: paint.brand.spacing.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        DsIconButton(
+          icon: Icons.chevron_left,
+          tooltip: 'Previous page',
+          variant: DsIconButtonVariant.outline,
+          onPressed: page > 1 && onPageChanged != null ? () => onPageChanged!(page - 1) : null,
+        ),
+        for (final item in pages)
+          InkWell(
+            onTap: onPageChanged == null ? null : () => onPageChanged!(item),
+            borderRadius: paint.controlShape,
+            child: Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: item == page ? paint.colors.primary : paint.colors.surface,
+                borderRadius: paint.controlShape,
+                border: Border.all(color: item == page ? paint.colors.primary : paint.colors.border, width: paint.borderWidth),
+              ),
+              child: Text(
+                '$item',
+                style: TextStyle(
+                  color: item == page ? paint.colors.onPrimary : paint.colors.ink,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        DsIconButton(
+          icon: Icons.chevron_right,
+          tooltip: 'Next page',
+          variant: DsIconButtonVariant.outline,
+          onPressed: page < pageCount && onPageChanged != null ? () => onPageChanged!(page + 1) : null,
+        ),
+        if (totalCount != null)
+          Padding(
+            padding: EdgeInsets.only(left: paint.brand.spacing.sm),
+            child: Text('$totalCount total', style: TextStyle(color: paint.colors.muted)),
+          ),
+      ],
+    );
+  }
+}
+
+class DsStepper extends StatelessWidget {
+  const DsStepper({
+    super.key,
+    required this.steps,
+    required this.currentIndex,
+  });
+
+  final List<String> steps;
+  final int currentIndex;
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    return Row(
+      children: [
+        for (var i = 0; i < steps.length; i++) ...[
+          Container(
+            width: 28,
+            height: 28,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: i <= currentIndex ? paint.colors.primary : paint.colors.surface,
+              border: Border.all(color: i <= currentIndex ? paint.colors.primary : paint.colors.border, width: paint.borderWidth),
+            ),
+            child: Text(
+              '\${i + 1}',
+              style: TextStyle(
+                color: i <= currentIndex ? paint.colors.onPrimary : paint.colors.muted,
+                fontWeight: FontWeight.w700,
+                fontSize: 12,
+              ),
+            ),
+          ),
+          SizedBox(width: paint.brand.spacing.xs),
+          Flexible(
+            child: Text(
+              steps[i],
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: i == currentIndex ? paint.colors.ink : paint.colors.muted,
+                fontWeight: i == currentIndex ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+          ),
+          if (i < steps.length - 1)
+            Expanded(
+              child: Container(
+                height: paint.borderWidth,
+                margin: EdgeInsets.symmetric(horizontal: paint.brand.spacing.sm),
+                color: i < currentIndex ? paint.colors.primary : paint.colors.border,
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+@immutable
+class DsAccordionItem {
+  const DsAccordionItem({required this.title, required this.child, this.subtitle});
+
+  final String title;
+  final String? subtitle;
+  final Widget child;
+}
+
+class DsAccordion extends StatefulWidget {
+  const DsAccordion({
+    super.key,
+    required this.items,
+    this.initiallyExpanded = 0,
+  });
+
+  final List<DsAccordionItem> items;
+  final int? initiallyExpanded;
+
+  @override
+  State<DsAccordion> createState() => _DsAccordionState();
+}
+
+class _DsAccordionState extends State<DsAccordion> {
+  late int? _open = widget.initiallyExpanded;
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    return Column(
+      children: [
+        for (var i = 0; i < widget.items.length; i++)
+          Container(
+            margin: EdgeInsets.only(bottom: paint.brand.spacing.sm),
+            decoration: BoxDecoration(
+              color: paint.colors.surface,
+              borderRadius: paint.shape,
+              border: Border.all(color: paint.colors.border, width: paint.borderWidth),
+            ),
+            child: Column(
+              children: [
+                DsDisclosureRow(
+                  title: widget.items[i].title,
+                  subtitle: widget.items[i].subtitle,
+                  expanded: _open == i,
+                  onToggle: () => setState(() => _open = _open == i ? null : i),
+                ),
+                if (_open == i)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      paint.brand.spacing.md,
+                      0,
+                      paint.brand.spacing.md,
+                      paint.brand.spacing.md,
+                    ),
+                    child: Align(alignment: Alignment.centerLeft, child: widget.items[i].child),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class DsSurfaceCard extends StatelessWidget {
+  const DsSurfaceCard({
+    super.key,
+    required this.child,
+    this.padding,
+    this.onTap,
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry? padding;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    final content = Padding(
+      padding: padding ?? EdgeInsets.all(paint.brand.spacing.md),
+      child: child,
+    );
+    return Material(
+      color: paint.colors.surface,
+      elevation: paint.elevation,
+      shape: RoundedRectangleBorder(
+        borderRadius: paint.shape,
+        side: BorderSide(color: paint.colors.border, width: paint.borderWidth),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: onTap == null ? content : InkWell(onTap: onTap, child: content),
+    );
+  }
+}
+
+enum DsMetricLayout { compact, expanded }
+
+class DsMetricCard extends StatelessWidget {
+  const DsMetricCard({
+    super.key,
+    required this.label,
+    required this.value,
+    this.delta,
+    this.tone = DsTone.primary,
+    this.layout = DsMetricLayout.expanded,
+    this.icon,
+  });
+
+  final String label;
+  final String value;
+  final String? delta;
+  final DsTone tone;
+  final DsMetricLayout layout;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    final compact = layout == DsMetricLayout.compact;
+    return DsSurfaceCard(
+      padding: EdgeInsets.all(compact ? paint.brand.spacing.sm : paint.brand.spacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(label, style: TextStyle(color: paint.colors.muted))),
+              if (icon != null) DsIconBadge(icon: icon!, tone: tone, size: compact ? 28 : 36),
+            ],
+          ),
+          SizedBox(height: paint.brand.spacing.sm),
+          Text(
+            value,
+            style: TextStyle(
+              color: paint.colors.ink,
+              fontSize: compact ? 20 : 28,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          if (delta != null) ...[
+            SizedBox(height: paint.brand.spacing.xs),
+            Text(delta!, style: TextStyle(color: paint.tone(tone), fontWeight: FontWeight.w600)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class DsModuleCard extends StatelessWidget {
+  const DsModuleCard({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.icon = Icons.widgets_outlined,
+    this.status,
+    this.statusTone = DsTone.neutral,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final String title;
+  final String? subtitle;
+  final IconData icon;
+  final String? status;
+  final DsTone statusTone;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    return DsSurfaceCard(
+      onTap: onAction,
+      child: Row(
+        children: [
+          DsIconBadge(icon: icon, tone: DsTone.primary),
+          SizedBox(width: paint.brand.spacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: TextStyle(color: paint.colors.ink, fontWeight: FontWeight.w700)),
+                if (subtitle != null) Text(subtitle!, style: TextStyle(color: paint.colors.muted)),
+              ],
+            ),
+          ),
+          if (status != null) DsStatusChip(label: status!, tone: statusTone),
+          if (actionLabel != null) ...[
+            SizedBox(width: paint.brand.spacing.sm),
+            Text(actionLabel!, style: TextStyle(color: paint.colors.primary, fontWeight: FontWeight.w600)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+void showDsToast(
+  BuildContext context, {
+  required String message,
+  DsTone tone = DsTone.neutral,
+  Duration duration = const Duration(seconds: 3),
+}) {
+  final overlay = Overlay.maybeOf(context);
+  final paint = DsPaint.of(context);
+  if (overlay == null) {
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(message)));
+    return;
+  }
+  late OverlayEntry entry;
+  entry = OverlayEntry(
+    builder: (context) {
+      return Positioned(
+        right: 16,
+        bottom: 16,
+        child: Material(
+          color: Colors.transparent,
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 360),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: paint.colors.surface,
+              borderRadius: paint.shape,
+              border: Border.all(color: paint.tone(tone), width: paint.borderWidth),
+              boxShadow: [
+                BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 16, offset: const Offset(0, 6)),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.info_outline, size: 18, color: paint.tone(tone)),
+                const SizedBox(width: 8),
+                Flexible(child: Text(message, style: TextStyle(color: paint.colors.ink))),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+  overlay.insert(entry);
+  Future<void>.delayed(duration, () {
+    if (entry.mounted) entry.remove();
+  });
+}
+
+@immutable
+class DsChartLegendItem {
+  const DsChartLegendItem({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+}
+
+class DsChartLegend extends StatelessWidget {
+  const DsChartLegend({super.key, required this.items});
+
+  final List<DsChartLegendItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    return Wrap(
+      spacing: paint.brand.spacing.md,
+      runSpacing: paint.brand.spacing.xs,
+      children: [
+        for (final item in items)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(color: item.color, shape: BoxShape.circle),
+              ),
+              SizedBox(width: paint.brand.spacing.xs),
+              Text(item.label, style: TextStyle(color: paint.colors.muted)),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+/// Compact theme mode and contrast switcher.
+class DsThemeToolbar extends StatelessWidget {
+  const DsThemeToolbar({
+    super.key,
+    required this.themeMode,
+    required this.contrastMode,
+    this.onThemeModeChanged,
+    this.onContrastModeChanged,
+  });
+
+  final DsThemeMode themeMode;
+  final DsContrastMode contrastMode;
+  final ValueChanged<DsThemeMode>? onThemeModeChanged;
+  final ValueChanged<DsContrastMode>? onContrastModeChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    return DsSurfaceCard(
+      padding: EdgeInsets.all(paint.brand.spacing.sm),
+      child: Wrap(
+        spacing: paint.brand.spacing.sm,
+        runSpacing: paint.brand.spacing.sm,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          DsSegmentedControl<DsThemeMode>(
+            value: themeMode,
+            onChanged: onThemeModeChanged,
+            segments: const [
+              DsSegment(value: DsThemeMode.light, label: 'Light', icon: Icons.light_mode_outlined),
+              DsSegment(value: DsThemeMode.dark, label: 'Dark', icon: Icons.dark_mode_outlined),
+              DsSegment(value: DsThemeMode.system, label: 'System', icon: Icons.brightness_auto_outlined),
+            ],
+          ),
+          DsSwitch(
+            value: contrastMode == DsContrastMode.high,
+            label: 'High contrast',
+            onChanged: onContrastModeChanged == null
+                ? null
+                : (value) => onContrastModeChanged!(value ? DsContrastMode.high : DsContrastMode.normal),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -12,3 +12,11 @@ Shared brand tokens for every Flutter tier in this repository.
 ## Dependency
 
 Use a path dependency on packages/ds_tokens from the chosen tier or from a consuming app that vendors this repository.
+
+## Theme and contrast
+
+- DsThemeMode: light, dark and system.
+- DsContrastMode: normal and high.
+- DsTone: semantic tones shared by chips, badges, metrics and charts.
+- DsOpacity: disabled, muted, hover, pressed, overlay and soft steps.
+- BrandConfig.resolveColors: resolves colors for a brightness and contrast combination.
