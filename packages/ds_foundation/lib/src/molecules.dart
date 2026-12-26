@@ -387,45 +387,64 @@ class DsTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paint = DsPaint.of(context);
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final tab in tabs)
-            Padding(
-              padding: EdgeInsets.only(right: paint.brand.spacing.xs),
-              child: InkWell(
-                onTap: onSelected == null ? null : () => onSelected!(tab.id),
-                borderRadius: paint.controlShape,
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: paint.brand.spacing.md, vertical: paint.brand.spacing.sm),
-                  decoration: BoxDecoration(
-                    color: style == DsTabsStyle.pills && tab.id == selectedId ? paint.colors.primary : Colors.transparent,
-                    borderRadius: paint.controlShape,
-                    border: style == DsTabsStyle.underline
-                        ? Border(
-                            bottom: BorderSide(
-                              color: tab.id == selectedId ? paint.colors.primary : Colors.transparent,
-                              width: 2,
-                            ),
-                          )
-                        : null,
-                  ),
-                  child: Text(
-                    tab.label,
-                    style: TextStyle(
-                      color: style == DsTabsStyle.pills && tab.id == selectedId
-                          ? paint.colors.onPrimary
-                          : tab.id == selectedId
-                              ? paint.colors.ink
-                              : paint.colors.muted,
-                      fontWeight: FontWeight.w600,
+    final isUnderline = style == DsTabsStyle.underline;
+    return Container(
+      decoration: isUnderline
+          ? BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: paint.colors.border, width: paint.borderWidth),
+              ),
+            )
+          : null,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final tab in tabs)
+              Padding(
+                padding: EdgeInsets.only(right: paint.brand.spacing.xs),
+                child: InkWell(
+                  onTap: onSelected == null ? null : () => onSelected!(tab.id),
+                  borderRadius: isUnderline
+                      ? const BorderRadius.vertical(top: Radius.circular(6))
+                      : paint.controlShape,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: paint.brand.spacing.md,
+                      vertical: paint.brand.spacing.sm + 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: !isUnderline && tab.id == selectedId
+                          ? paint.colors.primary
+                          : Colors.transparent,
+                      borderRadius: isUnderline ? null : paint.controlShape,
+                      border: isUnderline
+                          ? Border(
+                              bottom: BorderSide(
+                                color: tab.id == selectedId
+                                    ? paint.colors.primary
+                                    : Colors.transparent,
+                                width: 2.5,
+                              ),
+                            )
+                          : null,
+                    ),
+                    child: Text(
+                      tab.label,
+                      style: TextStyle(
+                        color: !isUnderline && tab.id == selectedId
+                            ? paint.colors.onPrimary
+                            : tab.id == selectedId
+                                ? paint.colors.ink
+                                : paint.colors.muted,
+                        fontWeight: tab.id == selectedId ? FontWeight.w700 : FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -527,26 +546,34 @@ class DsPagination extends StatelessWidget {
           icon: Icons.chevron_left,
           tooltip: 'Previous page',
           variant: DsIconButtonVariant.outline,
+          size: 36,
           onPressed: page > 1 && onPageChanged != null ? () => onPageChanged!(page - 1) : null,
         ),
         for (final item in pages)
-          InkWell(
-            onTap: onPageChanged == null ? null : () => onPageChanged!(item),
-            borderRadius: paint.controlShape,
-            child: Container(
-              width: 36,
-              height: 36,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: item == page ? paint.colors.primary : paint.colors.surface,
-                borderRadius: paint.controlShape,
-                border: Border.all(color: item == page ? paint.colors.primary : paint.colors.border, width: paint.borderWidth),
+          Material(
+            color: item == page ? paint.colors.primary : paint.colors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: paint.controlShape,
+              side: BorderSide(
+                color: item == page ? paint.colors.primary : paint.colors.border,
+                width: paint.borderWidth,
               ),
-              child: Text(
-                '$item',
-                style: TextStyle(
-                  color: item == page ? paint.colors.onPrimary : paint.colors.ink,
-                  fontWeight: FontWeight.w600,
+            ),
+            child: InkWell(
+              onTap: onPageChanged == null ? null : () => onPageChanged!(item),
+              borderRadius: paint.controlShape,
+              child: SizedBox(
+                width: 36,
+                height: 36,
+                child: Center(
+                  child: Text(
+                    '$item',
+                    style: TextStyle(
+                      color: item == page ? paint.colors.onPrimary : paint.colors.ink,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -555,6 +582,7 @@ class DsPagination extends StatelessWidget {
           icon: Icons.chevron_right,
           tooltip: 'Next page',
           variant: DsIconButtonVariant.outline,
+          size: 36,
           onPressed: page < pageCount && onPageChanged != null ? () => onPageChanged!(page + 1) : null,
         ),
         if (totalCount != null)
@@ -584,40 +612,49 @@ class DsStepper extends StatelessWidget {
       children: [
         for (var i = 0; i < steps.length; i++) ...[
           Container(
-            width: 28,
-            height: 28,
+            width: 30,
+            height: 30,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: i <= currentIndex ? paint.colors.primary : paint.colors.surface,
-              border: Border.all(color: i <= currentIndex ? paint.colors.primary : paint.colors.border, width: paint.borderWidth),
-            ),
-            child: Text(
-              '\${i + 1}',
-              style: TextStyle(
-                color: i <= currentIndex ? paint.colors.onPrimary : paint.colors.muted,
-                fontWeight: FontWeight.w700,
-                fontSize: 12,
+              border: Border.all(
+                color: i <= currentIndex ? paint.colors.primary : paint.colors.border,
+                width: i == currentIndex ? paint.borderWidth + 0.5 : paint.borderWidth,
               ),
             ),
+            child: i < currentIndex
+                ? Icon(Icons.check, size: 15, color: paint.colors.onPrimary)
+                : Text(
+                    '${i + 1}',
+                    style: TextStyle(
+                      color: i == currentIndex ? paint.colors.onPrimary : paint.colors.muted,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
+                  ),
           ),
-          SizedBox(width: paint.brand.spacing.xs),
+          SizedBox(width: paint.brand.spacing.sm),
           Flexible(
             child: Text(
               steps[i],
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: i == currentIndex ? paint.colors.ink : paint.colors.muted,
+                color: i <= currentIndex ? paint.colors.ink : paint.colors.muted,
                 fontWeight: i == currentIndex ? FontWeight.w700 : FontWeight.w500,
+                fontSize: 13,
               ),
             ),
           ),
           if (i < steps.length - 1)
             Expanded(
               child: Container(
-                height: paint.borderWidth,
+                height: 2,
                 margin: EdgeInsets.symmetric(horizontal: paint.brand.spacing.sm),
-                color: i < currentIndex ? paint.colors.primary : paint.colors.border,
+                decoration: BoxDecoration(
+                  color: i < currentIndex ? paint.colors.primary : paint.colors.border,
+                  borderRadius: BorderRadius.circular(99),
+                ),
               ),
             ),
         ],
@@ -769,8 +806,22 @@ class DsMetricCard extends StatelessWidget {
             ),
           ),
           if (delta != null) ...[
-            SizedBox(height: paint.brand.spacing.xs),
-            Text(delta!, style: TextStyle(color: paint.tone(tone), fontWeight: FontWeight.w600)),
+            SizedBox(height: paint.brand.spacing.sm),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: paint.soft(tone),
+                borderRadius: BorderRadius.circular(99),
+              ),
+              child: Text(
+                delta!,
+                style: TextStyle(
+                  color: paint.tone(tone),
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12,
+                ),
+              ),
+            ),
           ],
         ],
       ),
@@ -958,6 +1009,195 @@ class DsThemeToolbar extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+/// Inline feedback banner for info, success, warning, and danger messages.
+class DsAlert extends StatelessWidget {
+  const DsAlert({
+    super.key,
+    required this.title,
+    this.description,
+    this.tone = DsTone.info,
+    this.icon,
+    this.action,
+    this.onDismiss,
+  });
+
+  final String title;
+  final String? description;
+  final DsTone tone;
+  final IconData? icon;
+  final Widget? action;
+  final VoidCallback? onDismiss;
+
+  IconData _defaultIcon() {
+    switch (tone) {
+      case DsTone.success:
+        return Icons.check_circle_outline;
+      case DsTone.warning:
+        return Icons.warning_amber_rounded;
+      case DsTone.danger:
+        return Icons.error_outline;
+      case DsTone.info:
+      case DsTone.primary:
+      case DsTone.secondary:
+      case DsTone.neutral:
+        return Icons.info_outline;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    final accent = tone == DsTone.neutral ? paint.colors.ink : paint.tone(tone);
+    return Container(
+      padding: EdgeInsets.all(paint.brand.spacing.md),
+      decoration: BoxDecoration(
+        color: tone == DsTone.neutral
+            ? paint.colors.surface
+            : accent.withValues(alpha: paint.colors.isDark ? 0.12 : 0.08),
+        borderRadius: paint.shape,
+        border: Border.all(
+          color: tone == DsTone.neutral
+              ? paint.colors.border
+              : accent.withValues(alpha: paint.colors.isHighContrast ? 1.0 : 0.42),
+          width: paint.borderWidth,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: Icon(icon ?? _defaultIcon(), size: 19, color: accent),
+          ),
+          SizedBox(width: paint.brand.spacing.sm + 2),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: paint.colors.ink,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13.5,
+                  ),
+                ),
+                if (description != null) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    description!,
+                    style: TextStyle(
+                      color: paint.colors.muted,
+                      fontSize: 13,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+                if (action != null) ...[
+                  SizedBox(height: paint.brand.spacing.sm),
+                  action!,
+                ],
+              ],
+            ),
+          ),
+          if (onDismiss != null) ...[
+            SizedBox(width: paint.brand.spacing.xs),
+            DsIconButton(
+              icon: Icons.close,
+              tooltip: 'Dismiss',
+              size: 28,
+              iconSize: 16,
+              onPressed: onDismiss,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+@immutable
+class DsBreadcrumbItem {
+  const DsBreadcrumbItem({required this.label, this.onTap, this.icon});
+
+  final String label;
+  final VoidCallback? onTap;
+  final IconData? icon;
+}
+
+/// Hierarchical path navigation with subtle chevron separators.
+class DsBreadcrumbs extends StatelessWidget {
+  const DsBreadcrumbs({
+    super.key,
+    required this.items,
+  });
+
+  final List<DsBreadcrumbItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 4,
+      runSpacing: 4,
+      children: [
+        for (var i = 0; i < items.length; i++) ...[
+          Builder(
+            builder: (context) {
+              final item = items[i];
+              final isLast = i == items.length - 1;
+              final content = Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (item.icon != null) ...[
+                    Icon(
+                      item.icon,
+                      size: 14,
+                      color: isLast ? paint.colors.ink : paint.colors.muted,
+                    ),
+                    const SizedBox(width: 4),
+                  ],
+                  Text(
+                    item.label,
+                    style: TextStyle(
+                      color: isLast ? paint.colors.ink : paint.colors.muted,
+                      fontSize: 12.5,
+                      fontWeight: isLast ? FontWeight.w600 : FontWeight.w500,
+                    ),
+                  ),
+                ],
+              );
+              if (item.onTap == null || isLast) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+                  child: content,
+                );
+              }
+              return InkWell(
+                onTap: item.onTap,
+                borderRadius: BorderRadius.circular(4),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                  child: content,
+                ),
+              );
+            },
+          ),
+          if (i < items.length - 1)
+            Icon(
+              Icons.chevron_right,
+              size: 15,
+              color: paint.colors.muted.withValues(alpha: 0.7),
+            ),
+        ],
+      ],
     );
   }
 }

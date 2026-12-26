@@ -14,6 +14,8 @@ class DsIconButton extends StatelessWidget {
     this.tooltip,
     this.variant = DsIconButtonVariant.ghost,
     this.tone = DsTone.neutral,
+    this.size,
+    this.iconSize = 18,
   });
 
   final IconData icon;
@@ -21,33 +23,48 @@ class DsIconButton extends StatelessWidget {
   final String? tooltip;
   final DsIconButtonVariant variant;
   final DsTone tone;
+  final double? size;
+  final double iconSize;
 
   @override
   Widget build(BuildContext context) {
     final paint = DsPaint.of(context);
+    final enabled = onPressed != null;
     final color = tone == DsTone.neutral ? paint.colors.ink : paint.tone(tone);
     final bg = switch (variant) {
-      DsIconButtonVariant.filled => paint.colors.primary,
-      DsIconButtonVariant.outline => paint.colors.surface,
+      DsIconButtonVariant.filled =>
+        enabled ? paint.colors.primary : paint.colors.primary.withValues(alpha: 0.45),
+      DsIconButtonVariant.outline =>
+        enabled ? paint.colors.surface : paint.colors.surface.withValues(alpha: 0.72),
       DsIconButtonVariant.ghost => Colors.transparent,
     };
     final fg = variant == DsIconButtonVariant.filled ? paint.colors.onPrimary : color;
+    final disabledAlpha = paint.colors.isDark ? 0.52 : 0.42;
+    final resolvedFg = enabled ? fg : fg.withValues(alpha: disabledAlpha);
+    final resolvedBorder = enabled
+        ? paint.colors.border
+        : paint.colors.border.withValues(alpha: 0.65);
+    final boxSize = size ?? paint.controlHeight;
+
     final button = Material(
       color: bg,
-      elevation: variant == DsIconButtonVariant.filled ? paint.elevation : 0,
+      elevation: variant == DsIconButtonVariant.filled && enabled ? paint.elevation : 0,
       shape: RoundedRectangleBorder(
         borderRadius: paint.controlShape,
         side: variant == DsIconButtonVariant.outline
-            ? BorderSide(color: paint.colors.border, width: paint.borderWidth)
+            ? BorderSide(color: resolvedBorder, width: paint.borderWidth)
             : BorderSide.none,
       ),
       child: InkWell(
         onTap: onPressed,
         borderRadius: paint.controlShape,
+        hoverColor: paint.colors.ink.withValues(alpha: dsOpacity.hover),
         child: SizedBox(
-          width: paint.controlHeight,
-          height: paint.controlHeight,
-          child: Icon(icon, size: 18, color: onPressed == null ? fg.withValues(alpha: dsOpacity.disabled) : fg),
+          width: boxSize,
+          height: boxSize,
+          child: Center(
+            child: Icon(icon, size: iconSize, color: resolvedFg),
+          ),
         ),
       ),
     );
@@ -659,6 +676,119 @@ class DsCatalogGap extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+
+/// Subtle horizontal or vertical divider with an optional centered label.
+class DsDivider extends StatelessWidget {
+  const DsDivider({
+    super.key,
+    this.label,
+    this.vertical = false,
+    this.height = 24,
+  });
+
+  final String? label;
+  final bool vertical;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    if (vertical) {
+      return SizedBox(
+        height: height,
+        child: VerticalDivider(
+          width: paint.brand.spacing.md,
+          thickness: paint.borderWidth,
+          color: paint.colors.border,
+        ),
+      );
+    }
+    if (label == null || label!.isEmpty) {
+      return Divider(
+        height: 1,
+        thickness: paint.borderWidth,
+        color: paint.colors.border,
+      );
+    }
+    return Row(
+      children: [
+        Expanded(
+          child: Divider(
+            height: 1,
+            thickness: paint.borderWidth,
+            color: paint.colors.border,
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: paint.brand.spacing.sm + 2),
+          child: Text(
+            label!,
+            style: TextStyle(
+              color: paint.colors.muted,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Divider(
+            height: 1,
+            thickness: paint.borderWidth,
+            color: paint.colors.border,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Themed tooltip matching the active tier's surface, border and contrast mode.
+class DsTooltip extends StatelessWidget {
+  const DsTooltip({
+    super.key,
+    required this.message,
+    required this.child,
+    this.preferBelow = false,
+  });
+
+  final String message;
+  final Widget child;
+  final bool preferBelow;
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    final bg = paint.colors.isDark ? paint.colors.surface : paint.colors.ink;
+    final fg = paint.colors.isDark ? paint.colors.ink : paint.colors.surface;
+    return Tooltip(
+      message: message,
+      preferBelow: preferBelow,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: paint.controlShape,
+        border: Border.all(
+          color: paint.colors.isDark ? paint.colors.border : Colors.transparent,
+          width: paint.borderWidth,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.18),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      textStyle: TextStyle(
+        color: fg,
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+      ),
+      child: child,
     );
   }
 }
