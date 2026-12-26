@@ -102,14 +102,15 @@ class _ShadcnTierShowcaseState extends State<ShadcnTierShowcase> {
               description: const Text(
                 'Minimalist shadcn_ui authentication card powered by ShadcnBrandBridge.',
               ),
-              footer: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              footer: Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   ShadButton.outline(
                     onPressed: () => setState(() => _flow = ShowcaseFlow.dashboard),
                     child: const Text('Skip to Dashboard'),
                   ),
-                  const SizedBox(width: 8),
                   ShadButton(
                     onPressed: () {
                       showPreviewSnack(context, 'Signed in (shadcn preview).');

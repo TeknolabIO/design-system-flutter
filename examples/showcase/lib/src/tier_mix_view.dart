@@ -237,7 +237,9 @@ class _MixTierShowcaseState extends State<MixTierShowcase> {
                       Text(
                         '\$48,920',
                         style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                              color: brand.primary,
+                              color: _darkMode && brand.primary.computeLuminance() < 0.20
+                                  ? Color.lerp(brand.primary, Colors.white, 0.78)!
+                                  : brand.primary,
                               fontWeight: FontWeight.w700,
                             ),
                       ),

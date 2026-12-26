@@ -33,6 +33,9 @@ class ShowcaseControlBar extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final bg = isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9);
     final border = isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0);
+    final pillAccent = isDark && preset.primary.computeLuminance() < 0.25
+        ? Color.lerp(preset.primary, Colors.white, 0.80)!
+        : preset.primary;
 
     return Material(
       color: bg,
@@ -55,14 +58,14 @@ class ShowcaseControlBar extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: preset.primary.withValues(alpha: 0.14),
+                    color: pillAccent.withValues(alpha: isDark ? 0.16 : 0.14),
                     borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: preset.primary.withValues(alpha: 0.35)),
+                    border: Border.all(color: pillAccent.withValues(alpha: isDark ? 0.42 : 0.35)),
                   ),
                   child: Text(
                     '${tier.packageName} • ${tier.title}',
                     style: theme.textTheme.labelMedium?.copyWith(
-                      color: preset.primary,
+                      color: pillAccent,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
