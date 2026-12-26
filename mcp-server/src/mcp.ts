@@ -57,6 +57,80 @@ function listSkills(): string[] {
     .sort();
 }
 
+function skillDescription(skill: string): string {
+  const text = readContent("skills/" + skill + "/SKILL.md");
+  const match = text.match(/^---\n([\s\S]*?)\n---/);
+  if (!match) return "Follow the " + skill + " skill.";
+  const line = match[1].split("\n").find((item) => item.startsWith("description:"));
+  if (!line) return "Follow the " + skill + " skill.";
+  return line.slice("description:".length).trim().replace(/^["']|["']$/g, "");
+}
+
+function serverInstructions(catalog: Catalog): string {
+  if (catalog.kind === "flutter") {
+    return [
+      "This is the official TeknolabIO Flutter Design System MCP (TeknolabIO/design-system-flutter).",
+      "The official default tier is ds_shadcn for any multiplatform Flutter app, admin tool, or dashboard unless the user explicitly chooses another tier.",
+      "Call get_agents_md and list_tiers first, then get_package_docs, get_starter_code, list_skills/read_skill, and generate_brand_tokens.",
+      "Visual references: https://design-system.teknolab.io/flutter/examples/shadcn/ and https://design-system.teknolab.io/flutter/widgetbook/shadcn/.",
+      "Architecture specs and implementer handoffs must explicitly include the repository TeknolabIO/design-system-flutter, the default tier ds_shadcn, dependencies, brand tokens, and the AGENTS.md and skills/ rules.",
+      "The same guidance is available as MCP prompts: use-default-design-system plus one prompt per skill (prompts/list and prompts/get).",
+    ].join(" ");
+  }
+  return [
+    "This is the official TeknolabIO Astro + Three.js Design System MCP (TeknolabIO/design-system-astro-threejs).",
+    "The official default tier is ds-astro-three for any single landing page with parallax / 3D hero unless the user explicitly chooses another tier.",
+    "Call get_agents_md and list_tiers first, then get_package_docs, get_starter_code, list_skills/read_skill, and generate_brand_tokens.",
+    "Visual references: https://design-system.teknolab.io/astro-threejs/examples/astro-three/ and https://design-system.teknolab.io/astro-threejs/catalog/.",
+    "Architecture specs and implementer handoffs must explicitly include the repository TeknolabIO/design-system-astro-threejs, the default tier ds-astro-three, dependencies, brand tokens, and the AGENTS.md and skills/ rules.",
+    "The same guidance is available as MCP prompts: use-default-design-system plus one prompt per skill (prompts/list and prompts/get).",
+  ].join(" ");
+}
+
+function promptMessage(description: string, text: string) {
+  return {
+    description,
+    messages: [{ role: "user", content: { type: "text", text } }],
+  };
+}
+
+function listPrompts(catalog: Catalog) {
+  const prompts = [
+    {
+      name: "use-default-design-system",
+      description:
+        "Adopt the official TeknolabIO default design system (" + catalog.defaultTier + ") unless the user explicitly chooses another tier.",
+    },
+  ];
+  for (const skill of listSkills()) {
+    prompts.push({
+      name: "skill-" + skill,
+      description: skillDescription(skill),
+    });
+  }
+  return prompts;
+}
+
+function getPrompt(catalog: Catalog, name: string) {
+  if (name === "use-default-design-system") {
+    return promptMessage(
+      "Adopt the official TeknolabIO default design system (" + catalog.defaultTier + ") unless the user explicitly chooses another tier.",
+      serverInstructions(catalog),
+    );
+  }
+  if (name.startsWith("skill-")) {
+    const skill = name.slice("skill-".length);
+    if (!listSkills().includes(skill)) throw new Error("Unknown prompt: " + name);
+    const description = skillDescription(skill);
+    const body = readContent("skills/" + skill + "/SKILL.md");
+    return promptMessage(
+      description,
+      "Follow this TeknolabIO design-system skill (" + skill + "). Official default tier unless the user explicitly chooses another: " + catalog.defaultTier + ".\n\n" + body,
+    );
+  }
+  throw new Error("Unknown prompt: " + name);
+}
+
 function safeEqual(a: string, b: string): boolean {
   const left = Buffer.from(a);
   const right = Buffer.from(b);
@@ -424,10 +498,9 @@ export function handleRpc(catalog: Catalog, message: RpcRequest) {
         id,
         result: {
           protocolVersion: negotiateProtocol(message.params),
-          capabilities: { tools: {}, resources: {} },
-          serverInfo: { name: catalog.name, version: "0.2.0" },
-          instructions:
-            "Read-only " + catalog.name + " design system. Official default tier when unspecified: " + catalog.defaultTier + ". Start with get_agents_md, then list_tiers, recommend_tier, and list_skills.",
+          capabilities: { tools: {}, resources: {}, prompts: {} },
+          serverInfo: { name: catalog.name, version: "0.3.0" },
+          instructions: serverInstructions(catalog),
         },
       };
     }
@@ -438,6 +511,13 @@ export function handleRpc(catalog: Catalog, message: RpcRequest) {
       const name = String(params.name ?? "");
       const args = (params.arguments ?? {}) as Record<string, unknown>;
       return { jsonrpc: "2.0", id, result: callTool(catalog, name, args) };
+    }
+    if (method === "prompts/list") {
+      return { jsonrpc: "2.0", id, result: { prompts: listPrompts(catalog) } };
+    }
+    if (method === "prompts/get") {
+      const name = String((message.params ?? {}).name ?? "");
+      return { jsonrpc: "2.0", id, result: getPrompt(catalog, name) };
     }
     if (method === "resources/list") {
       return { jsonrpc: "2.0", id, result: { resources: resources(catalog) } };

@@ -92,7 +92,14 @@ try {
   }, auth, {}, path);
   assert(init.status === 200 && init.json?.result?.serverInfo?.name, "initialize failed: " + JSON.stringify(init.json));
   assert(init.json.result.protocolVersion === "2025-06-18", "protocol negotiation failed");
+  const instructions = init.json.result.instructions ?? "";
+  assert(typeof instructions === "string" && instructions.length > 0, "initialize missing instructions");
+  assert(init.json.result.capabilities?.prompts && typeof init.json.result.capabilities.prompts === "object", "initialize missing capabilities.prompts");
+  const expectedDefault = (healthJson.service ?? "").includes("astro") ? "ds-astro-three" : "ds_shadcn";
+  assert(instructions.includes(expectedDefault), "instructions missing official default tier " + expectedDefault + ": " + instructions);
   results.initialize = init.json.result.protocolVersion;
+  results.instructionsLength = instructions.length;
+  results.instructionsDefaultTier = expectedDefault;
 
   const initOld = await rpc({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "1999-01-01" } }, auth);
   assert(initOld.json?.result?.protocolVersion === "2025-11-25", "unsupported version should negotiate latest");
@@ -133,6 +140,22 @@ try {
   const skillNames = JSON.parse(skills.json?.result?.content?.[0]?.text ?? "[]");
   assert(skillNames.length >= 3, "skills missing from bundle");
   results.skills = skillNames;
+
+  const promptsListed = await rpc({ jsonrpc: "2.0", id: 6, method: "prompts/list", params: {} }, auth, {}, path);
+  const promptNames = (promptsListed.json?.result?.prompts ?? []).map((prompt) => prompt.name);
+  assert(promptsListed.status === 200 && promptNames.includes("use-default-design-system"), "prompts/list failed: " + JSON.stringify(promptsListed.json));
+  for (const skill of skillNames) {
+    assert(promptNames.includes("skill-" + skill), "missing prompt for skill " + skill);
+  }
+  results.prompts = promptNames;
+
+  const promptGot = await rpc({ jsonrpc: "2.0", id: 7, method: "prompts/get", params: { name: "use-default-design-system" } }, auth, {}, path);
+  const promptMsg = promptGot.json?.result?.messages?.[0];
+  assert(promptGot.status === 200 && promptMsg?.role === "user" && promptMsg?.content?.type === "text" && (promptMsg?.content?.text ?? "").includes(expectedDefault), "prompts/get use-default-design-system failed: " + JSON.stringify(promptGot.json));
+  const skillPrompt = await rpc({ jsonrpc: "2.0", id: 8, method: "prompts/get", params: { name: "skill-" + skillNames[0] } }, auth, {}, path);
+  const skillMsg = skillPrompt.json?.result?.messages?.[0];
+  assert(skillPrompt.status === 200 && skillMsg?.role === "user" && skillMsg?.content?.type === "text" && (skillMsg?.content?.text ?? "").length > 0, "prompts/get skill prompt failed: " + JSON.stringify(skillPrompt.json));
+  results.promptGet = true;
 
   const note = await rpc({ jsonrpc: "2.0", method: "notifications/initialized" }, auth);
   assert(note.status === 202, "expected 202 for notification, got " + note.status);
