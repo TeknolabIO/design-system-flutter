@@ -10,12 +10,15 @@ export interface CatalogPackage {
   line: string;
   path: string;
   summary: string;
+  default?: boolean;
 }
 
 export interface Catalog {
   name: string;
   endpoint: string;
   kind: "flutter" | "astro";
+  defaultTier: string;
+  defaultRule: string;
   packages: CatalogPackage[];
 }
 
@@ -175,7 +178,18 @@ export function generateBrandTokens(catalog: Catalog, args: Record<string, unkno
 
 const tools = [
   { name: "list_packages", description: "List design-system packages.", inputSchema: { type: "object", properties: {} } },
-  { name: "list_tiers", description: "List tiers and visual lines.", inputSchema: { type: "object", properties: {} } },
+  { name: "list_tiers", description: "List tiers, visual lines, and the official default tier rule.", inputSchema: { type: "object", properties: {} } },
+  {
+    name: "recommend_tier",
+    description: "Recommend the best design-system tier based on user context, falling back to the official default tier when unspecified.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        context: { type: "string", description: "Optional description of what the user wants to build." },
+        preference: { type: "string", description: "Optional explicit tier preference (starter, minimalist, customizable, rapid)." },
+      },
+    },
+  },
   { name: "get_agents_md", description: "Read the root AGENTS.md.", inputSchema: { type: "object", properties: {} } },
   { name: "list_skills", description: "List agent skills.", inputSchema: { type: "object", properties: {} } },
   {
@@ -210,8 +224,73 @@ const tools = [
   },
 ];
 
+function recommendTier(catalog: Catalog, args: Record<string, unknown>) {
+  const text = (String(args.preference ?? "") + " " + String(args.context ?? "")).toLowerCase();
+  let recommended = catalog.defaultTier;
+  let reason = catalog.defaultRule;
+  if (catalog.kind === "flutter") {
+    if (/\b(mix|remix|bespoke|custom primitive|full token)\b/.test(text)) {
+      recommended = "ds_mix";
+      reason = "Selected ds_mix for bespoke composable primitives and full token overrides.";
+    } else if (/\b(material|m3|material 3)\b/.test(text)) {
+      recommended = "ds_material";
+      reason = "Selected ds_material for rapid Material 3 catalog presets.";
+    } else if (/\b(starter|restricted|fixed)\b/.test(text)) {
+      recommended = "ds_starter";
+      reason = "Selected ds_starter for a restricted fixed-structure admin starter.";
+    } else if (/\b(shadcn|minimal)\b/.test(text)) {
+      recommended = "ds_shadcn";
+      reason = "Selected ds_shadcn (official default) for a clean minimalist shadcn_ui dashboard/app.";
+    }
+  } else {
+    if (/\b(custom|webgl|shader|bespoke)\b/.test(text)) {
+      recommended = "ds-custom-webgl";
+      reason = "Selected ds-custom-webgl for bespoke Three.js and WebGL scenes.";
+    } else if (/\b(preset|scroll-driven|rapid)\b/.test(text)) {
+      recommended = "ds-parallax-presets";
+      reason = "Selected ds-parallax-presets for rapid CSS scroll-driven parallax presets.";
+    } else if (/\b(starter|restricted|fixed)\b/.test(text)) {
+      recommended = "ds-starter";
+      reason = "Selected ds-starter for a restricted fixed-structure landing page.";
+    } else if (/\b(astro-three|supercash|editorial|minimal)\b/.test(text)) {
+      recommended = "ds-astro-three";
+      reason = "Selected ds-astro-three (official default) for the Supercash-style dark editorial Astro + Three.js landing page.";
+    }
+  }
+  const sharedPkg = catalog.kind === "flutter" ? "ds_tokens" : "ds-tokens";
+  return {
+    recommendedTier: recommended,
+    isDefault: recommended === catalog.defaultTier,
+    defaultTier: catalog.defaultTier,
+    requiredPackages: [sharedPkg, recommended],
+    reason,
+  };
+}
+
 function starterSnippet(catalog: Catalog, pkg: string): string {
   if (catalog.kind === "flutter") {
+    if (pkg === "ds_shadcn") {
+      return [
+        "import 'package:ds_shadcn/ds_shadcn.dart';",
+        "import 'package:ds_tokens/ds_tokens.dart';",
+        "import 'package:flutter/material.dart';",
+        "import 'package:shadcn_ui/shadcn_ui.dart';",
+        "",
+        "final brand = BrandConfig.basic(",
+        "  brandName: 'Acme Admin',",
+        "  primary: parseHexColor('#1D4ED8'),",
+        "  secondary: parseHexColor('#0F766E'),",
+        ");",
+        "",
+        "void main() {",
+        "  runApp(ShadApp(",
+        "    theme: ShadcnBrandBridge.lightTheme(brand),",
+        "    darkTheme: ShadcnBrandBridge.darkTheme(brand),",
+        "    home: const Placeholder(), // Mount ShadcnAdminShellAdapter here",
+        "  ));",
+        "}",
+      ].join("\n");
+    }
     return [
       "import 'package:ds_starter/ds_starter.dart';",
       "import 'package:flutter/material.dart';",
@@ -238,15 +317,18 @@ function starterSnippet(catalog: Catalog, pkg: string): string {
     "  secondary: '#0F766E',",
     "});",
     "",
-    "// Requested package: " + pkg,
+    "// Requested package: " + pkg + " (official default: " + catalog.defaultTier + ")",
   ].join("\n");
 }
 
 function callTool(catalog: Catalog, name: string, args: Record<string, unknown>) {
   switch (name) {
     case "list_packages":
-    case "list_tiers":
       return textResult(JSON.stringify(catalog.packages, null, 2));
+    case "list_tiers":
+      return textResult(JSON.stringify({ defaultTier: catalog.defaultTier, defaultRule: catalog.defaultRule, tiers: catalog.packages }, null, 2));
+    case "recommend_tier":
+      return textResult(JSON.stringify(recommendTier(catalog, args), null, 2));
     case "get_agents_md":
       return textResult(readContent("AGENTS.md"));
     case "list_skills":
@@ -334,7 +416,7 @@ export function handleRpc(catalog: Catalog, message: RpcRequest) {
           capabilities: { tools: {}, resources: {} },
           serverInfo: { name: catalog.name, version: "0.2.0" },
           instructions:
-            "Read-only " + catalog.name + " design system. Start with get_agents_md, then list_tiers and list_skills.",
+            "Read-only " + catalog.name + " design system. Official default tier when unspecified: " + catalog.defaultTier + ". Start with get_agents_md, then list_tiers, recommend_tier, and list_skills.",
         },
       };
     }

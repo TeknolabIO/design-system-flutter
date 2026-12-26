@@ -8,22 +8,28 @@ Artifacts in this repository are in English.
 
 This repository is the reusable Flutter design system for TeknolabIO projects. It provides shared tokens, a restricted admin starter, and three visual lines:
 
-- Line A, minimalist: `packages/ds_shadcn`
+- Line A, minimalist (**official default**): `packages/ds_shadcn`
 - Line B, highly customizable: `packages/ds_mix`
 - Line C, rapid catalog-ready: `packages/ds_material`
 
 The customization spectrum runs from `packages/ds_starter` (fixed structure, ready components, basic brand configuration) to `packages/ds_mix` (composable primitives and full token overrides).
 
+## Official Default Tier Rule
+
+When a user simply asks an agent to implement a dashboard or Flutter app (describing what they want built or inferred from conversation context) **without specifying a tier**, **use `ds_shadcn` (with `ds_tokens`) as the official default**.
+
+`ds_shadcn` provides the modern, clean minimalist `shadcn_ui` language already integrated with `ShadApp`, `ShadcnBrandBridge`, `ShadcnAdminShellAdapter`, Login, Onboarding, responsive navigation, section sub-options, and `BrandConfig` color customization. Only switch to another tier when the user explicitly requests it or their requirements clearly demand `ds_starter`, `ds_mix`, or `ds_material`.
+
 ## How to interview the user
 
-Ask one decision at a time. Recommend the restricted starter when the user has no strong preference.
+If the user already described what they want built and did not request a specific tier, proceed directly with the official default (`ds_shadcn`) or confirm it briefly. When interviewing for a tier choice, ask one decision at a time:
 
 1. Confirm the product is a Flutter app for web, mobile, desktop, or a combination.
 2. Ask which visual line they prefer:
-   - A. Restricted starter, if they want ready admin screens and only basic brand settings.
-   - B. Minimalist `shadcn_ui`, if they want a clean, low-chrome component language.
-   - C. Highly customizable Mix and Remix, if they need bespoke components and full token control.
-   - D. Rapid Material 3 catalog, if they want familiar Material components quickly.
+   - A. Minimalist `shadcn_ui` (**default**, `ds_shadcn`), for a modern, clean, low-chrome component language with ready login, onboarding, and responsive admin shell.
+   - B. Restricted starter (`ds_starter`), if they want fixed admin screens and only basic brand settings.
+   - C. Highly customizable Mix and Remix (`ds_mix`), if they need bespoke components and full token control.
+   - D. Rapid Material 3 catalog (`ds_material`), if they want familiar Material components quickly.
 3. Ask how much they want to customize after launch:
    - Basics only: brand name, primary color, secondary color, typography.
    - Full control: spacing, radii, breakpoints, semantic colors, custom primitives.
@@ -43,14 +49,14 @@ Ask one decision at a time. Recommend the restricted starter when the user has n
 | Package | Use when |
 | --- | --- |
 | `ds_tokens` | Always. Source of `BrandConfig` and `BrandTheme`. |
-| `ds_starter` | Restricted admin and dashboard delivery. |
-| `ds_shadcn` | Minimalist line. |
-| `ds_mix` | Custom primitives and token overrides. |
+| `ds_shadcn` | **Official default.** Minimalist `shadcn_ui` line with `ShadApp`, `ShadcnBrandBridge`, and `ShadcnAdminShellAdapter`. |
+| `ds_starter` | Restricted admin and dashboard delivery with fixed structure. |
+| `ds_mix` | Custom primitives and full token overrides. |
 | `ds_material` | Material 3 presets and catalog-ready screens. |
 
 ## MCP access
 
-The MCP server is read-only. It lists packages and tiers, returns this file, lists and reads skills, returns package documentation and starter snippets, and generates a minimal brand-token configuration.
+The MCP server is read-only. It lists packages and tiers, recommends a tier (defaulting to `ds_shadcn`), returns this file, lists and reads skills, returns package documentation and starter snippets, and generates a minimal brand-token configuration.
 
 `GET /health` does not require authentication.
 
@@ -66,7 +72,7 @@ Do not commit the token. Do not print it in logs or chat.
 
 ## Rules for agents
 
-- Prefer the user's chosen tier. If they skip the choice, use `ds_starter`.
+- Prefer the user's chosen tier. If they do not specify a tier or skip the choice, use **`ds_shadcn`** (official default).
 - Configure only documented tokens unless the chosen tier is `ds_mix`.
 - Preserve login, onboarding, responsive shell and section-specific options when scaffolding admin apps.
 - Keep generated code in English.
