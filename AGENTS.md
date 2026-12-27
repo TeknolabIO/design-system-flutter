@@ -99,3 +99,200 @@ Organisms: showDsModal (DsModalPlacement.dialog or sheet), showDsConfirmDialog, 
 Templates: DsAppShell, DsHubTemplate, DsAuthTemplate, DsSectionTemplate, plus the existing DsLoginPage, DsOnboardingPage and DsAdminShell.
 
 Widgetbooks: https://design-system.teknolab.io/flutter/widgetbook/<tier>/ with folders Tokens & Theme, Atoms, Molecules, States, Organisms, Charts & Media, and Templates.
+
+## Side navigation: submenus, styles, resizing and hiding
+
+All components below live in `ds_foundation` and are exported by every tier (`ds_shadcn`, the official default, `ds_starter`, `ds_mix`, `ds_material`).
+
+### Components and parameters
+
+- `DsNavItem`: `id`, `label`, `icon` (optional for submenu children; a small dot is drawn when omitted), `badge`, `section` (static group label), `children` (submenu entries, nesting supported), `initiallyExpanded`, `selectParentOnTap`.
+  - `selectParentOnTap` (default `false`): tapping a group only expands or collapses it. Set it to `true` to also report the group id through `onSelected`.
+  - Helpers: `hasChildren`, `containsId(id)`.
+- `DsSideNav`: controlled selection through `selectedId` and `onSelected`. `collapsed: true` renders the large-icon rail style (large icon with the label underneath, default `railWidth` 88). Expanded style (default `width` 272) shows a small icon with the label on the right.
+  - Expansion: uncontrolled by default; optional controlled `expandedIds` + `onExpandedChanged`.
+  - `railSubmenuBehavior` (`DsRailSubmenuBehavior`, default `DsRailSubmenuBehavior.flyout`) chooses what a group does in the rail style:
+    - `DsRailSubmenuBehavior.flyout`: opens a flyout panel next to the rail item with the submenu children; the column stays a rail.
+    - `DsRailSubmenuBehavior.expandInline`: widens the menu to the expanded style and opens that submenu inline. Inside `DsSideNavPanel` (and therefore `DsAppShell` and `DsAdminShell`) the panel widens the column. A standalone collapsed `DsSideNav` expands itself to its expanded `width`.
+  - `onRailExpandRequested`: used by `DsSideNavPanel`; apps normally do not set it.
+  - `fillWidth`: lets the parent control the width (used by the panel).
+- `DsSideNavPanel`: side menu column plus content, with drag resizing, style toggle, and hide/restore.
+  - Width: controlled `width` + `onWidthChanged`, or `initialWidth` (default 272). Minimum drag width is `railWidth` (88). Maximum is `maxWidth` (420).
+  - Style mode: `DsSideNavStyleMode.auto` (default), `DsSideNavStyleMode.expanded`, `DsSideNavStyleMode.rail`. Controlled with `styleMode` + `onStyleModeChanged`, or `initialStyleMode`.
+  - `expandThreshold` (default 168): in auto mode, widths below it render the rail style; widths at or above it render the expanded style.
+  - Hidden: controlled `hidden` + `onHiddenChanged`, or `initiallyHidden`. The hidden column is a thin strip (`hiddenStripWidth`, default 28) with one restore button using the sidebar/panel icon (`Icons.view_sidebar_outlined`).
+  - `resizable`, `hideable`, `showControls` turn features off. `railSubmenuBehavior` is passed to the inner `DsSideNav`.
+- Resolved visual styles are `DsSideNavStyle.expanded` and `DsSideNavStyle.rail`.
+
+### Behavior rules
+
+1. Submenus: an item with `children` is a group with a rotating chevron. Expanded style opens children inline with an animation, indented, with a vertical guide line. Groups expose their expanded state to accessibility semantics.
+2. Selection is controlled. Keep one selected id in the app state and update it in `onSelected`. When `selectedId` changes to a descendant from outside (for example a tab click), the ancestor groups expand automatically and the group shows active emphasis. The user can still collapse the group afterwards.
+3. Two-way tab sync: give submenu children the same ids as the `DsTabs` tabs and pass the same selected id and the same setter to both.
+4. Toggle button versus auto width:
+   - Default mode is `auto`: the rendered style follows the column width using `expandThreshold`.
+   - The style toggle button (footer of the menu, double chevron icon) pins the opposite of the currently rendered style: collapsing pins `rail` and sets the width to `railWidth`; expanding pins `expanded` and restores the last expanded width (272 by default).
+   - Any drag of the divider, or keyboard resize of it, returns the mode to `auto`, so widening past the threshold switches to the expanded style and narrowing below it switches to the rail style.
+   - A pinned `expanded` mode never renders the expanded layout in a column narrower than `expandThreshold`; the rail layout is shown until there is room.
+5. Hide/restore: the hide button (sidebar icon, tooltip "Hide menu") collapses the column to the thin strip. The strip's restore button (tooltip "Show menu") brings back the previous width and mode.
+6. Keyboard and accessibility: Tab reaches rows and the divider. In the menu, Up/Down move between visible entries, Right expands a group or moves into it, Left collapses it or returns to the parent, Home/End jump to the first/last entry, Enter/Space activate. On the divider, Left/Right resize by 16 px, Home goes to the minimum width, End to the maximum. Icon-only buttons have tooltips: "Expand menu", "Collapse menu to rail", "Hide menu", "Show menu".
+7. Light, dark and high contrast are supported through `DsCatalogScope` and the brand tokens.
+
+### Shells and templates
+
+- `DsAppShell` (used by the my-harness portal) wraps its side navigation in `DsSideNavPanel` on widths of 900 px and above. Pass `railSubmenuBehavior`, `sideNavStyleMode`, `initialSideNavStyleMode`, `onSideNavStyleModeChanged`, `sideNavWidth`, `initialSideNavWidth`, `onSideNavWidthChanged`, `sideNavHidden`, `onSideNavHiddenChanged`, `sideNavResizable`, `sideNavHideable`. `sideNavPanel: false` restores the fixed 272 px side nav. Below 900 px the side nav is shown in the drawer in the expanded style, with inline submenus.
+- `DsAdminShell` (`ds_starter`) uses `DsSideNavPanel` at medium, expanded and large widths. Medium widths start in the rail style. Each `DsNavSection` becomes a side menu item, and its `DsSectionOption` entries become submenu children (ids `option:<sectionId>:<optionId>`); selecting a child selects the section and reports the option through `onOptionSelected`. The header chips remain. Compact widths keep the bottom navigation bar. It accepts `railSubmenuBehavior`, `sideNavStyleMode`, `onSideNavStyleModeChanged`, `sideNavWidth`, `onSideNavWidthChanged`, `sideNavHidden`, `onSideNavHiddenChanged`, `sideNavResizable`, `sideNavHideable`.
+- `ShadcnAdminShellAdapter` (`ds_shadcn`) and `DsMaterialAdminShell` (`ds_material`) forward the same parameters to `DsAdminShell`. `ds_mix` uses `DsAdminShell` or `DsAppShell` directly.
+- Existing callers stay source compatible: all new parameters are optional and flat `DsNavItem` lists render as before.
+
+### Recommended usage
+
+- Prefer `DsAppShell` for portals and dashboards; it already includes resizing, the toggle, hide/restore and the mobile drawer.
+- Use `DsSideNavPanel` when you compose your own top bar.
+- Use `DsSideNav` directly only for a fixed menu.
+- Choose `DsRailSubmenuBehavior.expandInline` when submenu labels are long or the flyout would cover important content; keep the default `flyout` when the rail should stay narrow.
+
+### Pitfalls
+
+- Do not build a custom submenu from raw Material widgets; use `DsNavItem.children`.
+- Selection is controlled: if `onSelected` does not update `selectedId`, nothing appears selected.
+- Submenu child ids must be unique across the whole menu, including tab ids used for sync.
+- If you control `styleMode` yourself, dragging reports `auto` through `onStyleModeChanged`; store it, otherwise the pinned mode stays.
+- If you control `width`, apply `onWidthChanged`, otherwise dragging has no visible effect.
+- In the rail style, section labels are hidden.
+
+### Example: Network group and Setup / MCP submenu synced with DsTabs
+
+```dart
+class PortalNavigation extends StatefulWidget {
+  const PortalNavigation({super.key, required this.body});
+
+  final Widget body;
+
+  @override
+  State<PortalNavigation> createState() => _PortalNavigationState();
+}
+
+class _PortalNavigationState extends State<PortalNavigation> {
+  String _selected = 'nodes';
+
+  static const _setupTabs = <DsTabItem>[
+    DsTabItem(id: 'setup:overview', label: 'Overview'),
+    DsTabItem(id: 'setup:mcp', label: 'MCP servers'),
+    DsTabItem(id: 'setup:tokens', label: 'Tokens'),
+  ];
+
+  static const _items = <DsNavItem>[
+    DsNavItem(id: 'overview', label: 'Overview', icon: Icons.dashboard_outlined),
+    DsNavItem(
+      id: 'network',
+      label: 'Network',
+      icon: Icons.hub_outlined,
+      children: [
+        DsNavItem(id: 'nodes', label: 'Computers / Nodes', icon: Icons.computer_outlined),
+        DsNavItem(id: 'node-groups', label: 'Node groups', icon: Icons.workspaces_outlined),
+        DsNavItem(id: 'machines', label: 'Machines', icon: Icons.dns_outlined),
+      ],
+    ),
+    DsNavItem(
+      id: 'setup',
+      label: 'Setup / MCP',
+      icon: Icons.settings_outlined,
+      children: [
+        DsNavItem(id: 'setup:overview', label: 'Overview'),
+        DsNavItem(id: 'setup:mcp', label: 'MCP servers'),
+        DsNavItem(id: 'setup:tokens', label: 'Tokens'),
+      ],
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final onSetup = _selected.startsWith('setup:');
+    return DsAppShell(
+      title: 'MyHarness Portal',
+      navItems: _items,
+      selectedNavId: _selected,
+      onNavSelected: (id) => setState(() => _selected = id),
+      railSubmenuBehavior: DsRailSubmenuBehavior.flyout,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (onSetup)
+            DsTabs(
+              tabs: _setupTabs,
+              selectedId: _selected,
+              onSelected: (id) => setState(() => _selected = id),
+            ),
+          Expanded(child: widget.body),
+        ],
+      ),
+    );
+  }
+}
+```
+
+### Example: custom layout with DsSideNavPanel, controlled width, mode and hidden state
+
+```dart
+class ResizableShell extends StatefulWidget {
+  const ResizableShell({super.key, required this.items, required this.body});
+
+  final List<DsNavItem> items;
+  final Widget body;
+
+  @override
+  State<ResizableShell> createState() => _ResizableShellState();
+}
+
+class _ResizableShellState extends State<ResizableShell> {
+  String _selected = 'overview';
+  double _width = 272;
+  DsSideNavStyleMode _mode = DsSideNavStyleMode.auto;
+  bool _hidden = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: DsSideNavPanel(
+        items: widget.items,
+        selectedId: _selected,
+        onSelected: (id) => setState(() => _selected = id),
+        width: _width,
+        onWidthChanged: (value) => setState(() => _width = value),
+        styleMode: _mode,
+        onStyleModeChanged: (mode) => setState(() => _mode = mode),
+        hidden: _hidden,
+        onHiddenChanged: (value) => setState(() => _hidden = value),
+        railSubmenuBehavior: DsRailSubmenuBehavior.expandInline,
+        child: widget.body,
+      ),
+    );
+  }
+}
+```
+
+### Example: admin shell with section options as submenu
+
+```dart
+ShadcnAdminShellAdapter(
+  sections: const [
+    DsNavSection(
+      id: 'reports',
+      label: 'Reports',
+      icon: Icons.bar_chart_outlined,
+      options: [
+        DsSectionOption(id: 'daily', label: 'Daily'),
+        DsSectionOption(id: 'monthly', label: 'Monthly'),
+      ],
+    ),
+    DsNavSection(id: 'users', label: 'Users', icon: Icons.people_outline),
+  ],
+  selectedSectionId: sectionId,
+  selectedOptionId: optionId,
+  onSectionSelected: (id) => setState(() => sectionId = id),
+  onOptionSelected: (id) => setState(() => optionId = id),
+  railSubmenuBehavior: DsRailSubmenuBehavior.flyout,
+  body: const ReportsBody(),
+)
+```

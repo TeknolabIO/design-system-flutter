@@ -171,6 +171,13 @@ class ShadcnAdminShellAdapter extends StatelessWidget {
     this.selectedOptionId,
     this.onOptionSelected,
     this.title,
+    this.railSubmenuBehavior = DsRailSubmenuBehavior.flyout,
+    this.sideNavStyleMode,
+    this.onSideNavStyleModeChanged,
+    this.sideNavWidth,
+    this.onSideNavWidthChanged,
+    this.sideNavHidden,
+    this.onSideNavHiddenChanged,
   });
 
   final List<DsNavSection> sections;
@@ -181,6 +188,15 @@ class ShadcnAdminShellAdapter extends StatelessWidget {
   final Widget body;
   final String? title;
 
+  /// Group behavior in the large-icon rail style of the side menu.
+  final DsRailSubmenuBehavior railSubmenuBehavior;
+  final DsSideNavStyleMode? sideNavStyleMode;
+  final ValueChanged<DsSideNavStyleMode>? onSideNavStyleModeChanged;
+  final double? sideNavWidth;
+  final ValueChanged<double>? onSideNavWidthChanged;
+  final bool? sideNavHidden;
+  final ValueChanged<bool>? onSideNavHiddenChanged;
+
   @override
   Widget build(BuildContext context) {
     return DsAdminShell(
@@ -190,6 +206,13 @@ class ShadcnAdminShellAdapter extends StatelessWidget {
       selectedOptionId: selectedOptionId,
       onOptionSelected: onOptionSelected,
       title: title,
+      railSubmenuBehavior: railSubmenuBehavior,
+      sideNavStyleMode: sideNavStyleMode,
+      onSideNavStyleModeChanged: onSideNavStyleModeChanged,
+      sideNavWidth: sideNavWidth,
+      onSideNavWidthChanged: onSideNavWidthChanged,
+      sideNavHidden: sideNavHidden,
+      onSideNavHiddenChanged: onSideNavHiddenChanged,
       body: body,
     );
   }

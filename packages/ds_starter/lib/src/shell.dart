@@ -1,4 +1,4 @@
-import 'package:ds_tokens/ds_tokens.dart';
+import 'package:ds_foundation/ds_foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'navigation.dart';
@@ -20,6 +20,15 @@ class DsAdminShell extends StatelessWidget {
     this.title,
     this.actions = const [],
     this.userLabel,
+    this.railSubmenuBehavior = DsRailSubmenuBehavior.flyout,
+    this.sideNavStyleMode,
+    this.onSideNavStyleModeChanged,
+    this.sideNavWidth,
+    this.onSideNavWidthChanged,
+    this.sideNavHidden,
+    this.onSideNavHiddenChanged,
+    this.sideNavResizable = true,
+    this.sideNavHideable = true,
   });
 
   final List<DsNavSection> sections;
@@ -31,6 +40,94 @@ class DsAdminShell extends StatelessWidget {
   final String? title;
   final List<Widget> actions;
   final String? userLabel;
+
+  /// Group behavior in the large-icon rail style of the side menu.
+  final DsRailSubmenuBehavior railSubmenuBehavior;
+
+  /// Controlled side menu style mode. When null, medium widths start in the
+  /// rail style and expanded widths start in auto mode.
+  final DsSideNavStyleMode? sideNavStyleMode;
+  final ValueChanged<DsSideNavStyleMode>? onSideNavStyleModeChanged;
+  final double? sideNavWidth;
+  final ValueChanged<double>? onSideNavWidthChanged;
+  final bool? sideNavHidden;
+  final ValueChanged<bool>? onSideNavHiddenChanged;
+  final bool sideNavResizable;
+  final bool sideNavHideable;
+
+  static String optionNavId(String sectionId, String optionId) => 'option:$sectionId:$optionId';
+
+  List<DsNavItem> get _navItems => [
+        for (final section in sections)
+          DsNavItem(
+            id: section.id,
+            label: section.label,
+            icon: section.icon,
+            selectParentOnTap: section.options.isNotEmpty,
+            children: [
+              for (final option in section.options)
+                DsNavItem(
+                  id: optionNavId(section.id, option.id),
+                  label: option.label,
+                  icon: option.icon,
+                ),
+            ],
+          ),
+      ];
+
+  String get _selectedNavId {
+    final section = _selected;
+    final option = selectedOptionId;
+    if (option != null && section.options.any((item) => item.id == option)) {
+      return optionNavId(section.id, option);
+    }
+    return selectedSectionId;
+  }
+
+  void _onNavSelected(String id) {
+    if (id.startsWith('option:')) {
+      final rest = id.substring('option:'.length);
+      final split = rest.indexOf(':');
+      if (split < 0) return;
+      final sectionId = rest.substring(0, split);
+      final optionId = rest.substring(split + 1);
+      if (sectionId != selectedSectionId) onSectionSelected(sectionId);
+      onOptionSelected?.call(optionId);
+      return;
+    }
+    onSectionSelected(id);
+  }
+
+  Widget _panel(BuildContext context, {required bool rail, required double expandedWidth}) {
+    return DsSideNavPanel(
+      items: _navItems,
+      selectedId: _selectedNavId,
+      onSelected: _onNavSelected,
+      railSubmenuBehavior: railSubmenuBehavior,
+      styleMode: sideNavStyleMode,
+      initialStyleMode: rail ? DsSideNavStyleMode.rail : DsSideNavStyleMode.auto,
+      onStyleModeChanged: onSideNavStyleModeChanged,
+      width: sideNavWidth,
+      initialWidth: rail ? 88 : expandedWidth,
+      onWidthChanged: onSideNavWidthChanged,
+      hidden: sideNavHidden,
+      onHiddenChanged: onSideNavHiddenChanged,
+      resizable: sideNavResizable,
+      hideable: sideNavHideable,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _SectionHeader(
+            title: title ?? _selected.label,
+            section: _selected,
+            selectedOptionId: selectedOptionId,
+            onOptionSelected: onOptionSelected,
+          ),
+          Expanded(child: body),
+        ],
+      ),
+    );
+  }
 
   DsNavSection get _selected {
     return sections.firstWhere(
@@ -89,43 +186,17 @@ class DsAdminShell extends StatelessWidget {
       case DsWindowClass.medium:
         return Scaffold(
           appBar: topBar,
-          body: Row(
-            children: [
-              NavigationRail(
-                selectedIndex: _indexOf(selectedSectionId),
-                onDestinationSelected: (index) => onSectionSelected(sections[index].id),
-                labelType: NavigationRailLabelType.all,
-                destinations: [
-                  for (final item in sections)
-                    NavigationRailDestination(
-                      icon: Icon(item.icon),
-                      label: Text(item.label),
-                    ),
-                ],
-              ),
-              const VerticalDivider(width: 1),
-              Expanded(child: content),
-            ],
-          ),
+          body: _panel(context, rail: true, expandedWidth: 240),
         );
       case DsWindowClass.expanded:
+        return Scaffold(
+          appBar: topBar,
+          body: _panel(context, rail: false, expandedWidth: 240),
+        );
       case DsWindowClass.large:
         return Scaffold(
           appBar: topBar,
-          body: Row(
-            children: [
-              SizedBox(
-                width: windowClass == DsWindowClass.large ? 280 : 240,
-                child: _SideNavigation(
-                  sections: sections,
-                  selectedSectionId: selectedSectionId,
-                  onSectionSelected: onSectionSelected,
-                ),
-              ),
-              const VerticalDivider(width: 1),
-              Expanded(child: content),
-            ],
-          ),
+          body: _panel(context, rail: false, expandedWidth: 280),
         );
     }
   }
@@ -133,35 +204,6 @@ class DsAdminShell extends StatelessWidget {
   int _indexOf(String id) {
     final index = sections.indexWhere((section) => section.id == id);
     return index < 0 ? 0 : index;
-  }
-}
-
-class _SideNavigation extends StatelessWidget {
-  const _SideNavigation({
-    required this.sections,
-    required this.selectedSectionId,
-    required this.onSectionSelected,
-  });
-
-  final List<DsNavSection> sections;
-  final String selectedSectionId;
-  final ValueChanged<String> onSectionSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final brand = context.brand;
-    return ListView(
-      padding: EdgeInsets.symmetric(vertical: brand.spacing.sm),
-      children: [
-        for (final section in sections)
-          ListTile(
-            selected: section.id == selectedSectionId,
-            leading: Icon(section.icon),
-            title: Text(section.label),
-            onTap: () => onSectionSelected(section.id),
-          ),
-      ],
-    );
   }
 }
 

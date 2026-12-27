@@ -361,6 +361,13 @@ List<WidgetbookComponent> buildFoundationOrganismComponents() => [
   WidgetbookComponent(
     name: 'Navigation Chrome',
     useCases: [
+      _case('DsSideNav expandable submenu', (context) => _viewport(const _SideNavSubmenuDemo())),
+      _case(
+        'DsSideNav rail submenu: expand inline',
+        (context) => _viewport(
+          const _SideNavSubmenuDemo(railSubmenuBehavior: DsRailSubmenuBehavior.expandInline),
+        ),
+      ),
       _case('DsTopBar, DsSideNav & DsFooter', (context) {
         return _frame(
           ConstrainedBox(
@@ -1619,6 +1626,231 @@ class _DetailTemplateDemo extends StatelessWidget {
           icon: Icons.sell_outlined,
         ),
       ],
+    );
+  }
+}
+
+/// Demonstrates DsSideNav expandable submenus:
+/// 1. "Network" groups related destinations.
+/// 2. "Setup / MCP" exposes the page tabs as submenu options, with live
+///    two-way sync between the submenu selection and DsTabs.
+class _SideNavSubmenuDemo extends StatefulWidget {
+  const _SideNavSubmenuDemo({this.railSubmenuBehavior = DsRailSubmenuBehavior.flyout});
+
+  final DsRailSubmenuBehavior railSubmenuBehavior;
+
+  @override
+  State<_SideNavSubmenuDemo> createState() => _SideNavSubmenuDemoState();
+}
+
+class _SideNavSubmenuDemoState extends State<_SideNavSubmenuDemo> {
+  static const _setupTabs = <DsTabItem>[
+    DsTabItem(id: 'setup:overview', label: 'Overview', icon: Icons.dashboard_outlined),
+    DsTabItem(id: 'setup:agents', label: 'Agents & CLI', icon: Icons.terminal_outlined),
+    DsTabItem(id: 'setup:mcp', label: 'MCP servers', icon: Icons.hub_outlined),
+    DsTabItem(id: 'setup:channels', label: 'Message channels', icon: Icons.forum_outlined),
+  ];
+
+  static const _items = <DsNavItem>[
+    DsNavItem(id: 'overview', label: 'Overview', icon: Icons.space_dashboard_outlined, section: 'Portal'),
+    DsNavItem(id: 'activities', label: 'Activities', icon: Icons.timeline_outlined, badge: '5', section: 'Portal'),
+    DsNavItem(
+      id: 'network',
+      label: 'Network',
+      icon: Icons.hub_outlined,
+      section: 'Portal',
+      children: [
+        DsNavItem(id: 'nodes', label: 'Computers / Nodes', icon: Icons.computer_outlined, badge: '12'),
+        DsNavItem(id: 'node-groups', label: 'Node groups', icon: Icons.workspaces_outlined),
+        DsNavItem(id: 'machines', label: 'Machines', icon: Icons.dns_outlined),
+      ],
+    ),
+    DsNavItem(id: 'bots', label: 'Bots', icon: Icons.smart_toy_outlined, section: 'Portal'),
+    DsNavItem(
+      id: 'setup',
+      label: 'Setup / MCP',
+      icon: Icons.settings_outlined,
+      section: 'Configuration',
+      children: [
+        DsNavItem(id: 'setup:overview', label: 'Overview'),
+        DsNavItem(id: 'setup:agents', label: 'Agents & CLI'),
+        DsNavItem(id: 'setup:mcp', label: 'MCP servers'),
+        DsNavItem(id: 'setup:channels', label: 'Message channels'),
+      ],
+    ),
+    DsNavItem(id: 'webhooks', label: 'Webhooks', icon: Icons.webhook_outlined, section: 'Configuration'),
+  ];
+
+  String _selected = 'nodes';
+
+  bool get _onSetup => _selected.startsWith('setup:');
+
+  String _labelOf(String id) {
+    String? search(List<DsNavItem> items) {
+      for (final item in items) {
+        if (item.id == id) return item.label;
+        final nested = search(item.children);
+        if (nested != null) return nested;
+      }
+      return null;
+    }
+
+    return search(_items) ?? id;
+  }
+
+  String? _parentOf(String id) {
+    for (final item in _items) {
+      if (item.children.any((child) => child.id == id)) return item.label;
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    final parent = _parentOf(_selected);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 760;
+
+        final content = ColoredBox(
+          color: paint.colors.canvas,
+          child: ListView(
+            padding: EdgeInsets.all(compact ? 16 : 24),
+            children: [
+              if (_onSetup) ...[
+                DsTabs(
+                  tabs: _setupTabs,
+                  selectedId: _selected,
+                  onSelected: (id) => setState(() => _selected = id),
+                ),
+                const SizedBox(height: 16),
+              ],
+              DsSurfaceCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          _onSetup ? Icons.sync_alt : Icons.check_circle_outline,
+                          size: 18,
+                          color: paint.colors.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _onSetup
+                                ? 'Two-way sync: pick a submenu option or a tab'
+                                : 'Selected destination',
+                            style: TextStyle(color: paint.colors.ink, fontSize: 14, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      _onSetup
+                          ? 'The "${_labelOf(_selected)}" tab is active. Selecting a tab here updates the "Setup / MCP" submenu, and selecting a submenu option switches this tab.'
+                          : 'Showing "${_labelOf(_selected)}". Open "Setup / MCP" in the sidebar to see submenu options that mirror page tabs.',
+                      style: TextStyle(color: paint.colors.muted, fontSize: 13, height: 1.45),
+                    ),
+                    const SizedBox(height: 14),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        DsStatusChip(label: 'selectedId: $_selected', tone: DsTone.primary),
+                        if (parent != null) DsStatusChip(label: 'Group: $parent', tone: DsTone.neutral),
+                      ],
+                    ),
+                    if (!_onSetup) ...[
+                      const SizedBox(height: 14),
+                      DsButton(
+                        label: 'Open Setup / MCP',
+                        icon: Icons.settings_outlined,
+                        variant: DsButtonVariant.outline,
+                        onPressed: () => setState(() => _selected = 'setup:overview'),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              DsSurfaceCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Keyboard',
+                      style: TextStyle(color: paint.colors.ink, fontSize: 14, fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Tab focuses the menu. Up/Down move between visible entries, Right expands a group or enters it, Left collapses it or returns to the parent, Enter or Space activates.',
+                      style: TextStyle(color: paint.colors.muted, fontSize: 13, height: 1.45),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+
+        return Column(
+          children: [
+            DsTopBar(
+              breadcrumb: parent == null ? 'MyHarness / Portal' : 'MyHarness / Portal / $parent',
+              title: _onSetup ? 'Setup / MCP' : _labelOf(_selected),
+              leading: compact
+                  ? DsIconButton(
+                      icon: Icons.menu,
+                      tooltip: 'Open navigation',
+                      onPressed: () => showDsDrawer<void>(
+                        context,
+                        title: 'Navigation',
+                        side: DsDrawerSide.left,
+                        width: 280,
+                        builder: (drawerContext) => DsSideNav(
+                          items: _items,
+                          selectedId: _selected,
+                          onSelected: (id) {
+                            setState(() => _selected = id);
+                            Navigator.of(drawerContext).maybePop();
+                          },
+                        ),
+                      ),
+                    )
+                  : null,
+              actions: [
+                DsIconButton(icon: Icons.notifications_none, tooltip: 'Notifications', onPressed: () {}),
+              ],
+            ),
+            Expanded(
+              child: compact
+                  ? content
+                  : DsSideNavPanel(
+                      items: _items,
+                      selectedId: _selected,
+                      onSelected: (id) => setState(() => _selected = id),
+                      railSubmenuBehavior: widget.railSubmenuBehavior,
+                      header: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const DsAvatar(initials: 'MH', size: DsAvatarSize.sm, tone: DsTone.primary),
+                          const SizedBox(width: 10),
+                          Text(
+                            'MyHarness',
+                            style: TextStyle(color: paint.colors.ink, fontSize: 15, fontWeight: FontWeight.w800),
+                          ),
+                        ],
+                      ),
+                      child: content,
+                    ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

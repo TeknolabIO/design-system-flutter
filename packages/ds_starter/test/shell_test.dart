@@ -49,7 +49,7 @@ void main() {
       ),
     );
     expect(find.text('Overview'), findsWidgets);
-    expect(find.text('Today'), findsOneWidget);
+    expect(find.text('Today'), findsWidgets); // header chip and sidebar submenu
     expect(find.text('No records'), findsOneWidget);
   });
 }

@@ -4,6 +4,7 @@ import 'atoms.dart';
 import 'look.dart';
 import 'molecules.dart';
 import 'organisms.dart';
+import 'side_nav_panel.dart';
 
 /// Top bar, optional side nav, scrollable body and optional footer.
 class DsAppShell extends StatelessWidget {
@@ -23,6 +24,18 @@ class DsAppShell extends StatelessWidget {
     this.brandHeader,
     this.sideNavFooter,
     this.maxContentWidth,
+    this.sideNavPanel = true,
+    this.railSubmenuBehavior = DsRailSubmenuBehavior.flyout,
+    this.sideNavStyleMode,
+    this.initialSideNavStyleMode = DsSideNavStyleMode.auto,
+    this.onSideNavStyleModeChanged,
+    this.sideNavWidth,
+    this.initialSideNavWidth = 272,
+    this.onSideNavWidthChanged,
+    this.sideNavHidden,
+    this.onSideNavHiddenChanged,
+    this.sideNavResizable = true,
+    this.sideNavHideable = true,
   });
 
   final String title;
@@ -40,6 +53,23 @@ class DsAppShell extends StatelessWidget {
   final Widget? sideNavFooter;
   final double? maxContentWidth;
 
+  /// Wraps the side navigation in a [DsSideNavPanel] (drag resizing, style
+  /// toggle, hide/restore). Set to false for the fixed 248 px side nav.
+  final bool sideNavPanel;
+
+  /// Group behavior in the large-icon rail style.
+  final DsRailSubmenuBehavior railSubmenuBehavior;
+  final DsSideNavStyleMode? sideNavStyleMode;
+  final DsSideNavStyleMode initialSideNavStyleMode;
+  final ValueChanged<DsSideNavStyleMode>? onSideNavStyleModeChanged;
+  final double? sideNavWidth;
+  final double initialSideNavWidth;
+  final ValueChanged<double>? onSideNavWidthChanged;
+  final bool? sideNavHidden;
+  final ValueChanged<bool>? onSideNavHiddenChanged;
+  final bool sideNavResizable;
+  final bool sideNavHideable;
+
   @override
   Widget build(BuildContext context) {
     final paint = DsPaint.of(context);
@@ -53,6 +83,7 @@ class DsAppShell extends StatelessWidget {
           tone: sideNavTone,
           header: brandHeader,
           footer: sideNavFooter,
+          railSubmenuBehavior: railSubmenuBehavior,
         );
 
         final content = maxContentWidth != null
@@ -67,7 +98,42 @@ class DsAppShell extends StatelessWidget {
         return Scaffold(
           backgroundColor: paint.colors.canvas,
           drawer: wide ? null : Drawer(backgroundColor: paint.colors.surface, child: nav),
-          body: Row(
+          body: wide && navItems.isNotEmpty && sideNavPanel
+              ? DsSideNavPanel(
+                  items: navItems,
+                  selectedId: selectedNavId,
+                  onSelected: onNavSelected,
+                  tone: sideNavTone,
+                  header: brandHeader,
+                  navFooter: sideNavFooter,
+                  railSubmenuBehavior: railSubmenuBehavior,
+                  styleMode: sideNavStyleMode,
+                  initialStyleMode: initialSideNavStyleMode,
+                  onStyleModeChanged: onSideNavStyleModeChanged,
+                  width: sideNavWidth,
+                  initialWidth: initialSideNavWidth,
+                  onWidthChanged: onSideNavWidthChanged,
+                  hidden: sideNavHidden,
+                  onHiddenChanged: onSideNavHiddenChanged,
+                  resizable: sideNavResizable,
+                  hideable: sideNavHideable,
+                  child: Column(
+                    children: [
+                      Builder(
+                        builder: (context) => DsTopBar(
+                          title: title,
+                          subtitle: subtitle,
+                          breadcrumb: breadcrumb,
+                          search: search,
+                          actions: actions,
+                        ),
+                      ),
+                      Expanded(child: content),
+                      ?footer,
+                    ],
+                  ),
+                )
+              : Row(
             children: [
               if (wide && navItems.isNotEmpty) nav,
               Expanded(

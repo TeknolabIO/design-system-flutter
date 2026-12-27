@@ -8,4 +8,5 @@ export 'src/file_drop.dart';
 export 'src/look.dart';
 export 'src/molecules.dart';
 export 'src/organisms.dart';
+export 'src/side_nav_panel.dart';
 export 'src/templates.dart';
