@@ -17,7 +17,7 @@ Tokens in ds_tokens:
 - DsTone: neutral, primary, secondary, success, warning, danger, info.
 - DsOpacity and BrandConfig.resolveColors.
 
-Atoms: DsButton (primary, secondary, outline, ghost, destructive), DsIconButton, DsFab, DsCheckbox, DsRadio, DsSwitch, DsLabel, DsChip, DsStatusChip, DsIconBadge, DsAvatar, DsSkeleton, DsSpinner, DsProgressBar, DsDisclosureChevron, DsDisclosureRow, DsCatalogGap.
+Atoms: DsButton (primary, secondary, outline, ghost, destructive; optional leading widget for logos), DsCatalogButton (foundation catalog button used by templates), DsIconButton, DsFab, DsCheckbox, DsRadio, DsSwitch, DsLabel, DsChip, DsStatusChip, DsIconBadge, DsAvatar, DsSkeleton, DsSpinner, DsProgressBar, DsDisclosureChevron, DsDisclosureRow, DsCatalogGap.
 
 Molecules: DsCatalogTextField, DsSelect, DsRadioGroup, DsSegmentedControl, DsQuantityStepper, DsFileDrop with DsPickedFile, DsTabs, DsFilterBar, DsPagination, DsStepper, DsAccordion, DsSurfaceCard, DsMetricCard, DsModuleCard, showDsToast, DsChartLegend, DsThemeToolbar.
 
@@ -25,7 +25,7 @@ States already in the starter tier: DsEmptyState, DsLoadingState, DsErrorState.
 
 Organisms: showDsModal (DsModalPlacement.dialog or sheet), showDsConfirmDialog, DsMenu, DsCatalogTable, DsDateTimePicker, DsLineChart, DsBarChart, DsDonutChart, DsCarousel, DsTopBar, DsSideNav, DsFooter.
 
-Templates: DsAppShell, DsHubTemplate, DsAuthTemplate, DsSectionTemplate, plus the existing DsLoginPage, DsOnboardingPage and DsAdminShell.
+Templates: DsAppShell, DsHubTemplate, DsAuthTemplate, DsSectionTemplate, DsSettingsTemplate (standalone or embedded: true), plus the existing DsLoginPage, DsOnboardingPage and DsAdminShell.
 
 Widgetbooks: https://design-system.teknolab.io/flutter/widgetbook/<tier>/ with folders Tokens & Theme, Atoms, Molecules, States, Organisms, Charts & Media, and Templates.
 
@@ -224,4 +224,127 @@ ShadcnAdminShellAdapter(
   railSubmenuBehavior: DsRailSubmenuBehavior.flyout,
   body: const ReportsBody(),
 )
+```
+
+## Settings templates, catalog buttons and leading button widgets
+
+### Embedded DsSettingsTemplate
+
+DsSettingsTemplate shows a section menu, the selected section content and an optional save bar (shown when onSave or onDiscard is set). The save bar uses the catalog buttons DsCatalogButton (outline for discard, primary for save).
+
+| Parameter | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| embedded | bool | false | false keeps the standalone page: page title and subtitle, outer padding, canvas background, its own vertical scroll and a save bar pinned to the bottom. It needs a bounded height, which a page body normally provides. true renders the template inside another scrolling container, such as DsSectionTemplate, a DsTabs body or a card: the page title, subtitle, outer padding, canvas background and outer scroll are removed, the layout sizes itself to its content, and the section menu, the content and the optional save bar (placed after the content, separated by a divider) stay. |
+| wideBreakpoint | double | 820 | Minimum available width at which the section menu is a left column. Below it, the sections become horizontally scrollable DsTabs with icons, so narrow phones and split views stay usable. The width is the template's own width, not the screen width. |
+
+Robustness: a standalone DsSettingsTemplate (embedded: false) that receives an unbounded height, for example inside a ListView or another scrolling template, no longer throws "RenderFlex children have non-zero flex but incoming height constraints are unbounded". It falls back to the content-sized layout and keeps its title. Prefer embedded: true when the settings are intentionally placed inside another template, because that also removes the duplicated page title and padding.
+
+Use embedded settings when a page already has a frame and tabs, for example the Parameters tab of a Setup page. Keep the page tabs in the DsSectionTemplate toolbar slot and put the embedded settings in its child.
+
+```dart
+class SetupParametersTab extends StatefulWidget {
+  const SetupParametersTab({super.key});
+
+  @override
+  State<SetupParametersTab> createState() => _SetupParametersTabState();
+}
+
+class _SetupParametersTabState extends State<SetupParametersTab> {
+  String _tab = 'parameters';
+  String _section = 'runtime';
+
+  @override
+  Widget build(BuildContext context) {
+    return DsSectionTemplate(
+      title: 'Setup',
+      wrapInCard: false,
+      toolbar: DsTabs(
+        selectedId: _tab,
+        onSelected: (id) => setState(() => _tab = id),
+        tabs: const [
+          DsTabItem(id: 'overview', label: 'Overview'),
+          DsTabItem(id: 'parameters', label: 'Parameters'),
+          DsTabItem(id: 'mcp', label: 'MCP'),
+        ],
+      ),
+      child: _tab != 'parameters'
+          ? const SizedBox.shrink()
+          : DsSettingsTemplate(
+              embedded: true,
+              title: 'Parameters', // not rendered while embedded
+              selectedSectionId: _section,
+              onSectionSelected: (id) => setState(() => _section = id),
+              onSave: () {},
+              onDiscard: () {},
+              sections: const [
+                DsSettingsSection(
+                  id: 'runtime',
+                  label: 'Runtime',
+                  icon: Icons.memory_outlined,
+                  child: DsSurfaceCard(child: Text('Runtime parameters')),
+                ),
+                DsSettingsSection(
+                  id: 'limits',
+                  label: 'Limits & quotas',
+                  icon: Icons.speed_outlined,
+                  child: DsSurfaceCard(child: Text('Limits')),
+                ),
+              ],
+            ),
+    );
+  }
+}
+```
+
+### DsCatalogButton
+
+DsCatalogButton is the labeled action button of the shared catalog in ds_foundation. ds_foundation cannot depend on ds_starter, where DsButton lives, so foundation templates and organisms use DsCatalogButton. Every tier exports it through ds_foundation. It follows the ambient DsCatalogScope look (height, radius, borders, elevation).
+
+- variant: DsCatalogButtonVariant.primary (default), secondary, outline, ghost, destructive.
+- size: DsCatalogButtonSize.md (default) or sm.
+- icon: optional IconData before the label. trailingIcon: optional IconData after the label.
+- leading: optional Widget before the label, for logos. It is fitted into the icon box (18 px at md, 16 px at sm) and centered. leading wins over icon.
+- loading: shows a spinner and ignores presses. onPressed null disables the button.
+- expand: stretches the button to the available width.
+
+DsSettingsTemplate (save bar), DsOnboardingTemplate (back, skip, continue), showDsConfirmDialog, DsFilterBar (Clear) and DsFileDrop (browse) use DsCatalogButton instead of raw Material buttons. In ds_starter, the DsAdminShell section actions and the DsOnboardingPage skip action use DsButton.
+
+```dart
+DsCatalogButton(
+  label: 'Save changes',
+  icon: Icons.check,
+  onPressed: save,
+);
+
+DsCatalogButton(
+  label: 'Discard',
+  variant: DsCatalogButtonVariant.outline,
+  onPressed: discard,
+);
+```
+
+### Leading widget on buttons
+
+DsButton (ds_starter, re-exported by ds_shadcn, ds_material and ds_mix) and DsMixButton (ds_mix) accept leading, an optional Widget shown before the label. Use it for brand logos such as GitHub or Google, which are not an IconData. The leading widget is fitted into an 18 px square and vertically centered, with the same gap before the label as icon. When both leading and icon are set, leading wins. Existing calls that only pass icon keep the same layout.
+
+| Component | New parameter | Default |
+| --- | --- | --- |
+| DsButton | leading: Widget? | null |
+| DsMixButton | leading: Widget?, icon: IconData? | null |
+| DsCatalogButton | leading: Widget? | null |
+
+```dart
+DsButton(
+  label: 'Continue with GitHub',
+  variant: DsButtonVariant.outline,
+  leading: Image.asset('assets/github-mark.png', width: 18, height: 18),
+  onPressed: signInWithGitHub,
+);
+
+DsButton(
+  label: 'Continue with Google',
+  variant: DsButtonVariant.outline,
+  leading: const Icon(Icons.g_mobiledata),
+  onPressed: signInWithGoogle,
+);
 ```

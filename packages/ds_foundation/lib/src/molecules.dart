@@ -508,7 +508,13 @@ class DsFilterBar extends StatelessWidget {
             tone: DsTone.primary,
             onSelected: onFilterToggled == null ? null : (_) => onFilterToggled!(filter),
           ),
-        if (onClear != null) TextButton(onPressed: onClear, child: const Text('Clear')),
+        if (onClear != null)
+          DsCatalogButton(
+            label: 'Clear',
+            variant: DsCatalogButtonVariant.ghost,
+            size: DsCatalogButtonSize.sm,
+            onPressed: onClear,
+          ),
         ...actions,
       ],
     );

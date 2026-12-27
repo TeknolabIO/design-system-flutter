@@ -1,3 +1,4 @@
+import 'package:ds_tokens/ds_tokens.dart';
 import 'package:flutter/material.dart';
 
 import 'atoms.dart';
@@ -650,10 +651,11 @@ class DsOnboardingTemplate extends StatelessWidget {
                           runSpacing: paint.brand.spacing.sm,
                           children: [
                             if (onBack != null && currentStep > 0)
-                              OutlinedButton.icon(
+                              DsCatalogButton(
+                                label: backLabel,
+                                variant: DsCatalogButtonVariant.outline,
+                                icon: Icons.arrow_back,
                                 onPressed: onBack,
-                                icon: const Icon(Icons.arrow_back, size: 16),
-                                label: Text(backLabel),
                               )
                             else
                               const SizedBox.shrink(),
@@ -662,13 +664,15 @@ class DsOnboardingTemplate extends StatelessWidget {
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 if (onSkip != null && !isLast)
-                                  TextButton(
+                                  DsCatalogButton(
+                                    label: skipLabel,
+                                    variant: DsCatalogButtonVariant.ghost,
                                     onPressed: onSkip,
-                                    child: Text(skipLabel),
                                   ),
-                                FilledButton(
+                                DsCatalogButton(
+                                  label: resolvedContinue,
+                                  trailingIcon: isLast ? Icons.check : Icons.arrow_forward,
                                   onPressed: onContinue,
-                                  child: Text(resolvedContinue),
                                 ),
                               ],
                             ),
@@ -704,6 +708,15 @@ class DsSettingsSection {
 }
 
 /// Sectioned settings/preferences layout with sub-nav and sticky save bar.
+///
+/// Standalone (default) the template fills a bounded height, scrolls its own
+/// content and pins the save bar to the bottom. Set [embedded] to true to place
+/// it inside another scrolling template, such as [DsSectionTemplate] or a tab
+/// body: the outer scroll, the page title and the stretched layout are dropped,
+/// while the section menu, the content and the optional save bar stay, and the
+/// template sizes itself to its content. A standalone template that receives an
+/// unbounded height also falls back to this content-sized layout instead of
+/// throwing a layout error.
 class DsSettingsTemplate extends StatelessWidget {
   const DsSettingsTemplate({
     super.key,
@@ -716,6 +729,8 @@ class DsSettingsTemplate extends StatelessWidget {
     this.onDiscard,
     this.saveLabel = 'Save changes',
     this.discardLabel = 'Discard',
+    this.embedded = false,
+    this.wideBreakpoint = 820,
   });
 
   final String title;
@@ -728,6 +743,16 @@ class DsSettingsTemplate extends StatelessWidget {
   final String saveLabel;
   final String discardLabel;
 
+  /// Render inside another scrolling container. Hides [title] and [subtitle],
+  /// removes the outer padding and canvas background, and sizes to content.
+  final bool embedded;
+
+  /// Minimum width at which the section menu is shown as a left column.
+  /// Below it, sections are shown as horizontally scrollable tabs.
+  final double wideBreakpoint;
+
+  bool get _hasSaveBar => onSave != null || onDiscard != null;
+
   @override
   Widget build(BuildContext context) {
     final paint = DsPaint.of(context);
@@ -736,126 +761,254 @@ class DsSettingsTemplate extends StatelessWidget {
       orElse: () => sections.first,
     );
 
-    return ColoredBox(
-      color: paint.colors.canvas,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final wide = constraints.maxWidth >= 820;
-          return Column(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= wideBreakpoint;
+        final boundedHeight = constraints.hasBoundedHeight;
+        final fillsHeight = !embedded && boundedHeight;
+
+        final body = _SettingsBody(
+          paint: paint,
+          sections: sections,
+          active: active,
+          wide: wide,
+          onSectionSelected: onSectionSelected,
+          header: embedded ? null : _header(paint),
+          compact: embedded,
+        );
+
+        if (fillsHeight) {
+          return ColoredBox(
+            color: paint.colors.canvas,
+            child: Column(
+              children: [
+                Expanded(
+                  child: ListView(
+                    padding: EdgeInsets.all(paint.brand.spacing.lg),
+                    children: [body],
+                  ),
+                ),
+                if (_hasSaveBar) _saveBar(paint, attached: true),
+              ],
+            ),
+          );
+        }
+
+        final content = Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (embedded)
+              body
+            else
+              Padding(
+                padding: EdgeInsets.all(paint.brand.spacing.lg),
+                child: body,
+              ),
+            if (_hasSaveBar) ...[
+              SizedBox(height: embedded ? paint.brand.spacing.md : 0),
+              _saveBar(paint, attached: !embedded),
+            ],
+          ],
+        );
+        if (embedded) return content;
+        return ColoredBox(color: paint.colors.canvas, child: content);
+      },
+    );
+  }
+
+  Widget _header(DsPaint paint) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            color: paint.colors.ink,
+            fontSize: 24,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.3,
+          ),
+        ),
+        if (subtitle != null) ...[
+          const SizedBox(height: 4),
+          Text(subtitle!, style: TextStyle(color: paint.colors.muted, fontSize: 14)),
+        ],
+      ],
+    );
+  }
+
+  Widget _saveBar(DsPaint paint, {required bool attached}) {
+    final buttons = Wrap(
+      alignment: WrapAlignment.end,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: paint.brand.spacing.sm,
+      runSpacing: paint.brand.spacing.sm,
+      children: [
+        if (onDiscard != null)
+          DsCatalogButton(
+            label: discardLabel,
+            variant: DsCatalogButtonVariant.outline,
+            onPressed: onDiscard,
+          ),
+        if (onSave != null)
+          DsCatalogButton(
+            label: saveLabel,
+            icon: Icons.check,
+            onPressed: onSave,
+          ),
+      ],
+    );
+    if (attached) {
+      return Container(
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(
+          horizontal: paint.brand.spacing.lg,
+          vertical: paint.brand.spacing.md,
+        ),
+        decoration: BoxDecoration(
+          color: paint.colors.surface,
+          border: Border(
+            top: BorderSide(color: paint.colors.border, width: paint.borderWidth),
+          ),
+        ),
+        child: Align(alignment: Alignment.centerRight, child: buttons),
+      );
+    }
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.only(top: paint.brand.spacing.md),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: paint.colors.border, width: paint.borderWidth),
+        ),
+      ),
+      child: Align(alignment: Alignment.centerRight, child: buttons),
+    );
+  }
+}
+
+class _SettingsBody extends StatelessWidget {
+  const _SettingsBody({
+    required this.paint,
+    required this.sections,
+    required this.active,
+    required this.wide,
+    required this.onSectionSelected,
+    required this.header,
+    required this.compact,
+  });
+
+  final DsPaint paint;
+  final List<DsSettingsSection> sections;
+  final DsSettingsSection active;
+  final bool wide;
+  final ValueChanged<String> onSectionSelected;
+  final Widget? header;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (header != null) ...[
+          header!,
+          const SizedBox(height: 20),
+        ],
+        if (!wide) ...[
+          DsTabs(
+            selectedId: active.id,
+            onSelected: onSectionSelected,
+            tabs: [
+              for (final s in sections) DsTabItem(id: s.id, label: s.label, icon: s.icon),
+            ],
+          ),
+          SizedBox(height: compact ? 16 : 20),
+          active.child,
+        ] else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.all(paint.brand.spacing.lg),
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        color: paint.colors.ink,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 4),
-                      Text(subtitle!, style: TextStyle(color: paint.colors.muted, fontSize: 14)),
-                    ],
-                    const SizedBox(height: 20),
-                    if (!wide) ...[
-                      DsTabs(
-                        selectedId: active.id,
-                        onSelected: onSectionSelected,
-                        tabs: [
-                          for (final s in sections) DsTabItem(id: s.id, label: s.label),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-                      active.child,
-                    ] else
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            width: 220,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                for (final s in sections)
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom: 4),
-                                    child: Material(
-                                      color: s.id == active.id
-                                          ? paint.colors.primary.withValues(alpha: 0.12)
-                                          : Colors.transparent,
-                                      borderRadius: paint.controlShape,
-                                      child: InkWell(
-                                        borderRadius: paint.controlShape,
-                                        onTap: () => onSectionSelected(s.id),
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                          child: Row(
-                                            children: [
-                                              Icon(
-                                                s.icon,
-                                                size: 18,
-                                                color: s.id == active.id ? paint.colors.primary : paint.colors.muted,
-                                              ),
-                                              const SizedBox(width: 10),
-                                              Expanded(
-                                                child: Text(
-                                                  s.label,
-                                                  overflow: TextOverflow.ellipsis,
-                                                  style: TextStyle(
-                                                    color: s.id == active.id ? paint.colors.ink : paint.colors.muted,
-                                                    fontSize: 13.5,
-                                                    fontWeight: s.id == active.id ? FontWeight.w700 : FontWeight.w500,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 24),
-                          Expanded(child: active.child),
-                        ],
-                      ),
-                  ],
+              SizedBox(
+                width: compact ? 208 : 220,
+                child: _SettingsSectionMenu(
+                  sections: sections,
+                  activeId: active.id,
+                  onSectionSelected: onSectionSelected,
                 ),
               ),
-              if (onSave != null || onDiscard != null)
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: paint.brand.spacing.lg,
-                    vertical: paint.brand.spacing.md,
-                  ),
-                  decoration: BoxDecoration(
-                    color: paint.colors.surface,
-                    border: Border(
-                      top: BorderSide(color: paint.colors.border, width: paint.borderWidth),
+              SizedBox(width: compact ? 20 : 24),
+              Expanded(child: active.child),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+class _SettingsSectionMenu extends StatelessWidget {
+  const _SettingsSectionMenu({
+    required this.sections,
+    required this.activeId,
+    required this.onSectionSelected,
+  });
+
+  final List<DsSettingsSection> sections;
+  final String activeId;
+  final ValueChanged<String> onSectionSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final s in sections)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Semantics(
+              button: true,
+              selected: s.id == activeId,
+              child: Material(
+                color: s.id == activeId
+                    ? paint.colors.primary.withValues(alpha: 0.12)
+                    : Colors.transparent,
+                borderRadius: paint.controlShape,
+                child: InkWell(
+                  borderRadius: paint.controlShape,
+                  onTap: () => onSectionSelected(s.id),
+                  hoverColor: paint.colors.ink.withValues(alpha: dsOpacity.hover),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    child: Row(
+                      children: [
+                        Icon(
+                          s.icon,
+                          size: 18,
+                          color: s.id == activeId ? paint.colors.primary : paint.colors.muted,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            s.label,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: s.id == activeId ? paint.colors.ink : paint.colors.muted,
+                              fontSize: 13.5,
+                              fontWeight: s.id == activeId ? FontWeight.w700 : FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      if (onDiscard != null) ...[
-                        OutlinedButton(onPressed: onDiscard, child: Text(discardLabel)),
-                        SizedBox(width: paint.brand.spacing.sm),
-                      ],
-                      if (onSave != null)
-                        FilledButton(onPressed: onSave, child: Text(saveLabel)),
-                    ],
-                  ),
                 ),
-            ],
-          );
-        },
-      ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

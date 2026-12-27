@@ -77,6 +77,7 @@ function serverInstructions(catalog: Catalog): string {
       "Visual references: https://design-system.teknolab.io/flutter/examples/shadcn/ and https://design-system.teknolab.io/flutter/widgetbook/shadcn/.",
       "Architecture specs and implementer handoffs must explicitly include the repository TeknolabIO/design-system-flutter, the default tier ds_shadcn, dependencies, brand tokens, and the AGENTS.md and skills/ rules.",
       "Side navigation: use DsAppShell or DsSideNavPanel for submenus (DsNavItem.children), controlled selection with two-way DsTabs sync, expanded and large-icon rail styles, drag resizing, the style toggle versus auto width, hide/restore, and railSubmenuBehavior (DsRailSubmenuBehavior.flyout by default, or expandInline). See 'Side navigation: submenus, styles, resizing and hiding' in AGENTS.md and the apply-flutter-admin-shell skill.",
+      "Settings: use DsSettingsTemplate for parameter settings; pass embedded: true to place it inside DsSectionTemplate or a tab body (for example the Parameters tab of a Setup page). Use DsCatalogButton or DsButton instead of raw Material buttons, and DsButton leading for logo buttons. See 'Settings templates, catalog buttons and leading button widgets' in AGENTS.md.",
       "The same guidance is available as MCP prompts: use-default-design-system plus one prompt per skill (prompts/list and prompts/get).",
     ].join(" ");
   }
@@ -376,6 +377,12 @@ function starterSnippet(catalog: Catalog, pkg: string): string {
         "//   railSubmenuBehavior: DsRailSubmenuBehavior.flyout, body: body)",
         "// Groups use DsNavItem(id: 'network', label: 'Network', icon: Icons.hub_outlined, children: [...]).",
         "// Full guide: AGENTS.md, section 'Side navigation: submenus, styles, resizing and hiding'.",
+        "",
+        "// Settings inside a page with tabs: DsSectionTemplate(title: 'Setup', toolbar: tabs,",
+        "//   child: DsSettingsTemplate(embedded: true, title: 'Parameters', sections: sections,",
+        "//     selectedSectionId: section, onSectionSelected: (id) => setState(() => section = id), onSave: save))",
+        "// Logo buttons: DsButton(label: 'Continue with GitHub', variant: DsButtonVariant.outline, leading: githubLogo, onPressed: signIn).",
+        "// Full guide: AGENTS.md, section 'Settings templates, catalog buttons and leading button widgets'.",
         "",
         "void main() {",
         "  runApp(ShadApp(",

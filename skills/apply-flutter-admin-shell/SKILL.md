@@ -51,3 +51,12 @@ Prefer the shared catalog exported by the chosen tier:
 - `DsAdminShell` shows `DsNavSection.options` as submenu children as well as header chips.
 - Below 900 px `DsAppShell` uses a drawer with the expanded style and inline submenus.
 - Full reference and copy-pasteable examples: "Side navigation: submenus, styles, resizing and hiding" in `AGENTS.md`.
+
+## Settings templates, catalog buttons and leading button widgets
+
+- Parameter settings belong in `DsSettingsTemplate`. Use it standalone for a full settings page.
+- To show settings inside a page that already has a frame or tabs, such as the Parameters tab of a Setup page, keep the tabs in the `DsSectionTemplate` `toolbar` and put `DsSettingsTemplate(embedded: true, ...)` in its `child`. Embedded mode removes the settings title, outer padding, canvas background and outer scroll, keeps the section menu, content and optional save bar, and sizes to content. Below `wideBreakpoint` (default 820) the section menu becomes horizontal tabs.
+- A standalone `DsSettingsTemplate` given an unbounded height falls back to a content-sized layout instead of throwing, but prefer `embedded: true` there.
+- Use catalog buttons, not raw Material buttons: `DsButton` in tier code, `DsCatalogButton` inside `ds_foundation` templates. The settings save bar, onboarding actions, confirm dialog, filter clear and file browse already use them.
+- For logo buttons (GitHub, Google), pass `leading: Widget?` to `DsButton`, `DsMixButton` or `DsCatalogButton`. It is sized like the icon and wins over `icon`.
+- Full reference and copy-pasteable examples: "Settings templates, catalog buttons and leading button widgets" in `AGENTS.md`.

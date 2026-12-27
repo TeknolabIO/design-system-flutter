@@ -2,6 +2,7 @@ import 'package:ds_tokens/ds_tokens.dart';
 import 'package:flutter/material.dart';
 
 import 'file_drop_stub.dart' if (dart.library.js_interop) 'file_drop_web.dart';
+import 'atoms.dart';
 import 'file_model.dart';
 import 'look.dart';
 
@@ -61,9 +62,11 @@ class _DsFileDropState extends State<DsFileDrop> {
           SizedBox(height: paint.brand.spacing.sm),
           Text(widget.label, style: TextStyle(color: paint.colors.ink, fontWeight: FontWeight.w600)),
           SizedBox(height: paint.brand.spacing.sm),
-          OutlinedButton(
+          DsCatalogButton(
+            label: widget.browseLabel,
+            variant: DsCatalogButtonVariant.outline,
+            icon: Icons.folder_open_outlined,
             onPressed: widget.onBrowse == null ? null : _browse,
-            child: Text(widget.browseLabel),
           ),
           if (widget.files.isNotEmpty) ...[
             SizedBox(height: paint.brand.spacing.md),

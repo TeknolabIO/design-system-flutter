@@ -129,6 +129,170 @@ class DsFab extends StatelessWidget {
   }
 }
 
+enum DsCatalogButtonVariant { primary, secondary, outline, ghost, destructive }
+
+enum DsCatalogButtonSize { sm, md }
+
+/// Labeled action button of the shared catalog, styled by the ambient tier look.
+///
+/// Use it inside ds_foundation templates and organisms, which cannot depend on
+/// the starter tier's DsButton. Every tier exports it through ds_foundation.
+/// [leading] accepts any widget (for example a brand logo); [icon] is a
+/// shorthand for an [IconData]. When both are set, [leading] wins.
+class DsCatalogButton extends StatelessWidget {
+  const DsCatalogButton({
+    super.key,
+    required this.label,
+    this.onPressed,
+    this.variant = DsCatalogButtonVariant.primary,
+    this.icon,
+    this.leading,
+    this.trailingIcon,
+    this.loading = false,
+    this.size = DsCatalogButtonSize.md,
+    this.expand = false,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final DsCatalogButtonVariant variant;
+  final IconData? icon;
+  final Widget? leading;
+  final IconData? trailingIcon;
+  final bool loading;
+  final DsCatalogButtonSize size;
+
+  /// Stretch the button to the available width.
+  final bool expand;
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    final enabled = onPressed != null && !loading;
+    final colors = paint.colors;
+    final disabledAlpha = colors.isDark ? 0.52 : 0.42;
+
+    final Color bg;
+    final Color fg;
+    final Color border;
+    switch (variant) {
+      case DsCatalogButtonVariant.primary:
+        bg = colors.primary;
+        fg = colors.onPrimary;
+        border = colors.isHighContrast ? colors.ink : colors.primary;
+      case DsCatalogButtonVariant.secondary:
+        bg = paint.soft(DsTone.secondary);
+        fg = colors.isDark ? colors.ink : colors.secondary;
+        border = colors.isHighContrast ? colors.ink : Colors.transparent;
+      case DsCatalogButtonVariant.outline:
+        bg = colors.surface;
+        fg = colors.ink;
+        border = colors.border;
+      case DsCatalogButtonVariant.ghost:
+        bg = Colors.transparent;
+        fg = colors.ink;
+        border = Colors.transparent;
+      case DsCatalogButtonVariant.destructive:
+        bg = colors.danger;
+        fg = Colors.white;
+        border = colors.isHighContrast ? colors.ink : colors.danger;
+    }
+    final interactive = onPressed != null;
+    final resolvedFg = interactive ? fg : fg.withValues(alpha: disabledAlpha);
+    final resolvedBg = interactive || variant == DsCatalogButtonVariant.ghost
+        ? bg
+        : bg.withValues(alpha: variant == DsCatalogButtonVariant.outline ? 0.72 : 0.5);
+    final resolvedBorder = interactive ? border : border.withValues(alpha: border.a * 0.65);
+
+    final small = size == DsCatalogButtonSize.sm;
+    final height = small ? paint.controlHeight - 6 : paint.controlHeight;
+    final iconSize = small ? 16.0 : 18.0;
+    final gap = small ? 6.0 : paint.brand.spacing.sm;
+    final horizontal = small ? 10.0 : 14.0;
+    final radius = paint.controlShape;
+
+    final Widget? lead = leading ?? (icon == null ? null : Icon(icon));
+    final content = Row(
+      mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (loading) ...[
+          SizedBox(
+            width: iconSize - 2,
+            height: iconSize - 2,
+            child: CircularProgressIndicator(strokeWidth: 2, color: resolvedFg),
+          ),
+          SizedBox(width: gap),
+        ] else if (lead != null) ...[
+          SizedBox.square(
+            dimension: iconSize,
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.contain,
+                child: IconTheme.merge(
+                  data: IconThemeData(size: iconSize, color: resolvedFg),
+                  child: lead,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(width: gap),
+        ],
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: resolvedFg,
+              fontSize: small ? 12.5 : 13.5,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.1,
+            ),
+          ),
+        ),
+        if (trailingIcon != null) ...[
+          SizedBox(width: gap),
+          Icon(trailingIcon, size: iconSize, color: resolvedFg),
+        ],
+      ],
+    );
+
+    final button = Semantics(
+      button: true,
+      enabled: enabled,
+      child: Material(
+        color: resolvedBg,
+        elevation: variant == DsCatalogButtonVariant.primary && interactive ? paint.elevation : 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: resolvedBorder == Colors.transparent
+              ? BorderSide.none
+              : BorderSide(color: resolvedBorder, width: paint.borderWidth),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: enabled ? onPressed : null,
+          borderRadius: radius,
+          hoverColor: fg.withValues(alpha: dsOpacity.hover + 0.02),
+          focusColor: paint.colors.focus.withValues(alpha: 0.16),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: horizontal),
+            child: SizedBox(
+              height: height,
+              child: Center(
+                widthFactor: expand ? null : 1,
+                child: content,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return button;
+  }
+}
+
 class DsCheckbox extends StatelessWidget {
   const DsCheckbox({
     super.key,

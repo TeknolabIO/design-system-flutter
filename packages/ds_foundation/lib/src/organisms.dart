@@ -114,15 +114,16 @@ Future<bool?> showDsConfirmDialog(
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(cancelLabel)),
+              DsCatalogButton(
+                label: cancelLabel,
+                variant: DsCatalogButtonVariant.ghost,
+                onPressed: () => Navigator.of(context).pop(false),
+              ),
               SizedBox(width: paint.brand.spacing.sm),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: destructive ? paint.colors.danger : paint.colors.primary,
-                  foregroundColor: destructive ? Colors.white : paint.colors.onPrimary,
-                ),
+              DsCatalogButton(
+                label: confirmLabel,
+                variant: destructive ? DsCatalogButtonVariant.destructive : DsCatalogButtonVariant.primary,
                 onPressed: () => Navigator.of(context).pop(true),
-                child: Text(confirmLabel),
               ),
             ],
           ),

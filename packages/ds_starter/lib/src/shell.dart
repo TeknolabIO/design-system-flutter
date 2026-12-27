@@ -1,6 +1,7 @@
 import 'package:ds_foundation/ds_foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'components.dart';
 import 'navigation.dart';
 
 /// Responsive admin shell for web, desktop and mobile.
@@ -241,15 +242,11 @@ class _SectionHeader extends StatelessWidget {
               for (final action in section.actions)
                 Padding(
                   padding: EdgeInsets.only(left: brand.spacing.sm),
-                  child: action.icon == null
-                      ? TextButton(
+                  child: DsButton(
+                          label: action.label,
+                          icon: action.icon,
+                          variant: DsButtonVariant.ghost,
                           onPressed: action.onPressed,
-                          child: Text(action.label),
-                        )
-                      : TextButton.icon(
-                          onPressed: action.onPressed,
-                          icon: Icon(action.icon),
-                          label: Text(action.label),
                         ),
                 ),
             ],

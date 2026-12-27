@@ -86,6 +86,35 @@ List<WidgetbookNode> _buildStarterNodes() => [
             },
           ),
           WidgetbookUseCase(
+            name: 'Leading logo widget',
+            builder: (context) => _centered(
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  DsButton(
+                    label: 'Continue with GitHub',
+                    variant: DsButtonVariant.outline,
+                    leading: const Icon(Icons.code, size: 18),
+                    onPressed: () {},
+                  ),
+                  DsButton(
+                    label: 'Continue with Google',
+                    variant: DsButtonVariant.outline,
+                    leading: const Icon(Icons.g_mobiledata, size: 22),
+                    onPressed: () {},
+                  ),
+                  DsButton(
+                    label: 'Saved',
+                    icon: Icons.check,
+                    leading: const Icon(Icons.verified_outlined),
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+          WidgetbookUseCase(
             name: 'All Variants',
             builder: (context) => _centered(
               Wrap(

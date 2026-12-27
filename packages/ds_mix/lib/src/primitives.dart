@@ -32,11 +32,20 @@ class DsMixButton extends StatelessWidget {
     required this.label,
     this.onPressed,
     this.style,
+    this.icon,
+    this.leading,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final BoxStyler? style;
+
+  /// Optional icon shown before [label]. Ignored when [leading] is set.
+  final IconData? icon;
+
+  /// Optional widget shown before [label], such as a brand logo.
+  /// Sized to 18 px and vertically centered, matching [icon].
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -55,10 +64,33 @@ class DsMixButton extends StatelessWidget {
         onTap: onPressed,
         child: Box(
           style: resolved,
-          child: Text(
-            label,
-            style: const TextStyle(color: Colors.white),
-          ),
+          child: leading == null && icon == null
+              ? Text(
+                  label,
+                  style: const TextStyle(color: Colors.white),
+                )
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox.square(
+                      dimension: 18,
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.contain,
+                          child: IconTheme.merge(
+                            data: const IconThemeData(size: 18, color: Colors.white),
+                            child: leading ?? Icon(icon, size: 18, color: Colors.white),
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: brand.spacing.sm),
+                    Text(
+                      label,
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  ],
+                ),
         ),
       ),
     );

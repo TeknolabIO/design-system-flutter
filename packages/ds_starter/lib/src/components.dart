@@ -11,13 +11,22 @@ class DsButton extends StatelessWidget {
     this.onPressed,
     this.variant = DsButtonVariant.primary,
     this.icon,
+    this.leading,
     this.loading = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final DsButtonVariant variant;
+
+  /// Optional icon shown before [label]. Ignored when [leading] is set.
   final IconData? icon;
+
+  /// Optional widget shown before [label], sized and aligned like [icon].
+  ///
+  /// Use it for brand logos (GitHub, Google) or any custom mark that is not an
+  /// [IconData]. Takes precedence over [icon].
+  final Widget? leading;
   final bool loading;
 
   @override
@@ -32,8 +41,19 @@ class DsButton extends StatelessWidget {
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[
-                Icon(icon, size: 18),
+              if (leading != null || icon != null) ...[
+                SizedBox.square(
+                  dimension: 18,
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: IconTheme.merge(
+                        data: const IconThemeData(size: 18),
+                        child: leading ?? Icon(icon, size: 18),
+                      ),
+                    ),
+                  ),
+                ),
                 SizedBox(width: brand.spacing.sm),
               ],
               Text(label),

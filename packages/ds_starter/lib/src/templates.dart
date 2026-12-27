@@ -183,9 +183,10 @@ class _DsOnboardingPageState extends State<DsOnboardingPage> {
         title: Text(brand.brandName),
         actions: [
           if (step.optional || widget.onSkip != null)
-            TextButton(
+            DsButton(
+              label: 'Skip',
+              variant: DsButtonVariant.ghost,
               onPressed: widget.onSkip ?? _next,
-              child: const Text('Skip'),
             ),
         ],
       ),

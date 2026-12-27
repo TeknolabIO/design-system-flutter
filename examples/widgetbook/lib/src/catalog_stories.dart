@@ -133,6 +133,20 @@ List<WidgetbookComponent> buildFoundationAtomComponents() => [
               DsButton(label: 'Outline', variant: DsButtonVariant.outline, onPressed: () {}),
               DsButton(label: 'Ghost', variant: DsButtonVariant.ghost, onPressed: () {}),
               DsButton(label: 'Destructive', variant: DsButtonVariant.destructive, onPressed: () {}),
+              DsCatalogButton(label: 'Catalog primary', onPressed: () {}),
+              DsCatalogButton(label: 'Catalog outline', variant: DsCatalogButtonVariant.outline, onPressed: () {}),
+              DsButton(
+                label: 'Continue with GitHub',
+                variant: DsButtonVariant.outline,
+                leading: const _BrandLogo(letter: 'G', color: Color(0xFF24292F)),
+                onPressed: () {},
+              ),
+              DsButton(
+                label: 'Continue with Google',
+                variant: DsButtonVariant.outline,
+                leading: const _BrandLogo(letter: 'G', color: Color(0xFF4285F4)),
+                onPressed: () {},
+              ),
               DsIconButton(icon: Icons.chevron_left, tooltip: 'Disabled prev', variant: DsIconButtonVariant.outline),
               DsIconButton(icon: Icons.chevron_right, tooltip: 'Enabled next', variant: DsIconButtonVariant.outline, onPressed: () {}),
               DsIconButton(icon: Icons.tune, tooltip: 'Filter', variant: DsIconButtonVariant.filled, onPressed: () {}),
@@ -610,6 +624,7 @@ List<WidgetbookComponent> buildFoundationTemplateComponents() => [
     name: 'DsSettingsTemplate',
     useCases: [
       _case('Sectioned settings & preferences', (context) => _viewport(const _SettingsTemplateDemo())),
+      _case('Embedded in DsSectionTemplate (Setup / Parameters)', (context) => _viewport(const _EmbeddedSettingsDemo())),
     ],
   ),
   WidgetbookComponent(
@@ -1851,6 +1866,143 @@ class _SideNavSubmenuDemoState extends State<_SideNavSubmenuDemo> {
           ],
         );
       },
+    );
+  }
+}
+
+/// Small brand mark used to demonstrate button leading widgets.
+class _BrandLogo extends StatelessWidget {
+  const _BrandLogo({required this.letter, required this.color});
+
+  final String letter;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 18,
+      height: 18,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)),
+      child: Text(
+        letter,
+        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800, height: 1),
+      ),
+    );
+  }
+}
+
+class _EmbeddedSettingsDemo extends StatefulWidget {
+  const _EmbeddedSettingsDemo();
+
+  @override
+  State<_EmbeddedSettingsDemo> createState() => _EmbeddedSettingsDemoState();
+}
+
+class _EmbeddedSettingsDemoState extends State<_EmbeddedSettingsDemo> {
+  String _tab = 'parameters';
+  String _section = 'runtime';
+  bool _shortCircuit = true;
+  bool _autoUpdate = false;
+  String? _provider = 'bedrock';
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    return DsSectionTemplate(
+      breadcrumb: 'MyHarness / Setup',
+      title: 'Setup',
+      subtitle: 'Connect agents, review MCP endpoints and tune runtime parameters.',
+      wrapInCard: false,
+      toolbar: DsTabs(
+        selectedId: _tab,
+        onSelected: (id) => setState(() => _tab = id),
+        tabs: const [
+          DsTabItem(id: 'overview', label: 'Overview'),
+          DsTabItem(id: 'parameters', label: 'Parameters'),
+          DsTabItem(id: 'mcp', label: 'MCP'),
+        ],
+      ),
+      child: _tab != 'parameters'
+          ? DsSurfaceCard(
+              child: Text(
+                '${_tab[0].toUpperCase()}${_tab.substring(1)} content',
+                style: TextStyle(color: paint.colors.muted),
+              ),
+            )
+          : DsSettingsTemplate(
+              embedded: true,
+              title: 'Parameters',
+              selectedSectionId: _section,
+              onSectionSelected: (id) => setState(() => _section = id),
+              onDiscard: () => showDsToast(context, message: 'Changes discarded'),
+              onSave: () => showDsToast(context, message: 'Parameters saved', tone: DsTone.success),
+              sections: [
+                DsSettingsSection(
+                  id: 'runtime',
+                  label: 'Runtime',
+                  icon: Icons.memory_outlined,
+                  child: DsSurfaceCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Runtime parameters', style: TextStyle(color: paint.colors.ink, fontSize: 15, fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 10),
+                        DsSwitch(
+                          value: _shortCircuit,
+                          label: 'Skip CDK deploy when nothing changed',
+                          onChanged: (v) => setState(() => _shortCircuit = v),
+                        ),
+                        DsSwitch(
+                          value: _autoUpdate,
+                          label: 'Update agent CLIs automatically',
+                          onChanged: (v) => setState(() => _autoUpdate = v),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                DsSettingsSection(
+                  id: 'models',
+                  label: 'Model providers',
+                  icon: Icons.smart_toy_outlined,
+                  child: DsSurfaceCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Default provider', style: TextStyle(color: paint.colors.ink, fontSize: 15, fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 12),
+                        DsSelect<String>(
+                          label: 'Provider',
+                          value: _provider,
+                          onChanged: (v) => setState(() => _provider = v),
+                          items: const [
+                            DsSelectItem(value: 'bedrock', label: 'Amazon Bedrock'),
+                            DsSelectItem(value: 'openai', label: 'OpenAI'),
+                            DsSelectItem(value: 'local', label: 'Local model'),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                DsSettingsSection(
+                  id: 'limits',
+                  label: 'Limits & quotas',
+                  icon: Icons.speed_outlined,
+                  child: const DsSurfaceCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        DsCatalogTextField(label: 'Maximum concurrent nodes', hint: '8'),
+                        SizedBox(height: 14),
+                        DsCatalogTextField(label: 'Weekly usage reset (weekday)', hint: 'Monday'),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }
