@@ -109,6 +109,11 @@ class DsButton extends StatelessWidget {
 }
 
 /// Labeled text field with helper and error text.
+///
+/// [enabled] false shows a muted field that cannot be focused or edited.
+/// [readOnly] keeps the normal look but blocks edits while the text stays
+/// selectable and copyable. Set [maxLines] above 1 (or null for unlimited
+/// growth) for a multiline field with a multiline keyboard and newline action.
 class DsTextField extends StatelessWidget {
   const DsTextField({
     super.key,
@@ -122,6 +127,12 @@ class DsTextField extends StatelessWidget {
     this.onSubmitted,
     this.suffix,
     this.autofillHints,
+    this.enabled = true,
+    this.readOnly = false,
+    this.minLines,
+    this.maxLines = 1,
+    this.textInputAction,
+    this.onChanged,
   });
 
   final String label;
@@ -135,20 +146,54 @@ class DsTextField extends StatelessWidget {
   final Widget? suffix;
   final Iterable<String>? autofillHints;
 
+  /// When false, the field is muted, cannot be focused and ignores input.
+  final bool enabled;
+
+  /// When true, the field keeps its normal look and focus but cannot be edited.
+  /// The text can still be selected and copied.
+  final bool readOnly;
+
+  /// Minimum visible lines for a multiline field.
+  final int? minLines;
+
+  /// Maximum visible lines. Defaults to 1 (single line). Null lets the field
+  /// grow with its content.
+  final int? maxLines;
+
+  /// Input action. Defaults to newline when the field is multiline.
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onChanged;
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final multiline = !obscureText &&
+        (maxLines == null || maxLines! > 1 || (minLines ?? 1) > 1);
+    final muted = theme.disabledColor;
     return TextField(
       controller: controller,
+      enabled: enabled,
+      readOnly: readOnly,
       obscureText: obscureText,
-      keyboardType: keyboardType,
+      minLines: obscureText ? null : minLines,
+      maxLines: obscureText ? 1 : maxLines,
+      keyboardType: keyboardType ?? (multiline ? TextInputType.multiline : null),
+      textInputAction: textInputAction ?? (multiline ? TextInputAction.newline : null),
       onSubmitted: onSubmitted,
+      onChanged: onChanged,
       autofillHints: autofillHints,
+      mouseCursor: enabled ? null : SystemMouseCursors.forbidden,
+      style: enabled ? null : TextStyle(color: muted),
       decoration: InputDecoration(
+        enabled: enabled,
         labelText: label,
         hintText: hint,
         helperText: helper,
         errorText: errorText,
         suffixIcon: suffix,
+        labelStyle: enabled ? null : TextStyle(color: muted),
+        filled: enabled ? null : true,
+        fillColor: enabled ? null : muted.withValues(alpha: 0.06),
       ),
     );
   }

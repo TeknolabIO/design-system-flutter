@@ -183,6 +183,31 @@ List<WidgetbookNode> _buildStarterNodes() => [
               );
             },
           ),
+          WidgetbookUseCase(
+            name: 'Disabled / read-only / multiline fields',
+            builder: (context) => _centered(
+              SizedBox(
+                width: 380,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    DsTextField(label: 'Default', controller: TextEditingController(text: 'Editable value')),
+                    const SizedBox(height: 16),
+                    DsTextField(label: 'Balancer ID (read-only)', controller: TextEditingController(text: 'bal-19d0e4'), readOnly: true),
+                    const SizedBox(height: 16),
+                    DsTextField(label: 'Disabled', controller: TextEditingController(text: 'Inherited value'), enabled: false),
+                    const SizedBox(height: 16),
+                    DsTextField(
+                      label: 'Prompt (multiline)',
+                      controller: TextEditingController(text: 'First line.\\nSecond line.\\nThird line.'),
+                      minLines: 3,
+                      maxLines: 5,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     ],

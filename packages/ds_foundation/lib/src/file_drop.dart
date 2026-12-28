@@ -18,6 +18,7 @@ class DsFileDrop extends StatefulWidget {
     this.onFilesChanged,
     this.label = 'Drop files here',
     this.browseLabel = 'Browse files',
+    this.enabled = true,
   });
 
   final List<DsPickedFile> files;
@@ -25,6 +26,9 @@ class DsFileDrop extends StatefulWidget {
   final ValueChanged<List<DsPickedFile>>? onFilesChanged;
   final String label;
   final String browseLabel;
+
+  /// When false, the drop zone is muted and ignores browsing and drops.
+  final bool enabled;
 
   @override
   State<DsFileDrop> createState() => _DsFileDropState();
@@ -35,7 +39,7 @@ class _DsFileDropState extends State<DsFileDrop> {
 
   Future<void> _browse() async {
     final chooser = widget.onBrowse;
-    if (chooser == null) return;
+    if (chooser == null || !widget.enabled) return;
     final picked = await chooser();
     widget.onFilesChanged?.call([...widget.files, ...picked]);
   }
@@ -66,7 +70,7 @@ class _DsFileDropState extends State<DsFileDrop> {
             label: widget.browseLabel,
             variant: DsCatalogButtonVariant.outline,
             icon: Icons.folder_open_outlined,
-            onPressed: widget.onBrowse == null ? null : _browse,
+            onPressed: !widget.enabled || widget.onBrowse == null ? null : _browse,
           ),
           if (widget.files.isNotEmpty) ...[
             SizedBox(height: paint.brand.spacing.md),
@@ -90,12 +94,14 @@ class _DsFileDropState extends State<DsFileDrop> {
       ),
     );
 
-    return wrapOsDropRegion(
-      onHover: (hover) => setState(() => _hover = hover),
-      onDrop: widget.onFilesChanged == null
+    final region = wrapOsDropRegion(
+      onHover: (hover) => setState(() => _hover = widget.enabled && hover),
+      onDrop: !widget.enabled || widget.onFilesChanged == null
           ? null
           : (files) => widget.onFilesChanged!([...widget.files, ...files]),
       child: body,
     );
+    if (widget.enabled) return region;
+    return IgnorePointer(child: Opacity(opacity: 0.55, child: region));
   }
 }

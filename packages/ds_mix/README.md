@@ -128,3 +128,86 @@ DsButton(
   onPressed: signInWithGoogle,
 );
 ```
+
+
+## Form field states: disabled, read-only and multiline
+
+Every tier exports these widgets: ds_foundation widgets through ds_starter, ds_shadcn, ds_mix and ds_material; DsTextField is defined in ds_starter and re-exported by ds_shadcn, ds_mix and ds_material.
+
+### Parameters
+
+| Widget | Parameter | Type | Default | Behavior |
+| --- | --- | --- | --- | --- |
+| DsCatalogTextField | enabled | bool | true | false: muted fill, border and text, muted label, not focusable, ignores input. |
+| DsCatalogTextField | readOnly | bool | false | Keeps the normal look and focus, blocks edits; the text stays selectable and copyable. Use for immutable IDs. |
+| DsCatalogTextField | minLines | int? | null | Minimum visible lines. |
+| DsCatalogTextField | maxLines | int? | 1 | 1 keeps the single-line field. Above 1, or null for unlimited growth, makes it multiline with a multiline keyboard and the newline input action. |
+| DsCatalogTextField | keyboardType, textInputAction, onSubmitted | optional | null | Override the automatic multiline keyboard and action. |
+| DsTextField | enabled | bool | true | false: muted label, text and fill, not focusable, ignores input. |
+| DsTextField | readOnly | bool | false | Same as DsCatalogTextField. |
+| DsTextField | minLines | int? | null | Same as DsCatalogTextField. |
+| DsTextField | maxLines | int? | 1 | Same as DsCatalogTextField. |
+| DsTextField | textInputAction, onChanged | optional | null | Input action override and change callback. |
+| DsSelect | enabled | bool | true | false: muted, cannot be opened, even if onChanged is set. |
+| DsSwitch, DsCheckbox, DsRadio, DsRadioGroup | enabled | bool | true | false: the control is disabled and its label muted. |
+| DsSegmentedControl | enabled | bool | true | false: muted and ignores taps. |
+| DsQuantityStepper | enabled | bool | true | false: both buttons disabled and the value muted. |
+| DsDateTimePicker | enabled | bool | true | false: muted and ignores day, month and time changes. |
+| DsFileDrop | enabled | bool | true | false: muted and ignores browsing and drops. |
+
+Disabled and read-only are different: use enabled: false when the value is inherited or unavailable (for example while "Use default" is selected), and readOnly: true when the value is fixed but should look normal and remain copyable. Passing onChanged: null still disables selects, toggles and steppers as before.
+
+There is no DsSlider, DsDropdown or DsCatalogSelect in the catalog; use DsSelect for dropdowns.
+
+### Example: multiline prompt and read-only ID
+
+```dart
+DsCatalogTextField(
+  label: 'Balancer prompt',
+  controller: promptController,
+  minLines: 3,
+  maxLines: 8,
+);
+
+DsCatalogTextField(
+  label: 'Node Group ID',
+  controller: TextEditingController(text: nodeGroupId),
+  readOnly: true,
+);
+```
+
+### Example: "Use default" disables inherited fields
+
+```dart
+final customized = mode == 'custom';
+
+DsRadioGroup<String>(
+  groupValue: mode,
+  onChanged: (value) => setState(() => mode = value ?? mode),
+  options: const [
+    DsRadioOption(value: 'default', label: 'Use default'),
+    DsRadioOption(value: 'custom', label: 'Customized'),
+  ],
+);
+DsTextField(
+  label: 'VFS cache max size',
+  controller: customized ? customCache : defaultCache,
+  enabled: customized,
+);
+DsSelect<String>(
+  label: 'VFS cache mode',
+  value: customized ? customMode : defaultMode,
+  enabled: customized,
+  onChanged: (value) => setState(() => customMode = value),
+  items: const [
+    DsSelectItem(value: 'writes', label: 'writes'),
+    DsSelectItem(value: 'full', label: 'full'),
+  ],
+);
+DsSwitch(
+  value: customized ? customWriteBack : defaultWriteBack,
+  label: 'VFS write back',
+  enabled: customized,
+  onChanged: (value) => setState(() => customWriteBack = value),
+);
+```

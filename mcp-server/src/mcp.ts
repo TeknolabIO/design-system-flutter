@@ -78,6 +78,7 @@ function serverInstructions(catalog: Catalog): string {
       "Architecture specs and implementer handoffs must explicitly include the repository TeknolabIO/design-system-flutter, the default tier ds_shadcn, dependencies, brand tokens, and the AGENTS.md and skills/ rules.",
       "Side navigation: use DsAppShell or DsSideNavPanel for submenus (DsNavItem.children), controlled selection with two-way DsTabs sync, expanded and large-icon rail styles, drag resizing, the style toggle versus auto width, hide/restore, and railSubmenuBehavior (DsRailSubmenuBehavior.flyout by default, or expandInline). See 'Side navigation: submenus, styles, resizing and hiding' in AGENTS.md and the apply-flutter-admin-shell skill.",
       "Settings: use DsSettingsTemplate for parameter settings; pass embedded: true to place it inside DsSectionTemplate or a tab body (for example the Parameters tab of a Setup page). Use DsCatalogButton or DsButton instead of raw Material buttons, and DsButton leading for logo buttons. See 'Settings templates, catalog buttons and leading button widgets' in AGENTS.md.",
+      "Form fields: DsCatalogTextField and DsTextField accept enabled (default true), readOnly (default false), minLines (default null) and maxLines (default 1; above 1 or null is multiline). DsSelect, DsSwitch, DsCheckbox, DsRadio, DsRadioGroup, DsSegmentedControl, DsQuantityStepper, DsDateTimePicker and DsFileDrop accept enabled (default true). Use enabled: false for inherited values and readOnly: true for immutable IDs. See 'Form field states: disabled, read-only and multiline' in AGENTS.md.",
       "The same guidance is available as MCP prompts: use-default-design-system plus one prompt per skill (prompts/list and prompts/get).",
     ].join(" ");
   }
@@ -383,6 +384,9 @@ function starterSnippet(catalog: Catalog, pkg: string): string {
         "//     selectedSectionId: section, onSectionSelected: (id) => setState(() => section = id), onSave: save))",
         "// Logo buttons: DsButton(label: 'Continue with GitHub', variant: DsButtonVariant.outline, leading: githubLogo, onPressed: signIn).",
         "// Full guide: AGENTS.md, section 'Settings templates, catalog buttons and leading button widgets'.",
+        "// Disabled inherited field: DsTextField(label: 'VFS cache max size', controller: c, enabled: customized)",
+        "// Multiline / read-only: DsCatalogTextField(label: 'Prompt', minLines: 3, maxLines: 8); DsCatalogTextField(label: 'Node Group ID', readOnly: true)",
+        "// Full guide: AGENTS.md, section 'Form field states: disabled, read-only and multiline'.",
         "",
         "void main() {",
         "  runApp(ShadApp(",

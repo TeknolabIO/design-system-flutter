@@ -60,3 +60,10 @@ Prefer the shared catalog exported by the chosen tier:
 - Use catalog buttons, not raw Material buttons: `DsButton` in tier code, `DsCatalogButton` inside `ds_foundation` templates. The settings save bar, onboarding actions, confirm dialog, filter clear and file browse already use them.
 - For logo buttons (GitHub, Google), pass `leading: Widget?` to `DsButton`, `DsMixButton` or `DsCatalogButton`. It is sized like the icon and wins over `icon`.
 - Full reference and copy-pasteable examples: "Settings templates, catalog buttons and leading button widgets" in `AGENTS.md`.
+
+## Form field states: disabled, read-only and multiline
+
+- `DsCatalogTextField` and `DsTextField` accept `enabled` (default `true`), `readOnly` (default `false`), `minLines` (default `null`) and `maxLines` (default `1`). Multiline fields use a multiline keyboard and the newline action.
+- Use `enabled: false` for inherited or unavailable values, for example fields while "Use default" is selected: the field is muted and cannot be focused. Use `readOnly: true` for immutable IDs: normal look, not editable, still selectable and copyable.
+- `DsSelect`, `DsSwitch`, `DsCheckbox`, `DsRadio`, `DsRadioGroup`, `DsSegmentedControl`, `DsQuantityStepper`, `DsDateTimePicker` and `DsFileDrop` also accept `enabled` (default `true`).
+- Full reference and examples: "Form field states: disabled, read-only and multiline" in `AGENTS.md`.

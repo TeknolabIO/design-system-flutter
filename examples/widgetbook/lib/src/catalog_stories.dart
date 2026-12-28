@@ -283,6 +283,7 @@ List<WidgetbookComponent> buildFoundationMoleculeComponents() => [
     name: 'Form Fields & Pickers',
     useCases: [
       _case('TextField, Select, RadioGroup, Segmented, Stepper & FileDrop', (context) => _frame(const _FieldsDemo())),
+      _case('Disabled / read-only / multiline fields', (context) => _frame(const _FieldStatesDemo())),
     ],
   ),
   WidgetbookComponent(
@@ -625,6 +626,7 @@ List<WidgetbookComponent> buildFoundationTemplateComponents() => [
     useCases: [
       _case('Sectioned settings & preferences', (context) => _viewport(const _SettingsTemplateDemo())),
       _case('Embedded in DsSectionTemplate (Setup / Parameters)', (context) => _viewport(const _EmbeddedSettingsDemo())),
+      _case('Use default vs Customized (disabled inherited fields)', (context) => _viewport(const _UseDefaultSettingsDemo())),
     ],
   ),
   WidgetbookComponent(
@@ -2003,6 +2005,272 @@ class _EmbeddedSettingsDemoState extends State<_EmbeddedSettingsDemo> {
                 ),
               ],
             ),
+    );
+  }
+}
+
+class _FieldStatesDemo extends StatelessWidget {
+  const _FieldStatesDemo();
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    Widget heading(String text) => Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 12),
+          child: Text(text, style: TextStyle(color: paint.colors.ink, fontSize: 15, fontWeight: FontWeight.w700)),
+        );
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 920),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          heading('DsCatalogTextField states'),
+          Wrap(
+            spacing: 16,
+            runSpacing: 16,
+            children: [
+              SizedBox(width: 280, child: DsCatalogTextField(label: 'Default', controller: TextEditingController(text: 'Editable value'))),
+              SizedBox(
+                width: 280,
+                child: DsCatalogTextField(
+                  label: 'Node Group ID (read-only)',
+                  controller: TextEditingController(text: 'ng-7f3a9c21'),
+                  readOnly: true,
+                  helper: 'Immutable. Select and copy the value.',
+                ),
+              ),
+              SizedBox(
+                width: 280,
+                child: DsCatalogTextField(
+                  label: 'Disabled',
+                  controller: TextEditingController(text: 'Inherited value'),
+                  enabled: false,
+                  helper: 'Controlled by "Use default".',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          DsCatalogTextField(
+            label: 'Balancer prompt (multiline)',
+            controller: TextEditingController(
+              text: 'Route chat requests to the cheapest healthy node.\nPrefer nodes in the same region as the caller.\nFall back to the default group when every candidate is busy.',
+            ),
+            minLines: 3,
+            maxLines: 6,
+            helper: 'minLines: 3, maxLines: 6. Enter inserts a new line.',
+          ),
+          const SizedBox(height: 16),
+          heading('DsTextField states'),
+          Wrap(
+            spacing: 16,
+            runSpacing: 16,
+            children: [
+              SizedBox(width: 280, child: DsTextField(label: 'Default', controller: TextEditingController(text: 'Editable value'))),
+              SizedBox(width: 280, child: DsTextField(label: 'Balancer ID (read-only)', controller: TextEditingController(text: 'bal-19d0e4'), readOnly: true)),
+              SizedBox(width: 280, child: DsTextField(label: 'Disabled', controller: TextEditingController(text: 'Inherited value'), enabled: false)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          DsTextField(
+            label: 'Description (multiline)',
+            controller: TextEditingController(text: 'First line of the description.\nSecond line.\nThird line.'),
+            minLines: 3,
+            maxLines: 5,
+          ),
+          const SizedBox(height: 16),
+          heading('Other form controls, disabled'),
+          Wrap(
+            spacing: 24,
+            runSpacing: 16,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              SizedBox(
+                width: 240,
+                child: DsSelect<String>(
+                  label: 'Cache mode',
+                  enabled: false,
+                  value: 'writes',
+                  onChanged: (_) {},
+                  items: const [DsSelectItem(value: 'writes', label: 'writes'), DsSelectItem(value: 'full', label: 'full')],
+                ),
+              ),
+              DsSwitch(value: true, label: 'Write back', enabled: false, onChanged: (_) {}),
+              DsCheckbox(value: true, label: 'Pinned', enabled: false, onChanged: (_) {}),
+              DsRadioGroup<String>(
+                label: 'Source',
+                enabled: false,
+                groupValue: 'default',
+                onChanged: (_) {},
+                options: const [
+                  DsRadioOption(value: 'default', label: 'Use default'),
+                  DsRadioOption(value: 'custom', label: 'Customized'),
+                ],
+              ),
+              DsSegmentedControl<String>(
+                enabled: false,
+                value: 'a',
+                onChanged: (_) {},
+                segments: const [DsSegment(value: 'a', label: 'Segment A'), DsSegment(value: 'b', label: 'Segment B')],
+              ),
+              DsQuantityStepper(value: 4, enabled: false, onChanged: (_) {}),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UseDefaultSettingsDemo extends StatefulWidget {
+  const _UseDefaultSettingsDemo();
+
+  @override
+  State<_UseDefaultSettingsDemo> createState() => _UseDefaultSettingsDemoState();
+}
+
+class _UseDefaultSettingsDemoState extends State<_UseDefaultSettingsDemo> {
+  String _section = 'customized';
+  String _node = 'node-a';
+  String _folder = 'workspace';
+  String _mode = 'default';
+  final _defaultCache = TextEditingController(text: '10G');
+  final _defaultAge = TextEditingController(text: '1h');
+  final _customCache = TextEditingController(text: '20G');
+  final _customAge = TextEditingController(text: '30m');
+  bool _defaultWriteBack = false;
+  bool _customWriteBack = true;
+  String? _defaultMode = 'writes';
+  String? _customMode = 'full';
+
+  @override
+  void dispose() {
+    _defaultCache.dispose();
+    _defaultAge.dispose();
+    _customCache.dispose();
+    _customAge.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    final customized = _mode == 'custom';
+    final cache = customized ? _customCache : _defaultCache;
+    final age = customized ? _customAge : _defaultAge;
+    return DsSectionTemplate(
+      breadcrumb: 'My-Harness / Storage',
+      title: 'Storage mount settings',
+      subtitle: 'Default values apply to every node and folder unless customized.',
+      wrapInCard: false,
+      child: DsSettingsTemplate(
+        embedded: true,
+        title: 'Mount settings',
+        selectedSectionId: _section,
+        onSectionSelected: (id) => setState(() => _section = id),
+        onSave: () => showDsToast(context, message: 'Mount settings saved', tone: DsTone.success),
+        sections: [
+          DsSettingsSection(
+            id: 'default',
+            label: 'Default mount settings',
+            icon: Icons.tune_outlined,
+            child: DsSurfaceCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DsCatalogTextField(label: 'VFS cache max size', controller: _defaultCache),
+                  const SizedBox(height: 14),
+                  DsCatalogTextField(label: 'VFS cache max age', controller: _defaultAge),
+                  const SizedBox(height: 14),
+                  DsSelect<String>(
+                    label: 'VFS cache mode',
+                    value: _defaultMode,
+                    onChanged: (v) => setState(() => _defaultMode = v),
+                    items: const [
+                      DsSelectItem(value: 'off', label: 'off'),
+                      DsSelectItem(value: 'writes', label: 'writes'),
+                      DsSelectItem(value: 'full', label: 'full'),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  DsSwitch(value: _defaultWriteBack, label: 'VFS write back', onChanged: (v) => setState(() => _defaultWriteBack = v)),
+                ],
+              ),
+            ),
+          ),
+          DsSettingsSection(
+            id: 'customized',
+            label: 'Customized mount settings',
+            icon: Icons.dns_outlined,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DsSelect<String>(
+                  label: 'Node',
+                  value: _node,
+                  onChanged: (v) => setState(() => _node = v ?? _node),
+                  items: const [
+                    DsSelectItem(value: 'node-a', label: 'asteroide-14'),
+                    DsSelectItem(value: 'node-b', label: 'asteroide-16'),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                DsTabs(
+                  selectedId: _folder,
+                  onSelected: (id) => setState(() => _folder = id),
+                  tabs: const [
+                    DsTabItem(id: 'user', label: 'user/'),
+                    DsTabItem(id: 'workspace', label: 'Workspace'),
+                    DsTabItem(id: 'backup', label: 'Backup'),
+                    DsTabItem(id: 'public', label: 'Public'),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                DsSurfaceCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text('Mount parameters', style: TextStyle(color: paint.colors.ink, fontSize: 15, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 8),
+                      DsRadioGroup<String>(
+                        groupValue: _mode,
+                        onChanged: (v) => setState(() => _mode = v ?? _mode),
+                        options: const [
+                          DsRadioOption(value: 'default', label: 'Use default'),
+                          DsRadioOption(value: 'custom', label: 'Customized'),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      DsCatalogTextField(label: 'VFS cache max size', controller: cache, enabled: customized),
+                      const SizedBox(height: 14),
+                      DsTextField(label: 'VFS cache max age', controller: age, enabled: customized),
+                      const SizedBox(height: 14),
+                      DsSelect<String>(
+                        label: 'VFS cache mode',
+                        value: customized ? _customMode : _defaultMode,
+                        enabled: customized,
+                        onChanged: (v) => setState(() => _customMode = v),
+                        items: const [
+                          DsSelectItem(value: 'off', label: 'off'),
+                          DsSelectItem(value: 'writes', label: 'writes'),
+                          DsSelectItem(value: 'full', label: 'full'),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      DsSwitch(
+                        value: customized ? _customWriteBack : _defaultWriteBack,
+                        label: 'VFS write back',
+                        enabled: customized,
+                        onChanged: (v) => setState(() => _customWriteBack = v),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

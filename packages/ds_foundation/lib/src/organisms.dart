@@ -400,6 +400,7 @@ class DsDateTimePicker extends StatefulWidget {
     this.onDateChanged,
     this.onRangeChanged,
     this.onTimeChanged,
+    this.enabled = true,
   });
 
   final DsDateTimeMode mode;
@@ -409,6 +410,9 @@ class DsDateTimePicker extends StatefulWidget {
   final ValueChanged<DateTime>? onDateChanged;
   final ValueChanged<DsDateTimeRange>? onRangeChanged;
   final ValueChanged<TimeOfDay>? onTimeChanged;
+
+  /// When false, the picker is muted and ignores day, month and time changes.
+  final bool enabled;
 
   @override
   State<DsDateTimePicker> createState() => _DsDateTimePickerState();
@@ -473,6 +477,15 @@ class _DsDateTimePickerState extends State<DsDateTimePicker> {
 
   @override
   Widget build(BuildContext context) {
+    if (!widget.enabled) {
+      return IgnorePointer(
+        child: Opacity(opacity: 0.55, child: _buildPicker(context)),
+      );
+    }
+    return _buildPicker(context);
+  }
+
+  Widget _buildPicker(BuildContext context) {
     final paint = DsPaint.of(context);
     if (widget.mode == DsDateTimeMode.time) {
       final hh = _time.hour.toString().padLeft(2, '0');

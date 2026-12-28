@@ -7,6 +7,12 @@ import 'look.dart';
 enum DsFieldVariant { outline, filled, underline }
 
 /// Text field with tier border, focus ring and visual variant.
+///
+/// Single-line by default. Set [maxLines] above 1 (or to null for unlimited
+/// growth) to get a multiline field with a multiline keyboard and the newline
+/// input action. [readOnly] keeps the normal look but blocks edits while the
+/// text stays selectable and copyable. [enabled] false shows a muted,
+/// non-focusable field.
 class DsCatalogTextField extends StatefulWidget {
   const DsCatalogTextField({
     super.key,
@@ -19,6 +25,13 @@ class DsCatalogTextField extends StatefulWidget {
     this.obscureText = false,
     this.onChanged,
     this.prefixIcon,
+    this.enabled = true,
+    this.readOnly = false,
+    this.minLines,
+    this.maxLines = 1,
+    this.keyboardType,
+    this.textInputAction,
+    this.onSubmitted,
   });
 
   final String label;
@@ -30,6 +43,28 @@ class DsCatalogTextField extends StatefulWidget {
   final bool obscureText;
   final ValueChanged<String>? onChanged;
   final IconData? prefixIcon;
+
+  /// When false, the field is muted, cannot be focused and ignores input.
+  final bool enabled;
+
+  /// When true, the field keeps its normal look and focus but cannot be edited.
+  /// The text can still be selected and copied.
+  final bool readOnly;
+
+  /// Minimum visible lines for a multiline field.
+  final int? minLines;
+
+  /// Maximum visible lines. Defaults to 1 (single line). Null lets the field
+  /// grow with its content.
+  final int? maxLines;
+
+  /// Keyboard type. Defaults to multiline when the field is multiline,
+  /// otherwise text.
+  final TextInputType? keyboardType;
+
+  /// Input action. Defaults to newline when the field is multiline.
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onSubmitted;
 
   @override
   State<DsCatalogTextField> createState() => _DsCatalogTextFieldState();
@@ -53,8 +88,11 @@ class _DsCatalogTextFieldState extends State<DsCatalogTextField> {
   @override
   Widget build(BuildContext context) {
     final paint = DsPaint.of(context);
-    final focused = _focus.hasFocus;
+    final enabled = widget.enabled;
+    final focused = enabled && _focus.hasFocus;
     final error = widget.errorText != null;
+    final multiline = !widget.obscureText &&
+        (widget.maxLines == null || widget.maxLines! > 1 || (widget.minLines ?? 1) > 1);
     final borderColor = error
         ? paint.colors.danger
         : focused
@@ -63,16 +101,19 @@ class _DsCatalogTextFieldState extends State<DsCatalogTextField> {
     final radius = widget.variant == DsFieldVariant.underline
         ? BorderRadius.zero
         : paint.controlShape;
+    final baseFill = widget.variant == DsFieldVariant.filled ? paint.colors.canvas : paint.colors.surface;
+    final fill = enabled ? baseFill : Color.alphaBlend(paint.colors.muted.withValues(alpha: 0.08), baseFill);
+    final ink = enabled ? paint.colors.ink : paint.colors.muted.withValues(alpha: 0.7);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        DsLabel(text: widget.label),
+        DsLabel(text: widget.label, disabled: !enabled),
         SizedBox(height: paint.brand.spacing.xs),
         AnimatedContainer(
           duration: const Duration(milliseconds: 120),
           decoration: BoxDecoration(
-            color: widget.variant == DsFieldVariant.filled ? paint.colors.canvas : paint.colors.surface,
+            color: fill,
             borderRadius: radius,
             border: widget.variant == DsFieldVariant.underline
                 ? Border(bottom: BorderSide(color: borderColor, width: focused ? paint.focusWidth : paint.borderWidth))
@@ -84,9 +125,17 @@ class _DsCatalogTextFieldState extends State<DsCatalogTextField> {
           child: TextField(
             controller: widget.controller,
             focusNode: _focus,
+            enabled: enabled,
+            readOnly: widget.readOnly,
             obscureText: widget.obscureText,
+            minLines: widget.obscureText ? null : widget.minLines,
+            maxLines: widget.obscureText ? 1 : widget.maxLines,
+            keyboardType: widget.keyboardType ?? (multiline ? TextInputType.multiline : null),
+            textInputAction: widget.textInputAction ?? (multiline ? TextInputAction.newline : null),
             onChanged: widget.onChanged,
-            style: TextStyle(color: paint.colors.ink),
+            onSubmitted: widget.onSubmitted,
+            mouseCursor: enabled ? null : SystemMouseCursors.forbidden,
+            style: TextStyle(color: ink),
             decoration: InputDecoration(
               hintText: widget.hint,
               hintStyle: TextStyle(color: paint.colors.muted),
@@ -129,6 +178,7 @@ class DsSelect<T> extends StatelessWidget {
     this.value,
     this.onChanged,
     this.hint = 'Select',
+    this.enabled = true,
   });
 
   final String label;
@@ -137,6 +187,9 @@ class DsSelect<T> extends StatelessWidget {
   final ValueChanged<T?>? onChanged;
   final String hint;
 
+  /// When false, the select is muted and cannot be opened even if [onChanged] is set.
+  final bool enabled;
+
   @override
   Widget build(BuildContext context) {
     final paint = DsPaint.of(context);
@@ -144,7 +197,7 @@ class DsSelect<T> extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        DsLabel(text: label),
+        DsLabel(text: label, disabled: !enabled),
         SizedBox(height: paint.brand.spacing.xs),
         DropdownButtonFormField<T>(
           initialValue: value,
@@ -163,13 +216,17 @@ class DsSelect<T> extends StatelessWidget {
                 ),
               ),
           ],
-          onChanged: onChanged,
+          onChanged: enabled ? onChanged : null,
           hint: Text(hint),
           dropdownColor: paint.colors.surface,
-          style: TextStyle(color: paint.colors.ink),
+          style: TextStyle(color: enabled ? paint.colors.ink : paint.colors.muted.withValues(alpha: 0.7)),
+          iconDisabledColor: paint.colors.muted.withValues(alpha: 0.6),
           decoration: InputDecoration(
+            enabled: enabled,
             filled: true,
-            fillColor: paint.colors.surface,
+            fillColor: enabled
+                ? paint.colors.surface
+                : Color.alphaBlend(paint.colors.muted.withValues(alpha: 0.08), paint.colors.surface),
             contentPadding: EdgeInsets.symmetric(horizontal: paint.brand.spacing.md, vertical: paint.brand.spacing.sm),
             enabledBorder: OutlineInputBorder(
               borderRadius: paint.controlShape,
@@ -178,6 +235,10 @@ class DsSelect<T> extends StatelessWidget {
             focusedBorder: OutlineInputBorder(
               borderRadius: paint.controlShape,
               borderSide: BorderSide(color: paint.colors.focus, width: paint.focusWidth),
+            ),
+            disabledBorder: OutlineInputBorder(
+              borderRadius: paint.controlShape,
+              borderSide: BorderSide(color: paint.colors.border, width: paint.borderWidth),
             ),
           ),
         ),
@@ -201,12 +262,16 @@ class DsRadioGroup<T> extends StatelessWidget {
     required this.groupValue,
     this.onChanged,
     this.label,
+    this.enabled = true,
   });
 
   final List<DsRadioOption<T>> options;
   final T? groupValue;
   final ValueChanged<T?>? onChanged;
   final String? label;
+
+  /// When false, every option is muted and ignores taps.
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -216,7 +281,7 @@ class DsRadioGroup<T> extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (label != null) ...[
-          DsLabel(text: label!),
+          DsLabel(text: label!, disabled: !enabled),
           SizedBox(height: paint.brand.spacing.xs),
         ],
         for (final option in options)
@@ -225,6 +290,7 @@ class DsRadioGroup<T> extends StatelessWidget {
             groupValue: groupValue,
             onChanged: onChanged,
             label: option.label,
+            enabled: enabled,
           ),
       ],
     );
@@ -249,6 +315,7 @@ class DsSegmentedControl<T> extends StatelessWidget {
     required this.value,
     this.onChanged,
     this.style = DsSegmentedStyle.pill,
+    this.enabled = true,
   });
 
   final List<DsSegment<T>> segments;
@@ -256,10 +323,16 @@ class DsSegmentedControl<T> extends StatelessWidget {
   final ValueChanged<T>? onChanged;
   final DsSegmentedStyle style;
 
+  /// When false, the control is muted and ignores taps.
+  final bool enabled;
+
   @override
   Widget build(BuildContext context) {
     final paint = DsPaint.of(context);
-    return Container(
+    final active = enabled && onChanged != null;
+    return Opacity(
+      opacity: enabled ? 1 : 0.55,
+      child: Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: style == DsSegmentedStyle.pill ? paint.colors.canvas : Colors.transparent,
@@ -273,7 +346,7 @@ class DsSegmentedControl<T> extends StatelessWidget {
         children: [
           for (final segment in segments)
             InkWell(
-              onTap: onChanged == null ? null : () => onChanged!(segment.value),
+              onTap: !active ? null : () => onChanged!(segment.value),
               borderRadius: paint.controlShape,
               child: Container(
                 padding: EdgeInsets.symmetric(horizontal: paint.brand.spacing.md, vertical: paint.brand.spacing.sm),
@@ -303,6 +376,7 @@ class DsSegmentedControl<T> extends StatelessWidget {
             ),
         ],
       ),
+      ),
     );
   }
 }
@@ -315,6 +389,7 @@ class DsQuantityStepper extends StatelessWidget {
     this.min = 0,
     this.max = 99,
     this.step = 1,
+    this.enabled = true,
   });
 
   final int value;
@@ -322,6 +397,9 @@ class DsQuantityStepper extends StatelessWidget {
   final int min;
   final int max;
   final int step;
+
+  /// When false, both buttons are disabled and the value is muted.
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -338,20 +416,23 @@ class DsQuantityStepper extends StatelessWidget {
           DsIconButton(
             icon: Icons.remove,
             tooltip: 'Decrease',
-            onPressed: onChanged == null || value <= min ? null : () => onChanged!(value - step),
+            onPressed: !enabled || onChanged == null || value <= min ? null : () => onChanged!(value - step),
           ),
           SizedBox(
             width: 36,
             child: Text(
               '$value',
               textAlign: TextAlign.center,
-              style: TextStyle(color: paint.colors.ink, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                color: enabled ? paint.colors.ink : paint.colors.muted.withValues(alpha: 0.7),
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           DsIconButton(
             icon: Icons.add,
             tooltip: 'Increase',
-            onPressed: onChanged == null || value >= max ? null : () => onChanged!(value + step),
+            onPressed: !enabled || onChanged == null || value >= max ? null : () => onChanged!(value + step),
           ),
         ],
       ),

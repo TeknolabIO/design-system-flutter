@@ -300,6 +300,7 @@ class DsCheckbox extends StatelessWidget {
     this.onChanged,
     this.label,
     this.tristate = false,
+    this.enabled = true,
   });
 
   final bool? value;
@@ -307,31 +308,38 @@ class DsCheckbox extends StatelessWidget {
   final String? label;
   final bool tristate;
 
+  /// When false, the checkbox is muted and ignores taps even if [onChanged] is set.
+  final bool enabled;
+
   @override
   Widget build(BuildContext context) {
     final paint = DsPaint.of(context);
+    final onChanged = enabled ? this.onChanged : null;
     final box = Checkbox(
       value: value,
       tristate: tristate,
       onChanged: onChanged,
       side: BorderSide(color: paint.colors.border, width: paint.borderWidth),
       fillColor: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.selected)) return paint.colors.primary;
-        return paint.colors.surface;
+        final disabled = states.contains(WidgetState.disabled);
+        if (states.contains(WidgetState.selected)) {
+          return disabled ? paint.colors.muted.withValues(alpha: 0.45) : paint.colors.primary;
+        }
+        return disabled ? paint.colors.muted.withValues(alpha: 0.12) : paint.colors.surface;
       }),
-      checkColor: paint.colors.onPrimary,
+      checkColor: enabled ? paint.colors.onPrimary : paint.colors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(paint.look == DsVisualLook.shadcn ? 4 : 6)),
     );
     if (label == null) return box;
     return InkWell(
       onTap: onChanged == null
           ? null
-          : () => onChanged!(tristate ? (value == true ? false : true) : !(value ?? false)),
+          : () => onChanged(tristate ? (value == true ? false : true) : !(value ?? false)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           box,
-          DsLabel(text: label!),
+          DsLabel(text: label!, disabled: !enabled),
         ],
       ),
     );
@@ -345,6 +353,7 @@ class DsRadio<T> extends StatelessWidget {
     required this.groupValue,
     this.onChanged,
     this.label,
+    this.enabled = true,
   });
 
   final T value;
@@ -352,24 +361,31 @@ class DsRadio<T> extends StatelessWidget {
   final ValueChanged<T?>? onChanged;
   final String? label;
 
+  /// When false, the radio is muted and ignores taps even if [onChanged] is set.
+  final bool enabled;
+
   @override
   Widget build(BuildContext context) {
     final paint = DsPaint.of(context);
+    final onChanged = enabled ? this.onChanged : null;
     final radio = Radio<T>(
       value: value,
       groupValue: groupValue,
       onChanged: onChanged,
       fillColor: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.selected)) return paint.colors.primary;
-        return paint.colors.border;
+        final disabled = states.contains(WidgetState.disabled);
+        if (states.contains(WidgetState.selected)) {
+          return disabled ? paint.colors.muted.withValues(alpha: 0.55) : paint.colors.primary;
+        }
+        return disabled ? paint.colors.border.withValues(alpha: 0.6) : paint.colors.border;
       }),
     );
     if (label == null) return radio;
     return InkWell(
-      onTap: onChanged == null ? null : () => onChanged!(value),
+      onTap: onChanged == null ? null : () => onChanged(value),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        children: [radio, DsLabel(text: label!)],
+        children: [radio, DsLabel(text: label!, disabled: !enabled)],
       ),
     );
   }
@@ -381,28 +397,44 @@ class DsSwitch extends StatelessWidget {
     required this.value,
     this.onChanged,
     this.label,
+    this.enabled = true,
   });
 
   final bool value;
   final ValueChanged<bool>? onChanged;
   final String? label;
 
+  /// When false, the switch is muted and ignores taps even if [onChanged] is set.
+  final bool enabled;
+
   @override
   Widget build(BuildContext context) {
     final paint = DsPaint.of(context);
     final control = Switch(
       value: value,
-      onChanged: onChanged,
-      activeThumbColor: paint.colors.onPrimary,
-      activeTrackColor: paint.colors.primary,
-      inactiveThumbColor: paint.colors.surface,
-      inactiveTrackColor: paint.colors.border,
+      onChanged: enabled ? onChanged : null,
+      thumbColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.disabled)) {
+          return states.contains(WidgetState.selected)
+              ? paint.colors.surface.withValues(alpha: 0.8)
+              : paint.colors.muted.withValues(alpha: 0.6);
+        }
+        return states.contains(WidgetState.selected) ? paint.colors.onPrimary : paint.colors.surface;
+      }),
+      trackColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.disabled)) {
+          return states.contains(WidgetState.selected)
+              ? paint.colors.primary.withValues(alpha: 0.35)
+              : paint.colors.border.withValues(alpha: 0.5);
+        }
+        return states.contains(WidgetState.selected) ? paint.colors.primary : paint.colors.border;
+      }),
       trackOutlineColor: WidgetStatePropertyAll(paint.colors.border),
     );
     if (label == null) return control;
     return Row(
       mainAxisSize: MainAxisSize.min,
-      children: [control, SizedBox(width: paint.brand.spacing.sm), DsLabel(text: label!)],
+      children: [control, SizedBox(width: paint.brand.spacing.sm), DsLabel(text: label!, disabled: !enabled)],
     );
   }
 }
