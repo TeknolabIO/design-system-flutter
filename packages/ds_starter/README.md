@@ -213,3 +213,41 @@ DsSwitch(
   onChanged: (value) => setState(() => customWriteBack = value),
 );
 ```
+
+## DsSelect outlined style
+
+DsSelect has a `style` parameter of type `DsFieldStyle`:
+
+| Value | Meaning |
+| --- | --- |
+| `DsFieldStyle.labelAbove` (default) | Current look: label above the control. |
+| `DsFieldStyle.outlined` | Outlined control with the label sitting in the top border, styled exactly like `DsTextField` (same decoration, height, padding, radius, colors and typography), so a select and text fields align horizontally in a grid. |
+
+The outlined style uses `dsOutlinedFieldDecoration`, the decoration shared with `DsTextField` in ds_foundation, so the two controls cannot drift apart. `DsTextField` is defined in ds_starter and re-exported by ds_shadcn, ds_mix and ds_material; `DsSelect` and `DsFieldStyle` are in ds_foundation and exported by every tier.
+
+Outlined `DsSelect` also accepts `helper` (`String?`, default `null`) and `errorText` (`String?`, default `null`), matching `DsTextField`. `enabled` (`bool`, default `true`) works in both styles; in the outlined style a disabled select looks exactly like a disabled `DsTextField`. `helper` and `errorText` are ignored by `DsFieldStyle.labelAbove`.
+
+```dart
+Row(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    Expanded(child: DsTextField(label: 'VFS cache max size', controller: cache, enabled: customized)),
+    const SizedBox(width: 16),
+    Expanded(
+      child: DsSelect<String>(
+        label: 'VFS cache mode',
+        style: DsFieldStyle.outlined,
+        value: mode,
+        enabled: customized,
+        onChanged: (value) => setState(() => mode = value),
+        items: const [
+          DsSelectItem(value: 'writes', label: 'writes'),
+          DsSelectItem(value: 'full', label: 'full'),
+        ],
+      ),
+    ),
+    const SizedBox(width: 16),
+    Expanded(child: DsTextField(label: 'VFS cache max age', controller: age, enabled: customized)),
+  ],
+);
+```

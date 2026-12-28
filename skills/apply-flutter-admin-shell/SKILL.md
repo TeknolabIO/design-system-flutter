@@ -67,3 +67,9 @@ Prefer the shared catalog exported by the chosen tier:
 - Use `enabled: false` for inherited or unavailable values, for example fields while "Use default" is selected: the field is muted and cannot be focused. Use `readOnly: true` for immutable IDs: normal look, not editable, still selectable and copyable.
 - `DsSelect`, `DsSwitch`, `DsCheckbox`, `DsRadio`, `DsRadioGroup`, `DsSegmentedControl`, `DsQuantityStepper`, `DsDateTimePicker` and `DsFileDrop` also accept `enabled` (default `true`).
 - Full reference and examples: "Form field states: disabled, read-only and multiline" in `AGENTS.md`.
+
+## DsSelect outlined style
+
+- `DsSelect.style` (`DsFieldStyle`, default `DsFieldStyle.labelAbove`) accepts `DsFieldStyle.outlined` to render the select like `DsTextField`: outlined, label in the top border, same height, so selects and text fields align in a grid.
+- The outlined style supports `helper`, `errorText` and `enabled` like `DsTextField`. A disabled outlined select looks like a disabled `DsTextField`.
+- Details: "DsSelect outlined style" in `AGENTS.md`.

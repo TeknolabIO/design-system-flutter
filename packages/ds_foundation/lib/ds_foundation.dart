@@ -10,3 +10,4 @@ export 'src/molecules.dart';
 export 'src/organisms.dart';
 export 'src/side_nav_panel.dart';
 export 'src/templates.dart';
+export 'src/outlined_field.dart';

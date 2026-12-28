@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'atoms.dart';
 import 'look.dart';
+import 'outlined_field.dart';
 
 enum DsFieldVariant { outline, filled, underline }
 
@@ -179,6 +180,9 @@ class DsSelect<T> extends StatelessWidget {
     this.onChanged,
     this.hint = 'Select',
     this.enabled = true,
+    this.style = DsFieldStyle.labelAbove,
+    this.helper,
+    this.errorText,
   });
 
   final String label;
@@ -190,9 +194,57 @@ class DsSelect<T> extends StatelessWidget {
   /// When false, the select is muted and cannot be opened even if [onChanged] is set.
   final bool enabled;
 
+  /// [DsFieldStyle.labelAbove] (default) keeps the label above the control.
+  /// [DsFieldStyle.outlined] uses the DsTextField decoration: outlined, with
+  /// the label in the top border, so the select aligns with DsTextField.
+  final DsFieldStyle style;
+
+  /// Helper text under the control. Used by [DsFieldStyle.outlined].
+  final String? helper;
+
+  /// Error text under the control. Used by [DsFieldStyle.outlined].
+  final String? errorText;
+
   @override
   Widget build(BuildContext context) {
     final paint = DsPaint.of(context);
+    final items0 = [
+      for (final item in items)
+        DropdownMenuItem<T>(
+          value: item.value,
+          child: Row(
+            children: [
+              if (item.icon != null) ...[
+                Icon(item.icon, size: 16, color: paint.colors.muted),
+                SizedBox(width: paint.brand.spacing.sm),
+              ],
+              Text(item.label),
+            ],
+          ),
+        ),
+    ];
+    if (style == DsFieldStyle.outlined) {
+      final muted = Theme.of(context).disabledColor;
+      return DropdownButtonFormField<T>(
+        initialValue: value,
+        items: items0,
+        onChanged: enabled ? onChanged : null,
+        hint: Text(hint),
+        isExpanded: true,
+        dropdownColor: paint.colors.surface,
+        style: enabled
+            ? Theme.of(context).textTheme.titleMedium
+            : Theme.of(context).textTheme.titleMedium?.copyWith(color: muted),
+        iconDisabledColor: muted,
+        decoration: dsOutlinedFieldDecoration(
+          context,
+          label: label,
+          enabled: enabled,
+          helper: helper,
+          errorText: errorText,
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,

@@ -283,6 +283,7 @@ List<WidgetbookComponent> buildFoundationMoleculeComponents() => [
     name: 'Form Fields & Pickers',
     useCases: [
       _case('TextField, Select, RadioGroup, Segmented, Stepper & FileDrop', (context) => _frame(const _FieldsDemo())),
+      _case('DsSelect outlined style (DsTextField look)', (context) => _frame(const _OutlinedSelectDemo())),
       _case('Disabled / read-only / multiline fields', (context) => _frame(const _FieldStatesDemo())),
     ],
   ),
@@ -2155,7 +2156,17 @@ class _UseDefaultSettingsDemoState extends State<_UseDefaultSettingsDemo> {
   @override
   Widget build(BuildContext context) {
     final paint = DsPaint.of(context);
-    final customized = _mode == 'custom';
+    final knobMode = context.knobs.object.dropdown<String>(
+      label: 'Mount parameters source',
+      options: const ['From radio', 'Use default', 'Customized'],
+      initialOption: 'From radio',
+    );
+    final mode = switch (knobMode) {
+      'Use default' => 'default',
+      'Customized' => 'custom',
+      _ => _mode,
+    };
+    final customized = mode == 'custom';
     final cache = customized ? _customCache : _defaultCache;
     final age = customized ? _customAge : _defaultAge;
     return DsSectionTemplate(
@@ -2233,7 +2244,7 @@ class _UseDefaultSettingsDemoState extends State<_UseDefaultSettingsDemo> {
                       Text('Mount parameters', style: TextStyle(color: paint.colors.ink, fontSize: 15, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 8),
                       DsRadioGroup<String>(
-                        groupValue: _mode,
+                        groupValue: mode,
                         onChanged: (v) => setState(() => _mode = v ?? _mode),
                         options: const [
                           DsRadioOption(value: 'default', label: 'Use default'),
@@ -2241,19 +2252,27 @@ class _UseDefaultSettingsDemoState extends State<_UseDefaultSettingsDemo> {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      DsCatalogTextField(label: 'VFS cache max size', controller: cache, enabled: customized),
-                      const SizedBox(height: 14),
-                      DsTextField(label: 'VFS cache max age', controller: age, enabled: customized),
-                      const SizedBox(height: 14),
-                      DsSelect<String>(
-                        label: 'VFS cache mode',
-                        value: customized ? _customMode : _defaultMode,
-                        enabled: customized,
-                        onChanged: (v) => setState(() => _customMode = v),
-                        items: const [
-                          DsSelectItem(value: 'off', label: 'off'),
-                          DsSelectItem(value: 'writes', label: 'writes'),
-                          DsSelectItem(value: 'full', label: 'full'),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: DsTextField(label: 'VFS cache max size', controller: cache, enabled: customized)),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: DsSelect<String>(
+                              label: 'VFS cache mode',
+                              style: DsFieldStyle.outlined,
+                              value: customized ? _customMode : _defaultMode,
+                              enabled: customized,
+                              onChanged: (v) => setState(() => _customMode = v),
+                              items: const [
+                                DsSelectItem(value: 'off', label: 'off'),
+                                DsSelectItem(value: 'writes', label: 'writes'),
+                                DsSelectItem(value: 'full', label: 'full'),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(child: DsTextField(label: 'VFS cache max age', controller: age, enabled: customized)),
                         ],
                       ),
                       const SizedBox(height: 8),
@@ -2268,6 +2287,109 @@ class _UseDefaultSettingsDemoState extends State<_UseDefaultSettingsDemo> {
                 ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OutlinedSelectDemo extends StatelessWidget {
+  const _OutlinedSelectDemo();
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = DsPaint.of(context);
+    final style = context.knobs.object.dropdown<DsFieldStyle>(
+      label: 'Select style',
+      options: DsFieldStyle.values,
+      initialOption: DsFieldStyle.outlined,
+      labelBuilder: (s) => s.name,
+    );
+    final enabled = context.knobs.boolean(label: 'Enabled', initialValue: true);
+    Widget heading(String text) => Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Text(text, style: TextStyle(color: paint.colors.ink, fontSize: 15, fontWeight: FontWeight.w700)),
+        );
+    Widget row(bool rowEnabled) => Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: DsTextField(
+                label: 'VFS cache max size',
+                controller: TextEditingController(text: '10G'),
+                enabled: rowEnabled,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: DsSelect<String>(
+                label: 'VFS cache mode',
+                style: style,
+                enabled: rowEnabled,
+                value: 'writes',
+                onChanged: (_) {},
+                items: const [
+                  DsSelectItem(value: 'off', label: 'off'),
+                  DsSelectItem(value: 'writes', label: 'writes'),
+                  DsSelectItem(value: 'full', label: 'full'),
+                ],
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: DsTextField(
+                label: 'VFS cache max age',
+                controller: TextEditingController(text: '1h'),
+                enabled: rowEnabled,
+              ),
+            ),
+          ],
+        );
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 960),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          heading('Enabled'),
+          row(enabled),
+          const SizedBox(height: 28),
+          heading('Disabled'),
+          row(false),
+          const SizedBox(height: 28),
+          heading('Outlined select with helper and error text'),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: DsSelect<String>(
+                  label: 'VFS cache mode',
+                  style: DsFieldStyle.outlined,
+                  value: 'writes',
+                  onChanged: (_) {},
+                  helper: 'Applies to this folder',
+                  items: const [DsSelectItem(value: 'writes', label: 'writes')],
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: DsSelect<String>(
+                  label: 'VFS cache mode',
+                  style: DsFieldStyle.outlined,
+                  onChanged: (_) {},
+                  errorText: 'Choose a cache mode',
+                  items: const [DsSelectItem(value: 'writes', label: 'writes')],
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: DsTextField(
+                  label: 'VFS cache max age',
+                  controller: TextEditingController(text: '1h'),
+                  helper: 'Applies to this folder',
+                ),
+              ),
+            ],
           ),
         ],
       ),

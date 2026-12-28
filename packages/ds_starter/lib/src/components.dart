@@ -1,4 +1,4 @@
-import 'package:ds_tokens/ds_tokens.dart';
+import 'package:ds_foundation/ds_foundation.dart';
 import 'package:flutter/material.dart';
 
 enum DsButtonVariant { primary, secondary, outline, ghost, destructive }
@@ -184,16 +184,14 @@ class DsTextField extends StatelessWidget {
       autofillHints: autofillHints,
       mouseCursor: enabled ? null : SystemMouseCursors.forbidden,
       style: enabled ? null : TextStyle(color: muted),
-      decoration: InputDecoration(
+      decoration: dsOutlinedFieldDecoration(
+        context,
+        label: label,
         enabled: enabled,
-        labelText: label,
-        hintText: hint,
-        helperText: helper,
+        hint: hint,
+        helper: helper,
         errorText: errorText,
         suffixIcon: suffix,
-        labelStyle: enabled ? null : TextStyle(color: muted),
-        filled: enabled ? null : true,
-        fillColor: enabled ? null : muted.withValues(alpha: 0.06),
       ),
     );
   }
