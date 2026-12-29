@@ -33,6 +33,12 @@ Rewrite the design-system MCP, skills and agent instructions around the v2 contr
 - AGENTS.md and skills name canonical components only, except in migration notes.
 - Existing MCP authentication behaviour is unchanged.
 
+## Language
+
+The v2 MCP review stays in TypeScript, in `mcp-server/src/mcp.ts`.
+
+In v3, when deprecated aliases are removed and the MCP instructions are cleaned up, the MCP servers are rewritten in Go. That rewrite is tracked in [leandromsales/bot-design-system#24](https://github.com/leandromsales/bot-design-system/issues/24). WP-20 must not start the Go rewrite.
+
 ## Estimate
 
 5 engineer-days. Depends on WP-17 and WP-18.

@@ -28,7 +28,7 @@ v2 makes the design system expose one component contract: the same names and the
 | [INVENTORY.md](INVENTORY.md) | Reading guide for the generated public API inventory, with duplicates and re-exports. |
 | [inventory/api-inventory.md](inventory/api-inventory.md) | Generated table of every public declaration and export. |
 | [inventory/api-inventory.json](inventory/api-inventory.json) | Same inventory, machine readable, including constructors and members. |
-| [adr/](adr/) | Architecture decision records. |
+| [adr/](adr/) | Architecture decision records, including ADR 0008 with the confirmed decisions. |
 
 ## Decisions already made by Leandro
 
@@ -42,13 +42,18 @@ v2 makes the design system expose one component contract: the same names and the
 8. Migration uses Dart data-driven fixes (`lib/fix_data.yaml`, `dart fix`).
 9. v2.0 keeps deprecated aliases (typedefs or forwarding widgets with `@Deprecated` messages that point to the canonical name) plus migration notes. v3.0 removes them after all apps migrate.
 
-## Decisions proposed by this design (confirm before implementation)
+## Decisions
 
-These are recorded as ADRs and listed as open questions in [WORK_BREAKDOWN.md](WORK_BREAKDOWN.md#open-questions).
+Leandro confirmed these decisions. They are final for implementation.
 
-- Apps depend on one facade package, `ds`, which exports only the contract and one registration function per tier. See [ADR 0002](adr/0002-facade-package.md).
-- Tier renderers are registered by a `DsTier` object passed to `DsApp`, not by widget subclassing. See [ADR 0003](adr/0003-tier-registration.md).
-- Existing package names `ds_starter`, `ds_shadcn`, `ds_mix` and `ds_material` become adapter packages. See [ADR 0001](adr/0001-package-layout.md).
+1. Apps depend only on the facade package `ds`. The four tier packages `ds_starter`, `ds_shadcn`, `ds_mix` and `ds_material` keep their names and become adapter packages. See [ADR 0001](adr/0001-package-layout.md) and [ADR 0002](adr/0002-facade-package.md).
+2. In v2, `DsSelect` defaults to `DsFieldStyle.outlined`, aligned with `DsTextField`. This is a visual default change and is recorded in [MIGRATION.md](MIGRATION.md).
+3. Density is a generic `DsApp` option, `DsDensity`, honoured by every tier. It is not a Material-only option.
+4. In v2.0, the tier packages re-export the deprecated aliases, so old imports keep compiling. They still do not export underlayers.
+5. Adapters use the underlayer's native widget whenever it meets the contract. Custom painting is allowed only to fill gaps, and each such case is documented in [CAPABILITY_MATRIX.md](CAPABILITY_MATRIX.md).
+6. The v2 MCP review stays in TypeScript. In v3, when deprecated aliases are removed and MCP instructions are cleaned up, the MCP servers are rewritten in Go ([leandromsales/bot-design-system#24](https://github.com/leandromsales/bot-design-system/issues/24)). See [MCP_REVIEW.md](MCP_REVIEW.md).
+
+Tier renderers are registered by a `DsTier` object passed to `DsApp`, not by widget subclassing. See [ADR 0003](adr/0003-tier-registration.md).
 
 ## Groundwork on this branch
 

@@ -1,6 +1,6 @@
 # Component contract
 
-Status: proposed canonical API for v2.0. This file is the single source of truth for names and parameters. Other v2 documents refer to it and do not redefine the API.
+Status: canonical API for v2.0. Decisions recorded here are final. This file is the single source of truth for names and parameters. Other v2 documents refer to it and do not redefine the API.
 
 Conventions:
 
@@ -21,8 +21,9 @@ Conventions:
 | `DsFieldStyle` | `outlined` (label in the top border, default for text fields and selects that sit in forms), `labelAbove` |
 | `DsFieldVariant` | `outline`, `filled`, `underline` |
 | `DsTierId` | `starter`, `shadcn`, `mix`, `material` |
+| `DsDensity` | `comfortable`, `standard`, `compact` |
 
-`DsFieldStyle` default: keep the current `DsTextField` look, which is outlined with a floating label. `DsSelect` currently defaults to `labelAbove`. For v2 the proposal is that both default to `outlined`, because the MyHarness use case aligns them, and `labelAbove` remains available. This changes the default look of `DsSelect` and is an open question.
+Decision: in v2, both `DsTextField` and `DsSelect` default to `DsFieldStyle.outlined`, the outlined look with a floating label. `DsSelect` defaults to `labelAbove` in v1, so this is a visual default change. `labelAbove` remains available by passing `style: DsFieldStyle.labelAbove`.
 
 ## Common behaviour
 
@@ -105,7 +106,7 @@ Canonical replacement for `DsBadge` and `DsStatusChip`. `DsBadgeTone` maps onto 
 
 ### DsSelect
 `DsSelect<T>({Key? key, required String label, required List<DsSelectItem<T>> items, T? value, ValueChanged<T?>? onChanged, String hint = 'Select', bool enabled = true, DsFieldStyle style = DsFieldStyle.outlined, String? helper, String? errorText})`
-Outlined style matches `DsTextField` height, padding, radius, colors and typography, including disabled. See the default-style open question.
+The default style is `DsFieldStyle.outlined`. Outlined style matches `DsTextField` height, padding, radius, colors and typography, including disabled.
 
 ### DsRadioGroup
 `DsRadioGroup<T>({Key? key, required List<DsRadioOption<T>> options, required T? groupValue, ValueChanged<T?>? onChanged, String? label, bool enabled = true})`
@@ -204,7 +205,9 @@ Canonical replacement for `DsCatalogTable` and `DsDataTable`.
 ## Templates and app root
 
 ### DsApp
-`DsApp({Key? key, required DsTier tier, required BrandConfig brand, required Widget home, DsThemeMode themeMode = DsThemeMode.system, DsContrastMode contrastMode = DsContrastMode.normal, String? title})`
+`DsApp({Key? key, required DsTier tier, required BrandConfig brand, required Widget home, DsThemeMode themeMode = DsThemeMode.system, DsContrastMode contrastMode = DsContrastMode.normal, DsDensity density = DsDensity.comfortable, String? title})`
+
+`density` is honoured by every tier, not only Material.
 Canonical replacement for `DsStarterApp`, `ShadcnBrandApp`, `DsMaterialApp` and the app-level use of `DsMixScope`.
 
 ### DsAppShell
@@ -235,7 +238,7 @@ These stay internal or become unsupported for apps:
 - `DsCatalogGap`: diagnostic placeholder, internal.
 - `dsOutlinedFieldDecoration`: internal shared decoration.
 - `wrapOsDropRegion`: internal.
-- `ShadcnBrandBridge`, `DsMixTokens`, `DsMixScope`, `DsMixSurface`, `DsMaterialThemes`, `DsMaterialPreset`: tier internals. `DsMaterialPreset` density becomes an optional `DsApp` parameter only if Leandro wants density selection to remain public. Open question.
+- `ShadcnBrandBridge`, `DsMixTokens`, `DsMixScope`, `DsMixSurface`, `DsMaterialThemes`, `DsMaterialPreset`: tier internals. Density is public only as the generic `DsApp.density` option (`DsDensity`), honoured by every tier.
 - Underlayer widgets.
 
 ## Count

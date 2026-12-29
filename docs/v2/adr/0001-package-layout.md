@@ -1,6 +1,6 @@
 # ADR 0001: Package layout
 
-Status: proposed
+Status: accepted
 
 ## Context
 Apps currently import a tier package, and tier packages expose different names and underlayers.

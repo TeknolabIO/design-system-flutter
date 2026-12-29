@@ -8,10 +8,14 @@ Status: design input. Based on the current source at `6530693` and on the instal
 | --- | --- |
 | N | Native: the underlayer widget provides the capability the contract needs. |
 | G | Gap filled by the design system on top of an underlayer widget (wrapper, chrome, guarded callbacks, semantics). |
-| C | Custom painted by the design system and themed with tier tokens, because the underlayer has no suitable widget or the current catalog already owns the behaviour. |
+| C | Custom painted by the design system and themed with tier tokens. Allowed only to fill a gap: no suitable underlayer widget, or the underlayer widget cannot meet the contract. |
 | P | Partial: native for some states, gap-filled for others. |
 
 Today, most catalog components are custom painted in every tier and only read `DsPaint`. The "current" column records that. The tier columns record the v2 target.
+
+Decision: adapters use the underlayer's native widget whenever it meets the contract. Custom painting is allowed only to fill gaps, and each custom-painted case is documented below.
+
+The starter tier has no external underlayer. Its own painting is the starter implementation, so `C` in the starter column means "painted by the starter adapter", not a gap.
 
 ## Underlayer facts used
 
@@ -22,7 +26,7 @@ Today, most catalog components are custom painted in every tier and only read `D
 - `RemixButton` has `enabled`, `loading`, `semanticLabel`. `RemixTextField` has `enabled`, `readOnly`, `label`, `helperText`. `RemixSelect`, `RemixCheckbox`, `RemixSwitch` and `RemixToggle` have `enabled`.
 - Remix has no table, pagination, side navigation, file drop, charts, stepper or date picker.
 - Material 3 has buttons, `TextField`, `Checkbox`, `Switch`, `Radio`, `DropdownMenu` (enabled, label, helper, error), `SegmentedButton`, `TabBar`, `NavigationRail`, `NavigationDrawer`, `NavigationBar`, `DataTable`, `DatePicker`, `TimePicker`, `Dialog`, `SnackBar`, `Tooltip`, `Chip`, `Badge`, `Card`, `LinearProgressIndicator`, `CircularProgressIndicator`, `Stepper`, `ExpansionTile`. Material has no file drop and no command palette.
-- Material density presets exist today as `DsMaterialPreset`.
+- Material density presets exist today as `DsMaterialPreset`. In v2, density is the generic `DsApp.density` option, honoured by every tier.
 
 ## Matrix
 
@@ -30,7 +34,7 @@ Today, most catalog components are custom painted in every tier and only read `D
 | --- | --- | --- | --- | --- | --- | --- |
 | DsButton | C | C | P | N | N | shadcn: native enabled, loading filled by DS overlay. mix: RemixButton has loading. |
 | DsIconButton | C | C | N | N | N | Tooltip/semantic label enforced by contract. |
-| DsFab | C | C | G | G | N | shadcn and remix have no FAB; DS paints or adapts a button. |
+| DsFab | C | C | C | C | N | shadcn and remix have no FAB, so the design system paints it. |
 | DsTextField | C | C | P | P | N | shadcn: label/helper/error chrome from DS or form field. mix: RemixTextField has label and helper; error text filled by DS. readOnly native in shadcn, remix and Material. |
 | DsCheckbox | C | C | N | N | N | Tristate: Material native; shadcn and remix need DS check. |
 | DsRadio | C | C | N | N | N | |
@@ -83,3 +87,27 @@ Today, most catalog components are custom painted in every tier and only read `D
 ## Alignment rule
 
 Outlined `DsSelect` and `DsTextField` must keep equal rendered height inside one tier, enabled and disabled, as in the v1 test (56 px in the starter theme). Each adapter must pass that test.
+
+## Custom-painted cases
+
+Custom painting is used only where the underlayer has no widget that can meet the contract. Each case:
+
+| Component | starter | shadcn | mix | material | Why custom painting is allowed |
+| --- | --- | --- | --- | --- | --- |
+| DsLabel, DsIconBadge, DsSkeleton | own painting | C | C | C | No underlayer widget for these atoms. |
+| DsFab | own painting | C | C | native | shadcn_ui and Remix have no FAB. |
+| DsQuantityStepper | own painting | C | C | C | No underlayer quantity stepper. |
+| DsFilterBar, DsPagination | own painting | C | C | C | Compositions owned by the design system. |
+| DsStepper | own painting | C | C | C | Material `Stepper` is a different flow widget and does not match the contract. |
+| DsMetricCard, DsModuleCard | own painting | C | C | C | No underlayer metric or module card. |
+| DsAlert | own painting | native | native (callout) | C | Material has no alert banner that matches the contract. |
+| DsBreadcrumbs | own painting | native | C | C | Remix and Material have no breadcrumb widget. |
+| DsToast | own painting | native | C | native | Remix has no toast. |
+| DsTable | own painting | native plus DS behaviour | C | native | Remix has no table. shadcn table is used, and sorting, loading, empty and pagination stay in the design system. |
+| DsDateTimePicker | own painting | native | C | native | Remix has no date or time picker. |
+| DsFileDrop | own painting | C | C | C | No underlayer file drop. |
+| Charts | own painting | C | C | C | No underlayer charts. |
+| Side navigation and shells | own painting | C | C | C | Submenus, rail styles, resizing and hiding are not covered by underlayer navigation widgets. |
+| Templates and feedback states | own painting | C | C | C | Built from contract components. |
+
+Where the matrix marks `G` or `P`, the adapter uses the native underlayer widget and the design system adds the missing behaviour on top. Those are not custom-painted replacements.

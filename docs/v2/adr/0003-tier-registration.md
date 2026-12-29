@@ -1,6 +1,6 @@
 # ADR 0003: Tier registration
 
-Status: proposed
+Status: accepted
 
 ## Context
 Contract widgets must render with the tier chosen at startup without tier-specific widget types in screens.

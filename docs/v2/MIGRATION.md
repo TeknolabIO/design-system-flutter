@@ -7,7 +7,7 @@ Status: plan for v2.0 and v3.0. Not implemented.
 - v2.0 introduces the canonical contract and keeps deprecated aliases for every old public name that changes. An alias is a typedef when the API is identical, or a forwarding widget when parameters must be mapped.
 - Every alias carries `@Deprecated` with the canonical name and "Removed in v3.0."
 - Apps migrate with `dart fix` using data-driven fixes in `lib/fix_data.yaml` of the package that declares the alias, plus a written guide for changes that data-driven fixes cannot express.
-- v3.0 removes aliases after consuming apps have migrated.
+- v3.0 removes aliases after consuming apps have migrated, including the compatibility re-exports from the tier packages. The MCP servers are rewritten in Go in v3 ([leandromsales/bot-design-system#24](https://github.com/leandromsales/bot-design-system/issues/24)).
 
 ## Old name to canonical name
 
@@ -30,7 +30,7 @@ Status: plan for v2.0 and v3.0. Not implemented.
 | `DsAdminShell` | ds_starter | `DsAdminShell` | Unchanged. |
 | `DsStarterApp` | ds_starter | `DsApp` | Replace with `DsApp(tier: dsStarterTier(), ...)`. `ThemeMode` maps to `DsThemeMode`. |
 | `ShadcnBrandApp` | ds_shadcn | `DsApp` | Replace with `DsApp(tier: dsShadcnTier(), ...)`. `brightness` maps to `themeMode`. |
-| `DsMaterialApp` | ds_material | `DsApp` | Replace with `DsApp(tier: dsMaterialTier(), ...)`. Preset is an open question. |
+| `DsMaterialApp` | ds_material | `DsApp` | Replace with `DsApp(tier: dsMaterialTier(), ...)`. `DsMaterialPreset.comfortable` and `compact` map to `DsApp.density`. `DsMaterialPreset.highContrast` maps to `contrastMode: DsContrastMode.high`. |
 | `DsMixScope` | ds_mix | `DsApp` or internal | App-root use moves to `DsApp(tier: dsMixTier())`. |
 | `ShadcnBrandBridge` | ds_shadcn | internal | Not public in v2. |
 | `DsMixTokens`, `DsMixSurface` | ds_mix | internal | Not public in v2. |
@@ -39,7 +39,12 @@ Status: plan for v2.0 and v3.0. Not implemented.
 | `DsOnboardingPage` | ds_starter | `DsOnboardingPage` | Unchanged name. |
 | Underlayer imports (`ShadButton`, `Mix`, `RemixButton`, ...) | re-exported | none | Remove. Use the contract component. If none fits, request it from the design system. |
 
-Imports change from a tier package to `package:ds/ds.dart`.
+Imports change from a tier package to `package:ds/ds.dart`. In v2.0 the tier packages re-export the facade and the deprecated aliases, so old imports keep compiling. They do not export underlayers.
+
+## Visual default change: DsSelect
+
+In v1, `DsSelect.style` defaults to `DsFieldStyle.labelAbove`. In v2, it defaults to `DsFieldStyle.outlined`, aligned with `DsTextField`. A v1 call that does not pass `style` therefore changes appearance. To keep the old look, pass `style: DsFieldStyle.labelAbove`. `dart fix` does not add that argument automatically; the migration guide lists it as a manual check.
+
 
 ## Deprecation messages
 
@@ -60,7 +65,7 @@ When a typedef cannot preserve a renamed parameter or enum, use a forwarding wid
 4. Document manual steps for cases fixes cannot express: replacing a tier app root with `DsApp`, removing underlayer widgets, and replacing `DsMixButton.style`.
 5. Publish the fix list through the MCP migration tool.
 
-Import migration: apps currently import `package:ds_shadcn/ds_shadcn.dart` and similar. v2.0 tier packages may re-export the facade plus deprecated aliases so existing imports keep compiling, while still not exporting underlayers. Then `dart fix` or a later step moves imports to `package:ds/ds.dart`. This compatibility re-export is proposed, not decided.
+Import migration: apps currently import `package:ds_shadcn/ds_shadcn.dart` and similar. Decision: v2.0 tier packages re-export the facade and the deprecated aliases, so existing imports keep compiling, and they still do not export underlayers. Apps then move imports to `package:ds/ds.dart`. New code depends only on `ds`.
 
 ## App developer guide
 

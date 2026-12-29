@@ -1,6 +1,6 @@
 # ADR 0002: Facade package
 
-Status: proposed
+Status: accepted
 
 ## Context
 Switching tier must be one startup configuration and screens must not change. If an app depends on a tier package, switching tier also changes the dependency, and tier packages currently leak underlayers.

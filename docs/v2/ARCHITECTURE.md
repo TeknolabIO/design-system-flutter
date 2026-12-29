@@ -1,6 +1,6 @@
 # Architecture
 
-Status: proposed design for v2. Not implemented.
+Status: v2 design. Decisions below are final. Not implemented.
 
 ## 1. Goals and constraints
 
@@ -69,7 +69,7 @@ Rules:
 5. `ds_foundation` is retired as a public package. Its catalog widgets move into `ds_contract` as contract widgets whose `build` delegates to the registered renderer. Its painters that remain the starter look move into `ds_starter`.
 6. No public library exports `package:shadcn_ui`, `package:mix`, `package:remix`, or an adapter library.
 
-Package names are a proposal ([ADR 0001](adr/0001-package-layout.md)). Keeping the four existing tier names avoids renaming dependencies in apps, at the cost of those packages changing meaning from "tier API" to "tier adapter".
+Decision: apps depend only on the facade package `ds`. The four tier packages keep their names and become adapter packages ([ADR 0001](adr/0001-package-layout.md), [ADR 0002](adr/0002-facade-package.md)). In v2.0 those tier packages re-export the facade and the deprecated aliases, so existing imports keep compiling, and they do not export underlayers.
 
 ## 4. Contract widgets and renderers
 
@@ -171,7 +171,7 @@ The contract behaviour is enforced in three layers, in this order:
 
 A gap wrapper must not change layout in a way that breaks alignment promised by the contract, such as equal heights of `DsTextField` and outlined `DsSelect`.
 
-If an underlayer has no suitable widget at all (charts, file drop, admin shell, settings template), the component is custom painted by the design system and themed with tier tokens. Custom painting is allowed; it is still hidden behind the contract.
+Adapters use the underlayer's native widget whenever that widget meets the contract. Custom painting is allowed only to fill a gap: the underlayer has no suitable widget, or its widget cannot meet the contract even with a gap wrapper. Each custom-painted case is documented in [CAPABILITY_MATRIX.md](CAPABILITY_MATRIX.md). Custom painting stays hidden behind the contract.
 
 ## 7. Behaviour versus appearance
 
@@ -198,10 +198,14 @@ A checker, `tool/check_boundaries`, runs in CI on `v2` and later on `main`:
 
 The checker is specified in WP-03. Until adapters exist, it only checks the skeleton.
 
+## 8a. Density
+
+`DsApp` takes `density`, of type `DsDensity` (`comfortable`, `standard`, `compact`), default `DsDensity.comfortable`. Every tier honours it by adjusting control padding and heights through its adapter. Density must not break alignment rules inside a tier, including equal height of `DsTextField` and outlined `DsSelect`. The old Material-only `DsMaterialPreset.highContrast` is not a density: high contrast stays `DsContrastMode.high`.
+
 ## 9. Versioning
 
-- v2.0: contract plus deprecated aliases. Aliases live in `ds_contract` (or a `ds_compat` library exported by the facade) and forward to canonical widgets. Each alias has `@Deprecated('Use DsButton instead. Removed in v3.0.')`.
-- v3.0: aliases removed after consuming apps, starting with MyHarness, have migrated.
+- v2.0: contract plus deprecated aliases. Aliases live in `ds_contract` and are exported by the facade `ds`. The tier packages `ds_starter`, `ds_shadcn`, `ds_mix` and `ds_material` re-export those aliases, so old imports keep compiling. Each alias has `@Deprecated('Use DsButton instead. Removed in v3.0.')`.
+- v3.0: aliases removed after consuming apps, starting with MyHarness, have migrated. The tier-package compatibility re-exports are removed with them. The MCP servers are rewritten in Go as part of v3 ([leandromsales/bot-design-system#24](https://github.com/leandromsales/bot-design-system/issues/24)). The v2 MCP review stays in TypeScript.
 - Underlayer versions are pinned by the adapter packages. Upgrading an underlayer must pass the conformance suite.
 
 ## 10. References

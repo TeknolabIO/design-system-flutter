@@ -36,7 +36,7 @@ Status: plan for implementation after Leandro validates the design. Estimates ar
 | WP-06 | Starter adapter: buttons and fields | Starter renderers for buttons, icon buttons, text fields, checkbox, radio, switch, select. | `packages/ds_starter/**` | WP-02, WP-04 | Conformance for these components passes on starter. | 4d |
 | WP-07 | Shadcn adapter: buttons and fields | Map to shadcn widgets; fill loading and field chrome gaps; stop exporting shadcn_ui. | `packages/ds_shadcn/**` | WP-02, WP-04 | Same conformance passes on shadcn; no shadcn_ui export. | 5d |
 | WP-08 | Mix adapter: buttons and fields | Map to Remix widgets; fill error text and chrome gaps; stop exporting mix/remix. | `packages/ds_mix/**` | WP-02, WP-04 | Same conformance passes on mix; no mix/remix export. | 5d |
-| WP-09 | Material adapter: buttons and fields | Map to Material 3 widgets; density does not break alignment. | `packages/ds_material/**` | WP-02, WP-04 | Same conformance passes on material. | 4d |
+| WP-09 | Material adapter: buttons and fields | Map to Material 3 widgets; generic `DsDensity` does not break alignment. | `packages/ds_material/**` | WP-02, WP-04 | Same conformance passes on material. | 4d |
 | WP-10 | Starter adapter: remaining components | Other interactive molecules and feedback. | `packages/ds_starter/**` | WP-06 | Conformance for assigned components passes. | 4d |
 | WP-11 | Shadcn adapter: remaining components | Same set on shadcn. | `packages/ds_shadcn/**` | WP-07 | Conformance passes. | 5d |
 | WP-12 | Mix adapter: remaining components | Same set on mix. | `packages/ds_mix/**` | WP-08 | Conformance passes. | 5d |
@@ -47,7 +47,7 @@ Status: plan for implementation after Leandro validates the design. Estimates ar
 | WP-17 | Deprecated aliases | Typedefs and forwarding widgets for old names, with deprecation messages. | `packages/ds_contract/lib/compat.dart`, tier libraries | WP-15, WP-16 | Old names compile with deprecation warnings and forward behaviour. | 3d |
 | WP-18 | Data-driven fixes | `lib/fix_data.yaml` and fixture verifying `dart fix`. | `lib/fix_data.yaml`, fixtures | WP-17 | `dart fix` renames supported old APIs in the fixture. | 3d |
 | WP-19 | Examples | Widgetbook and showcase use the facade and switch tier by `DS_TIER` or startup configuration. | `examples/**` | WP-16, WP-17 | Examples build for four tiers without underlayer imports. | 3d |
-| WP-20 | MCP review | Rewrite MCP tools, instructions, prompts, skills, starter snippets and package docs around the v2 contract; add migration guide tool. | `mcp-server/**`, `AGENTS.md`, `skills/**` | WP-17, WP-18 | Live-style checks show contract names and migration mapping. See MCP_REVIEW.md. | 5d |
+| WP-20 | MCP review | Rewrite MCP tools, instructions, prompts, skills, starter snippets and package docs around the v2 contract, in TypeScript; add migration guide tool. The Go rewrite is v3. | `mcp-server/**`, `AGENTS.md`, `skills/**` | WP-17, WP-18 | Live-style checks show contract names and migration mapping. See MCP_REVIEW.md. | 5d |
 | WP-21 | Conformance completion and goldens | Full suite, goldens on Linux, accessibility checks, release gate. | `packages/ds_conformance/**`, CI | WP-10 to WP-16 | All tiers pass; CI blocks on failure. | 4d |
 | WP-22 | v2.0 release | Changelog, versions, migration notes, merge plan to main. | docs, pubspecs | WP-18 to WP-21 | Release checklist complete. | 1d |
 
@@ -67,11 +67,13 @@ WP-01 (4) -> WP-02 (3) -> WP-07 or WP-08 (5) -> WP-11 or WP-12 (5) -> WP-15 (5) 
 
 Critical path length: 36 engineer-days. WP-20 can overlap WP-18 and WP-21 if the contract is frozen, but it depends on aliases and fixes for migration content.
 
-## Open questions
+## Decisions
 
-1. Should apps depend on a new facade package `ds`, or on the existing tier package that re-exports the facade?
-2. Should the four tier package names stay as adapter package names?
-3. Should `DsSelect` default to `outlined` in v2, changing its current `labelAbove` default?
-4. Should Material density presets remain a public option on `DsApp`?
-5. Should v2.0 tier packages keep re-exporting deprecated aliases so old imports compile?
-6. Is custom painting acceptable for components an underlayer could render differently, or must adapters use the underlayer widget whenever one exists?
+These are final. Implementers should not treat them as open.
+
+1. Apps depend only on the facade package `ds`. The four tier packages keep their names and become adapter packages.
+2. In v2, `DsSelect` defaults to `DsFieldStyle.outlined`, aligned with `DsTextField`. This is a visual default change, recorded in MIGRATION.md.
+3. Density is a generic `DsApp` option, `DsDensity`, honoured by every tier, not a Material-only option.
+4. In v2.0, the tier packages re-export the deprecated aliases, so old imports keep compiling, without exporting underlayers.
+5. Adapters use the underlayer's native widget whenever it meets the contract. Custom painting is allowed only to fill gaps, and each case is documented in CAPABILITY_MATRIX.md.
+6. The v2 MCP review (WP-20) stays in TypeScript. In v3, the MCP servers are rewritten in Go ([leandromsales/bot-design-system#24](https://github.com/leandromsales/bot-design-system/issues/24)).
