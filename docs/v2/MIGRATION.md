@@ -80,3 +80,8 @@ Import migration: apps currently import `package:ds_shadcn/ds_shadcn.dart` and s
 ## MyHarness
 
 MyHarness is expected to migrate first. Its screens should only use contract components, including settings forms that place an outlined `DsSelect` beside `DsTextField`, and disabled inherited fields. No MyHarness-specific API is added to the contract for that migration.
+
+## Additions that do not rename APIs
+
+- `DsStepper.labelPosition` defaults to `DsStepLabelPosition.right`, the previous layout. No migration is required.
+- `DsOnboardingTemplate.stepLabelBuilder` defaults to the previous `STEP X OF Y` text. Other new label parameters keep their previous English defaults. No migration is required.

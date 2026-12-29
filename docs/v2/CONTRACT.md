@@ -127,7 +127,12 @@ The default style is `DsFieldStyle.outlined`. Outlined style matches `DsTextFiel
 `DsPagination({Key? key, required int page, required int pageCount, int? totalCount, ValueChanged<int>? onPageChanged, bool enabled = true})`
 
 ### DsStepper
-`DsStepper({Key? key, required List<String> steps, required int currentIndex})`
+`DsStepper({Key? key, required List<String> steps, required int currentIndex, DsStepLabelPosition labelPosition = DsStepLabelPosition.right})`
+
+`DsStepLabelPosition` is `top`, `bottom`, `left`, `right`. The default `right` keeps the label beside the circle, which is the v1 layout. `left` mirrors `right`. `top` and `bottom` centre the label above or below the circle, wrap it onto up to two lines instead of ellipsizing, distribute steps evenly, and align connectors to the circle centres. `DsStepper` has no subtitle.
+
+Added in v1 commit `c2ebf17`.
+
 
 ### DsAccordion
 `DsAccordion({Key? key, required List<DsAccordionItem> items, int? initiallyExpanded = 0})`
@@ -246,3 +251,20 @@ These stay internal or become unsupported for apps:
 Canonical public components and app roots: 66. Atoms 18, molecules 23, organisms 14 (three charts, six navigation entries including drawer and command palette, three feedback states, timeline and carousel), templates and app root 11.
 
 Supporting public types (items, options, enums, tokens) are not counted as components.
+
+## Localizable strings
+
+Built-in user-visible English strings are parameters with the current English text as the default, so an app can localize them without changing the default appearance.
+
+- `DsOnboardingTemplate.stepLabelBuilder` (`String Function(int current, int total)?`, default `null`). `current` is 1-based. A null builder produces `STEP X OF Y`.
+- `DsOnboardingTemplate` already exposes `backLabel` (`Back`), `skipLabel` (`Skip for now`) and `continueLabel` (default `Continue`, or `Finish setup` on the last step).
+- `DsOnboardingPage`: `skipLabel` (`Skip`), `backLabel` (`Back`), `nextLabel` (`Next`), `finishLabel` (`Finish`).
+- `DsLoginPage`: `submitLabel` (`Sign in`), `forgotPasswordLabel` (`Forgot password`), `emailLabel` (`Email`), `passwordLabel` (`Password`), `showPasswordTooltip` (`Show password`), `hidePasswordTooltip` (`Hide password`).
+- `DsFilterBar.clearLabel` (`Clear`).
+- `DsErrorState.retryLabel` (`Try again`).
+- `DsDetailTemplate.detailsLabel` (`Details`) and `timelineLabel` (`Activity Timeline`).
+- `DsCatalogTable.loadingLabel` (`Loading rows`).
+
+Policy for v2: every new user-visible string in the contract is a parameter with the English default. Strings that are still hardcoded, such as carousel, pagination and calendar semantics, should become parameters when those components are moved into the contract.
+
+Added in v1 commit `c2ebf17`.
