@@ -1,0 +1,22 @@
+name: v2 design checks
+
+on:
+  push:
+    branches: [v2]
+  pull_request:
+    branches: [v2]
+
+jobs:
+  inventory-and-skeleton:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - name: Inventory generator dependencies
+        working-directory: tool/api_inventory
+        run: dart pub get
+      - name: Inventory is up to date
+        run: dart run tool/api_inventory/bin/api_inventory.dart --check
+      - name: Contract skeleton analyzes
+        working-directory: packages/ds_contract
+        run: dart pub get && dart analyze

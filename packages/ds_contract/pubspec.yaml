@@ -1,0 +1,10 @@
+name: ds_contract
+description: SKELETON for the v2 component contract. Design groundwork only. Not an implementation and not for apps.
+version: 0.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.8.0
+
+dev_dependencies:
+  lints: ^6.0.0

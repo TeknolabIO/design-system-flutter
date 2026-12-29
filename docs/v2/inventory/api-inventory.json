@@ -1,0 +1,3907 @@
+{
+  "generatedBy": "tool/api_inventory/bin/api_inventory.dart",
+  "packages": {
+    "ds_tokens": {
+      "exports": [
+        {
+          "uri": "src/brand_config.dart"
+        },
+        {
+          "uri": "src/brand_theme.dart"
+        },
+        {
+          "uri": "src/ds_tokens_extension.dart"
+        },
+        {
+          "uri": "src/contrast.dart"
+        }
+      ],
+      "reachesPackages": [
+        "ds_tokens"
+      ]
+    },
+    "ds_foundation": {
+      "exports": [
+        {
+          "uri": "package:ds_tokens/ds_tokens.dart"
+        },
+        {
+          "uri": "src/atoms.dart"
+        },
+        {
+          "uri": "src/charts.dart"
+        },
+        {
+          "uri": "src/file_drop.dart"
+        },
+        {
+          "uri": "src/look.dart"
+        },
+        {
+          "uri": "src/molecules.dart"
+        },
+        {
+          "uri": "src/organisms.dart"
+        },
+        {
+          "uri": "src/side_nav_panel.dart"
+        },
+        {
+          "uri": "src/templates.dart"
+        },
+        {
+          "uri": "src/outlined_field.dart"
+        }
+      ],
+      "reachesPackages": [
+        "ds_foundation",
+        "ds_tokens"
+      ]
+    },
+    "ds_starter": {
+      "exports": [
+        {
+          "uri": "package:ds_tokens/ds_tokens.dart"
+        },
+        {
+          "uri": "src/components.dart"
+        },
+        {
+          "uri": "src/navigation.dart"
+        },
+        {
+          "uri": "src/shell.dart"
+        },
+        {
+          "uri": "src/states.dart"
+        },
+        {
+          "uri": "src/templates.dart"
+        },
+        {
+          "uri": "package:ds_foundation/ds_foundation.dart"
+        }
+      ],
+      "reachesPackages": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_tokens"
+      ]
+    },
+    "ds_shadcn": {
+      "exports": [
+        {
+          "uri": "package:ds_tokens/ds_tokens.dart"
+        },
+        {
+          "uri": "package:shadcn_ui/shadcn_ui.dart"
+        },
+        {
+          "uri": "src/shadcn_bridge.dart"
+        },
+        {
+          "uri": "package:ds_starter/ds_starter.dart"
+        }
+      ],
+      "reachesPackages": [
+        "ds_foundation",
+        "ds_shadcn",
+        "ds_starter",
+        "ds_tokens"
+      ]
+    },
+    "ds_mix": {
+      "exports": [
+        {
+          "uri": "package:ds_tokens/ds_tokens.dart"
+        },
+        {
+          "uri": "package:mix/mix.dart"
+        },
+        {
+          "uri": "package:remix/remix.dart"
+        },
+        {
+          "uri": "src/mix_tokens.dart"
+        },
+        {
+          "uri": "src/primitives.dart"
+        },
+        {
+          "uri": "package:ds_foundation/ds_foundation.dart"
+        },
+        {
+          "uri": "package:ds_starter/ds_starter.dart"
+        }
+      ],
+      "reachesPackages": [
+        "ds_foundation",
+        "ds_mix",
+        "ds_starter",
+        "ds_tokens"
+      ]
+    },
+    "ds_material": {
+      "exports": [
+        {
+          "uri": "package:ds_starter/ds_starter.dart"
+        },
+        {
+          "uri": "package:ds_tokens/ds_tokens.dart"
+        },
+        {
+          "uri": "src/material_presets.dart"
+        }
+      ],
+      "reachesPackages": [
+        "ds_foundation",
+        "ds_material",
+        "ds_starter",
+        "ds_tokens"
+      ]
+    }
+  },
+  "declarations": [
+    {
+      "package": "ds_tokens",
+      "file": "packages/ds_tokens/lib/src/brand_config.dart",
+      "line": 3,
+      "kind": "class",
+      "name": "BrandSemanticColors",
+      "signature": "@immutable class BrandSemanticColors",
+      "doc": "Semantic colors that do not change with the brand hue.",
+      "members": [
+        "BrandSemanticColors(this.success = const Color(0xFF1B7F4E), this.warning = const Color(0xFFB86E00), this.danger = const Color(0xFFB42318), this.info = const Color(0xFF175CD3))",
+        "final Color success",
+        "final Color warning",
+        "final Color danger",
+        "final Color info"
+      ],
+      "visibleIn": [
+        "ds_tokens",
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_tokens",
+      "file": "packages/ds_tokens/lib/src/brand_config.dart",
+      "line": 19,
+      "kind": "class",
+      "name": "BrandNeutralColors",
+      "signature": "@immutable class BrandNeutralColors",
+      "doc": "Neutral scale used for text, borders and surfaces.",
+      "members": [
+        "BrandNeutralColors(this.ink = const Color(0xFF111827), this.muted = const Color(0xFF4B5563), this.border = const Color(0xFFE5E7EB), this.surface = const Color(0xFFFFFFFF), this.canvas = const Color(0xFFF8FAFC), this.inkDark = const Color(0xFFF9FAFB), this.mutedDark = const Color(0xFFD1D5DB), this.borderDark = const Color(0xFF374151), this.surfaceDark = const Color(0xFF111827), this.canvasDark = const Color(0xFF0B1220))",
+        "final Color ink",
+        "final Color muted",
+        "final Color border",
+        "final Color surface",
+        "final Color canvas",
+        "final Color inkDark",
+        "final Color mutedDark",
+        "final Color borderDark",
+        "final Color surfaceDark",
+        "final Color canvasDark"
+      ],
+      "visibleIn": [
+        "ds_tokens",
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_tokens",
+      "file": "packages/ds_tokens/lib/src/brand_config.dart",
+      "line": 47,
+      "kind": "class",
+      "name": "BrandTypography",
+      "signature": "@immutable class BrandTypography",
+      "doc": "Typography choices a consuming project may override.",
+      "members": [
+        "BrandTypography(this.fontFamily, this.displayFontFamily, this.baseSize = 14)",
+        "final String? fontFamily",
+        "final String? displayFontFamily",
+        "final double baseSize"
+      ],
+      "visibleIn": [
+        "ds_tokens",
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_tokens",
+      "file": "packages/ds_tokens/lib/src/brand_config.dart",
+      "line": 66,
+      "kind": "class",
+      "name": "BrandSpacing",
+      "signature": "@immutable class BrandSpacing",
+      "doc": "Spacing scale in logical pixels.",
+      "members": [
+        "BrandSpacing(this.xs = 4, this.sm = 8, this.md = 16, this.lg = 24, this.xl = 32, this.xxl = 48)",
+        "final double xs",
+        "final double sm",
+        "final double md",
+        "final double lg",
+        "final double xl",
+        "final double xxl"
+      ],
+      "visibleIn": [
+        "ds_tokens",
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_tokens",
+      "file": "packages/ds_tokens/lib/src/brand_config.dart",
+      "line": 86,
+      "kind": "class",
+      "name": "BrandRadii",
+      "signature": "@immutable class BrandRadii",
+      "doc": "Corner radii in logical pixels.",
+      "members": [
+        "BrandRadii(this.sm = 6, this.md = 10, this.lg = 16, this.pill = 999)",
+        "final double sm",
+        "final double md",
+        "final double lg",
+        "final double pill"
+      ],
+      "visibleIn": [
+        "ds_tokens",
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_tokens",
+      "file": "packages/ds_tokens/lib/src/brand_config.dart",
+      "line": 102,
+      "kind": "class",
+      "name": "BrandBreakpoints",
+      "signature": "@immutable class BrandBreakpoints",
+      "doc": "Layout breakpoints in logical pixels.",
+      "members": [
+        "BrandBreakpoints(this.medium = 600, this.expanded = 1024, this.large = 1440)",
+        "final double medium",
+        "final double expanded",
+        "final double large",
+        "DsWindowClass classify(double width)"
+      ],
+      "visibleIn": [
+        "ds_tokens",
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_tokens",
+      "file": "packages/ds_tokens/lib/src/brand_config.dart",
+      "line": 123,
+      "kind": "enum",
+      "name": "DsWindowClass",
+      "signature": "enum DsWindowClass",
+      "doc": "Responsive window class used by admin shells.",
+      "members": [
+        "compact",
+        "medium",
+        "expanded",
+        "large"
+      ],
+      "visibleIn": [
+        "ds_tokens",
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_tokens",
+      "file": "packages/ds_tokens/lib/src/brand_config.dart",
+      "line": 126,
+      "kind": "class",
+      "name": "BrandConfig",
+      "signature": "@immutable class BrandConfig",
+      "doc": "Single brand configuration consumed by every tier. A restricted project usually sets only [brandName], [primary] and [secondary]. Every other field has a usable default.",
+      "members": [
+        "BrandConfig(this.brandName = 'Teknolab', this.primary = const Color(0xFF1D4ED8), this.secondary = const Color(0xFF0F766E), this.neutrals = const BrandNeutralColors(), this.semantic = const BrandSemanticColors(), this.typography = const BrandTypography(), this.spacing = const BrandSpacing(), this.radii = const BrandRadii(), this.breakpoints = const BrandBreakpoints())",
+        "final String brandName",
+        "final Color primary",
+        "final Color secondary",
+        "final BrandNeutralColors neutrals",
+        "final BrandSemanticColors semantic",
+        "final BrandTypography typography",
+        "final BrandSpacing spacing",
+        "final BrandRadii radii",
+        "final BrandBreakpoints breakpoints",
+        "BrandConfig.basic(required String brandName, required Color primary, required Color secondary, String? fontFamily)",
+        "BrandConfig copyWith(String? brandName, Color? primary, Color? secondary, BrandNeutralColors? neutrals, BrandSemanticColors? semantic, BrandTypography? typography, BrandSpacing? spacing, BrandRadii? radii, BrandBreakpoints? breakpoints)",
+        "BrandConfig.fromBasicMap(Map<String, Object?> map)"
+      ],
+      "visibleIn": [
+        "ds_tokens",
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_tokens",
+      "file": "packages/ds_tokens/lib/src/brand_config.dart",
+      "line": 207,
+      "kind": "function",
+      "name": "parseHexColor",
+      "signature": "Color parseHexColor(String input)",
+      "doc": "Parses #RGB, #RRGGBB or #AARRGGBB.",
+      "members": [],
+      "visibleIn": [
+        "ds_tokens",
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_tokens",
+      "file": "packages/ds_tokens/lib/src/brand_config.dart",
+      "line": 221,
+      "kind": "function",
+      "name": "formatHexColor",
+      "signature": "String formatHexColor(Color color)",
+      "doc": "Formats a color as #RRGGBB.",
+      "members": [],
+      "visibleIn": [
+        "ds_tokens",
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_tokens",
+      "file": "packages/ds_tokens/lib/src/brand_theme.dart",
+      "line": 6,
+      "kind": "class",
+      "name": "BrandTheme",
+      "signature": "class BrandTheme",
+      "doc": "Builds Material [ThemeData] from a [BrandConfig].",
+      "members": [
+        "static ThemeData light(BrandConfig brand)",
+        "static ThemeData dark(BrandConfig brand)"
+      ],
+      "visibleIn": [
+        "ds_tokens",
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_tokens",
+      "file": "packages/ds_tokens/lib/src/contrast.dart",
+      "line": 5,
+      "kind": "enum",
+      "name": "DsThemeMode",
+      "signature": "enum DsThemeMode",
+      "doc": "Preferred appearance. [system] follows the platform brightness.",
+      "members": [
+        "light",
+        "dark",
+        "system"
+      ],
+      "visibleIn": [
+        "ds_tokens",
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_tokens",
+      "file": "packages/ds_tokens/lib/src/contrast.dart",
+      "line": 8,
+      "kind": "enum",
+      "name": "DsContrastMode",
+      "signature": "enum DsContrastMode",
+      "doc": "Contrast preference applied on top of light or dark appearance.",
+      "members": [
+        "normal",
+        "high"
+      ],
+      "visibleIn": [
+        "ds_tokens",
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_tokens",
+      "file": "packages/ds_tokens/lib/src/contrast.dart",
+      "line": 11,
+      "kind": "enum",
+      "name": "DsTone",
+      "signature": "enum DsTone",
+      "doc": "Semantic tone shared by chips, badges, metrics, toasts and progress.",
+      "members": [
+        "neutral",
+        "primary",
+        "secondary",
+        "success",
+        "warning",
+        "danger",
+        "info"
+      ],
+      "visibleIn": [
+        "ds_tokens",
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_tokens",
+      "file": "packages/ds_tokens/lib/src/contrast.dart",
+      "line": 14,
+      "kind": "class",
+      "name": "DsOpacity",
+      "signature": "@immutable class DsOpacity",
+      "doc": "Opacity steps used by disabled, muted, hover and overlay treatments.",
+      "members": [
+        "DsOpacity(this.disabled = 0.46, this.muted = 0.72, this.hover = 0.08, this.pressed = 0.14, this.overlay = 0.48, this.soft = 0.12)",
+        "final double disabled",
+        "final double muted",
+        "final double hover",
+        "final double pressed",
+        "final double overlay",
+        "final double soft"
+      ],
+      "visibleIn": [
+        "ds_tokens",
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_tokens",
+      "file": "packages/ds_tokens/lib/src/contrast.dart",
+      "line": 34,
+      "kind": "function",
+      "name": "resolveDsBrightness",
+      "signature": "Brightness resolveDsBrightness(DsThemeMode mode, Brightness platform)",
+      "doc": "Resolves [DsThemeMode] against a platform [Brightness].",
+      "members": [],
+      "visibleIn": [
+        "ds_tokens",
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_tokens",
+      "file": "packages/ds_tokens/lib/src/contrast.dart",
+      "line": 46,
+      "kind": "class",
+      "name": "DsResolvedColors",
+      "signature": "@immutable class DsResolvedColors",
+      "doc": "Colors resolved for one brightness and contrast combination.",
+      "members": [
+        "DsResolvedColors(required this.brightness, required this.contrast, required this.ink, required this.muted, required this.border, required this.surface, required this.canvas, required this.primary, required this.onPrimary, required this.secondary, required this.focus, required this.success, required this.warning, required this.danger, required this.info, required this.borderWidth, required this.focusWidth)",
+        "final Brightness brightness",
+        "final DsContrastMode contrast",
+        "final Color ink",
+        "final Color muted",
+        "final Color border",
+        "final Color surface",
+        "final Color canvas",
+        "final Color primary",
+        "final Color onPrimary",
+        "final Color secondary",
+        "final Color focus",
+        "final Color success",
+        "final Color warning",
+        "final Color danger",
+        "final Color info",
+        "final double borderWidth",
+        "final double focusWidth",
+        "get bool isHighContrast",
+        "get bool isDark",
+        "Color tone(DsTone tone)"
+      ],
+      "visibleIn": [
+        "ds_tokens",
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_tokens",
+      "file": "packages/ds_tokens/lib/src/contrast.dart",
+      "line": 124,
+      "kind": "extension",
+      "name": "DsContrastResolver",
+      "signature": "extension DsContrastResolver on BrandConfig",
+      "doc": "Resolves brand colors for light/dark and normal/high contrast.",
+      "members": [],
+      "visibleIn": [
+        "ds_tokens",
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_tokens",
+      "file": "packages/ds_tokens/lib/src/contrast.dart",
+      "line": 187,
+      "kind": "variable",
+      "name": "dsOpacity",
+      "signature": "DsOpacity dsOpacity",
+      "doc": "Shared opacity scale. Kept as a const so tiers can read it without context.",
+      "members": [],
+      "visibleIn": [
+        "ds_tokens",
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_tokens",
+      "file": "packages/ds_tokens/lib/src/ds_tokens_extension.dart",
+      "line": 5,
+      "kind": "class",
+      "name": "DsTokens",
+      "signature": "@immutable class DsTokens extends ThemeExtension<DsTokens>",
+      "doc": "Theme extension that carries the full [BrandConfig] through the widget tree.",
+      "members": [
+        "DsTokens(this.brand)",
+        "final BrandConfig brand",
+        "DsTokens copyWith(BrandConfig? brand)",
+        "DsTokens lerp(ThemeExtension<DsTokens>? other, double t)"
+      ],
+      "visibleIn": [
+        "ds_tokens",
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_tokens",
+      "file": "packages/ds_tokens/lib/src/ds_tokens_extension.dart",
+      "line": 22,
+      "kind": "extension",
+      "name": "DsTokensContext",
+      "signature": "extension DsTokensContext on BuildContext",
+      "doc": "Reads design tokens from a [BuildContext].",
+      "members": [],
+      "visibleIn": [
+        "ds_tokens",
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 6,
+      "kind": "enum",
+      "name": "DsIconButtonVariant",
+      "signature": "enum DsIconButtonVariant",
+      "doc": "",
+      "members": [
+        "ghost",
+        "outline",
+        "filled"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 8,
+      "kind": "class",
+      "name": "DsIconButton",
+      "signature": "class DsIconButton extends StatelessWidget",
+      "doc": "Square icon-only action.",
+      "members": [
+        "DsIconButton(super.key, required this.icon, this.onPressed, this.tooltip, this.variant = DsIconButtonVariant.ghost, this.tone = DsTone.neutral, this.size, this.iconSize = 18)",
+        "final IconData icon",
+        "final VoidCallback? onPressed",
+        "final String? tooltip",
+        "final DsIconButtonVariant variant",
+        "final DsTone tone",
+        "final double? size",
+        "final double iconSize",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 76,
+      "kind": "class",
+      "name": "DsFab",
+      "signature": "class DsFab extends StatelessWidget",
+      "doc": "Floating action button styled by the ambient tier look.",
+      "members": [
+        "DsFab(super.key, required this.icon, this.label, this.onPressed, this.tooltip)",
+        "final IconData icon",
+        "final String? label",
+        "final VoidCallback? onPressed",
+        "final String? tooltip",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 132,
+      "kind": "enum",
+      "name": "DsCatalogButtonVariant",
+      "signature": "enum DsCatalogButtonVariant",
+      "doc": "",
+      "members": [
+        "primary",
+        "secondary",
+        "outline",
+        "ghost",
+        "destructive"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 134,
+      "kind": "enum",
+      "name": "DsCatalogButtonSize",
+      "signature": "enum DsCatalogButtonSize",
+      "doc": "",
+      "members": [
+        "sm",
+        "md"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 136,
+      "kind": "class",
+      "name": "DsCatalogButton",
+      "signature": "class DsCatalogButton extends StatelessWidget",
+      "doc": "Labeled action button of the shared catalog, styled by the ambient tier look. Use it inside ds_foundation templates and organisms, which cannot depend on the starter tier's DsButton. Every tier exports it through ds_foundation. [leading] accepts any widget (for example a brand logo); [icon] is a shorthand for an [IconData]. When both are set, [leading] wins.",
+      "members": [
+        "DsCatalogButton(super.key, required this.label, this.onPressed, this.variant = DsCatalogButtonVariant.primary, this.icon, this.leading, this.trailingIcon, this.loading = false, this.size = DsCatalogButtonSize.md, this.expand = false)",
+        "final String label",
+        "final VoidCallback? onPressed",
+        "final DsCatalogButtonVariant variant",
+        "final IconData? icon",
+        "final Widget? leading",
+        "final IconData? trailingIcon",
+        "final bool loading",
+        "final DsCatalogButtonSize size",
+        "final bool expand",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 296,
+      "kind": "class",
+      "name": "DsCheckbox",
+      "signature": "class DsCheckbox extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsCheckbox(super.key, required this.value, this.onChanged, this.label, this.tristate = false, this.enabled = true)",
+        "final bool? value",
+        "final ValueChanged<bool?>? onChanged",
+        "final String? label",
+        "final bool tristate",
+        "final bool enabled",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 349,
+      "kind": "class",
+      "name": "DsRadio",
+      "signature": "class DsRadio<T> extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsRadio(super.key, required this.value, required this.groupValue, this.onChanged, this.label, this.enabled = true)",
+        "final T value",
+        "final T? groupValue",
+        "final ValueChanged<T?>? onChanged",
+        "final String? label",
+        "final bool enabled",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 394,
+      "kind": "class",
+      "name": "DsSwitch",
+      "signature": "class DsSwitch extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsSwitch(super.key, required this.value, this.onChanged, this.label, this.enabled = true)",
+        "final bool value",
+        "final ValueChanged<bool>? onChanged",
+        "final String? label",
+        "final bool enabled",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 442,
+      "kind": "class",
+      "name": "DsLabel",
+      "signature": "class DsLabel extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsLabel(super.key, required this.text, this.requiredField = false, this.disabled = false)",
+        "final String text",
+        "final bool requiredField",
+        "final bool disabled",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 475,
+      "kind": "enum",
+      "name": "DsChipKind",
+      "signature": "enum DsChipKind",
+      "doc": "",
+      "members": [
+        "status",
+        "filter"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 477,
+      "kind": "class",
+      "name": "DsChip",
+      "signature": "class DsChip extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsChip(super.key, required this.label, this.kind = DsChipKind.status, this.tone = DsTone.neutral, this.selected = false, this.icon, this.onSelected, this.onDeleted)",
+        "final String label",
+        "final DsChipKind kind",
+        "final DsTone tone",
+        "final bool selected",
+        "final IconData? icon",
+        "final ValueChanged<bool>? onSelected",
+        "final VoidCallback? onDeleted",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 540,
+      "kind": "class",
+      "name": "DsStatusChip",
+      "signature": "class DsStatusChip extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsStatusChip(super.key, required this.label, this.tone = DsTone.neutral)",
+        "final String label",
+        "final DsTone tone",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 556,
+      "kind": "enum",
+      "name": "DsAvatarSize",
+      "signature": "enum DsAvatarSize",
+      "doc": "",
+      "members": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 558,
+      "kind": "class",
+      "name": "DsIconBadge",
+      "signature": "class DsIconBadge extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsIconBadge(super.key, required this.icon, this.tone = DsTone.primary, this.size = 36)",
+        "final IconData icon",
+        "final DsTone tone",
+        "final double size",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 586,
+      "kind": "class",
+      "name": "DsAvatar",
+      "signature": "class DsAvatar extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsAvatar(super.key, this.initials, this.image, this.size = DsAvatarSize.md, this.tone = DsTone.primary)",
+        "final String? initials",
+        "final ImageProvider? image",
+        "final DsAvatarSize size",
+        "final DsTone tone",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 634,
+      "kind": "class",
+      "name": "DsSkeleton",
+      "signature": "class DsSkeleton extends StatefulWidget",
+      "doc": "",
+      "members": [
+        "DsSkeleton(super.key, this.width, this.height = 16, this.lines = 1, this.circle = false)",
+        "final double? width",
+        "final double height",
+        "final int lines",
+        "final bool circle",
+        "State<DsSkeleton> createState()"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 701,
+      "kind": "enum",
+      "name": "DsSpinnerSize",
+      "signature": "enum DsSpinnerSize",
+      "doc": "",
+      "members": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 703,
+      "kind": "class",
+      "name": "DsSpinner",
+      "signature": "class DsSpinner extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsSpinner(super.key, this.size = DsSpinnerSize.md, this.tone = DsTone.primary, this.label)",
+        "final DsSpinnerSize size",
+        "final DsTone tone",
+        "final String? label",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 743,
+      "kind": "class",
+      "name": "DsProgressBar",
+      "signature": "class DsProgressBar extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsProgressBar(super.key, this.value, this.tone = DsTone.primary, this.label)",
+        "final double? value",
+        "final DsTone tone",
+        "final String? label",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 781,
+      "kind": "class",
+      "name": "DsDisclosureChevron",
+      "signature": "class DsDisclosureChevron extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsDisclosureChevron(super.key, required this.expanded)",
+        "final bool expanded",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 797,
+      "kind": "class",
+      "name": "DsDisclosureRow",
+      "signature": "class DsDisclosureRow extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsDisclosureRow(super.key, required this.title, required this.expanded, this.subtitle, this.leading, this.onToggle)",
+        "final String title",
+        "final String? subtitle",
+        "final bool expanded",
+        "final Widget? leading",
+        "final VoidCallback? onToggle",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 842,
+      "kind": "class",
+      "name": "DsCatalogGap",
+      "signature": "class DsCatalogGap extends StatelessWidget",
+      "doc": "Formal placeholder for a control that a screen proposal still lacks.",
+      "members": [
+        "DsCatalogGap(super.key, required this.name, this.note)",
+        "final String name",
+        "final String? note",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 880,
+      "kind": "class",
+      "name": "DsDivider",
+      "signature": "class DsDivider extends StatelessWidget",
+      "doc": "Subtle horizontal or vertical divider with an optional centered label.",
+      "members": [
+        "DsDivider(super.key, this.label, this.vertical = false, this.height = 24)",
+        "final String? label",
+        "final bool vertical",
+        "final double height",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/atoms.dart",
+      "line": 945,
+      "kind": "class",
+      "name": "DsTooltip",
+      "signature": "class DsTooltip extends StatelessWidget",
+      "doc": "Themed tooltip matching the active tier's surface, border and contrast mode.",
+      "members": [
+        "DsTooltip(super.key, required this.message, required this.child, this.preferBelow = false)",
+        "final String message",
+        "final Widget child",
+        "final bool preferBelow",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/charts.dart",
+      "line": 25,
+      "kind": "class",
+      "name": "DsLinePoint",
+      "signature": "@immutable class DsLinePoint",
+      "doc": "",
+      "members": [
+        "DsLinePoint(this.x, this.y, this.label)",
+        "final double x",
+        "final double y",
+        "final String? label"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/charts.dart",
+      "line": 34,
+      "kind": "class",
+      "name": "DsLineChart",
+      "signature": "class DsLineChart extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsLineChart(super.key, required this.points, this.height = 220, this.tone = DsTone.primary, this.xLabels, this.valuePrefix = '', this.valueSuffix = '', this.showDots = true, this.showArea = true)",
+        "final List<DsLinePoint> points",
+        "final double height",
+        "final DsTone tone",
+        "final List<String>? xLabels",
+        "final String valuePrefix",
+        "final String valueSuffix",
+        "final bool showDots",
+        "final bool showArea",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/charts.dart",
+      "line": 239,
+      "kind": "class",
+      "name": "DsBarDatum",
+      "signature": "@immutable class DsBarDatum",
+      "doc": "",
+      "members": [
+        "DsBarDatum(required this.label, required this.value)",
+        "final String label",
+        "final double value"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/charts.dart",
+      "line": 247,
+      "kind": "enum",
+      "name": "DsBarOrientation",
+      "signature": "enum DsBarOrientation",
+      "doc": "",
+      "members": [
+        "vertical",
+        "horizontal"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/charts.dart",
+      "line": 249,
+      "kind": "class",
+      "name": "DsBarChart",
+      "signature": "class DsBarChart extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsBarChart(super.key, required this.data, this.orientation = DsBarOrientation.vertical, this.height = 220, this.tone = DsTone.primary, this.valueSuffix = '', this.showValues = true)",
+        "final List<DsBarDatum> data",
+        "final DsBarOrientation orientation",
+        "final double height",
+        "final DsTone tone",
+        "final String valueSuffix",
+        "final bool showValues",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/charts.dart",
+      "line": 437,
+      "kind": "class",
+      "name": "DsDonutSlice",
+      "signature": "@immutable class DsDonutSlice",
+      "doc": "",
+      "members": [
+        "DsDonutSlice(required this.label, required this.value, required this.tone)",
+        "final String label",
+        "final double value",
+        "final DsTone tone"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/charts.dart",
+      "line": 446,
+      "kind": "class",
+      "name": "DsDonutChart",
+      "signature": "class DsDonutChart extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsDonutChart(super.key, required this.slices, this.size = 176, this.strokeWidth = 22, this.centerLabel, this.centerSubtitle)",
+        "final List<DsDonutSlice> slices",
+        "final double size",
+        "final double strokeWidth",
+        "final String? centerLabel",
+        "final String? centerSubtitle",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/charts.dart",
+      "line": 605,
+      "kind": "class",
+      "name": "DsCarousel",
+      "signature": "class DsCarousel extends StatefulWidget",
+      "doc": "",
+      "members": [
+        "DsCarousel(super.key, required this.children, this.height = 240, this.showControls = true, this.showCounter = true)",
+        "final List<Widget> children",
+        "final double height",
+        "final bool showControls",
+        "final bool showCounter",
+        "State<DsCarousel> createState()"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/file_drop.dart",
+      "line": 11,
+      "kind": "class",
+      "name": "DsFileDrop",
+      "signature": "class DsFileDrop extends StatefulWidget",
+      "doc": "Drop and browse surface. Native picking is injected through [onBrowse], so web builds do not depend on a platform file plugin.",
+      "members": [
+        "DsFileDrop(super.key, this.files = const [], this.onBrowse, this.onFilesChanged, this.label = 'Drop files here', this.browseLabel = 'Browse files', this.enabled = true)",
+        "final List<DsPickedFile> files",
+        "final DsFileChooser? onBrowse",
+        "final ValueChanged<List<DsPickedFile>>? onFilesChanged",
+        "final String label",
+        "final String browseLabel",
+        "final bool enabled",
+        "State<DsFileDrop> createState()"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/file_drop_stub.dart",
+      "line": 5,
+      "kind": "function",
+      "name": "wrapOsDropRegion",
+      "signature": "Widget wrapOsDropRegion(required Widget child, required ValueChanged<List<DsPickedFile>>? onDrop, required ValueChanged<bool>? onHover)",
+      "doc": "Non-web platforms do not receive browser file drops. The browse callback remains the picker contract on mobile and desktop.",
+      "members": [],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/file_drop_web.dart",
+      "line": 8,
+      "kind": "function",
+      "name": "wrapOsDropRegion",
+      "signature": "Widget wrapOsDropRegion(required Widget child, required ValueChanged<List<DsPickedFile>>? onDrop, required ValueChanged<bool>? onHover)",
+      "doc": "Browser implementation of the OS drag-and-drop region, built on `package:web` and `dart:js_interop` so it compiles for both JavaScript and WebAssembly.",
+      "members": [],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/look.dart",
+      "line": 4,
+      "kind": "enum",
+      "name": "DsVisualLook",
+      "signature": "enum DsVisualLook",
+      "doc": "Visual line that styles the shared catalog.",
+      "members": [
+        "starter",
+        "shadcn",
+        "mix",
+        "material"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/look.dart",
+      "line": 7,
+      "kind": "class",
+      "name": "DsCatalogScope",
+      "signature": "class DsCatalogScope extends InheritedWidget",
+      "doc": "Installs the tier look and contrast mode for catalog widgets below it.",
+      "members": [
+        "DsCatalogScope(super.key, required super.child, this.look = DsVisualLook.starter, this.contrast = DsContrastMode.normal)",
+        "final DsVisualLook look",
+        "final DsContrastMode contrast",
+        "static DsCatalogScope? maybeOf(BuildContext context)",
+        "bool updateShouldNotify(DsCatalogScope oldWidget)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/look.dart",
+      "line": 29,
+      "kind": "class",
+      "name": "DsPaint",
+      "signature": "@immutable class DsPaint",
+      "doc": "Resolved paint values for the current tier, brightness and contrast.",
+      "members": [
+        "DsPaint(required this.brand, required this.colors, required this.look, required this.radius, required this.controlRadius, required this.borderWidth, required this.focusWidth, required this.controlHeight, required this.elevation)",
+        "final BrandConfig brand",
+        "final DsResolvedColors colors",
+        "final DsVisualLook look",
+        "final double radius",
+        "final double controlRadius",
+        "final double borderWidth",
+        "final double focusWidth",
+        "final double controlHeight",
+        "final double elevation",
+        "get BorderRadius shape",
+        "get BorderRadius controlShape",
+        "Color tone(DsTone tone)",
+        "Color soft(DsTone value)",
+        "static DsPaint of(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/look.dart",
+      "line": 103,
+      "kind": "class",
+      "name": "DsCatalogCanvas",
+      "signature": "class DsCatalogCanvas extends StatelessWidget",
+      "doc": "Applies resolved ink and surface colors to descendants.",
+      "members": [
+        "DsCatalogCanvas(super.key, required this.child)",
+        "final Widget child",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 8,
+      "kind": "enum",
+      "name": "DsFieldVariant",
+      "signature": "enum DsFieldVariant",
+      "doc": "",
+      "members": [
+        "outline",
+        "filled",
+        "underline"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 10,
+      "kind": "class",
+      "name": "DsCatalogTextField",
+      "signature": "class DsCatalogTextField extends StatefulWidget",
+      "doc": "Text field with tier border, focus ring and visual variant. Single-line by default. Set [maxLines] above 1 (or to null for unlimited growth) to get a multiline field with a multiline keyboard and the newline input action. [readOnly] keeps the normal look but blocks edits while the text stays selectable and copyable. [enabled] false shows a muted, non-focusable field.",
+      "members": [
+        "DsCatalogTextField(super.key, required this.label, this.controller, this.hint, this.helper, this.errorText, this.variant = DsFieldVariant.outline, this.obscureText = false, this.onChanged, this.prefixIcon, this.enabled = true, this.readOnly = false, this.minLines, this.maxLines = 1, this.keyboardType, this.textInputAction, this.onSubmitted)",
+        "final String label",
+        "final TextEditingController? controller",
+        "final String? hint",
+        "final String? helper",
+        "final String? errorText",
+        "final DsFieldVariant variant",
+        "final bool obscureText",
+        "final ValueChanged<String>? onChanged",
+        "final IconData? prefixIcon",
+        "final bool enabled",
+        "final bool readOnly",
+        "final int? minLines",
+        "final int? maxLines",
+        "final TextInputType? keyboardType",
+        "final TextInputAction? textInputAction",
+        "final ValueChanged<String>? onSubmitted",
+        "State<DsCatalogTextField> createState()"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 165,
+      "kind": "class",
+      "name": "DsSelectItem",
+      "signature": "@immutable class DsSelectItem<T>",
+      "doc": "",
+      "members": [
+        "DsSelectItem(required this.value, required this.label, this.icon)",
+        "final T value",
+        "final String label",
+        "final IconData? icon"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 174,
+      "kind": "class",
+      "name": "DsSelect",
+      "signature": "class DsSelect<T> extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsSelect(super.key, required this.label, required this.items, this.value, this.onChanged, this.hint = 'Select', this.enabled = true, this.style = DsFieldStyle.labelAbove, this.helper, this.errorText)",
+        "final String label",
+        "final List<DsSelectItem<T>> items",
+        "final T? value",
+        "final ValueChanged<T?>? onChanged",
+        "final String hint",
+        "final bool enabled",
+        "final DsFieldStyle style",
+        "final String? helper",
+        "final String? errorText",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 302,
+      "kind": "class",
+      "name": "DsRadioOption",
+      "signature": "@immutable class DsRadioOption<T>",
+      "doc": "",
+      "members": [
+        "DsRadioOption(required this.value, required this.label)",
+        "final T value",
+        "final String label"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 310,
+      "kind": "class",
+      "name": "DsRadioGroup",
+      "signature": "class DsRadioGroup<T> extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsRadioGroup(super.key, required this.options, required this.groupValue, this.onChanged, this.label, this.enabled = true)",
+        "final List<DsRadioOption<T>> options",
+        "final T? groupValue",
+        "final ValueChanged<T?>? onChanged",
+        "final String? label",
+        "final bool enabled",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 352,
+      "kind": "enum",
+      "name": "DsSegmentedStyle",
+      "signature": "enum DsSegmentedStyle",
+      "doc": "",
+      "members": [
+        "pill",
+        "underline"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 354,
+      "kind": "class",
+      "name": "DsSegment",
+      "signature": "@immutable class DsSegment<T>",
+      "doc": "",
+      "members": [
+        "DsSegment(required this.value, required this.label, this.icon)",
+        "final T value",
+        "final String label",
+        "final IconData? icon"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 363,
+      "kind": "class",
+      "name": "DsSegmentedControl",
+      "signature": "class DsSegmentedControl<T> extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsSegmentedControl(super.key, required this.segments, required this.value, this.onChanged, this.style = DsSegmentedStyle.pill, this.enabled = true)",
+        "final List<DsSegment<T>> segments",
+        "final T value",
+        "final ValueChanged<T>? onChanged",
+        "final DsSegmentedStyle style",
+        "final bool enabled",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 436,
+      "kind": "class",
+      "name": "DsQuantityStepper",
+      "signature": "class DsQuantityStepper extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsQuantityStepper(super.key, required this.value, this.onChanged, this.min = 0, this.max = 99, this.step = 1, this.enabled = true)",
+        "final int value",
+        "final ValueChanged<int>? onChanged",
+        "final int min",
+        "final int max",
+        "final int step",
+        "final bool enabled",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 495,
+      "kind": "enum",
+      "name": "DsTabsStyle",
+      "signature": "enum DsTabsStyle",
+      "doc": "",
+      "members": [
+        "underline",
+        "pills"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 497,
+      "kind": "class",
+      "name": "DsTabItem",
+      "signature": "@immutable class DsTabItem",
+      "doc": "",
+      "members": [
+        "DsTabItem(required this.id, required this.label, this.icon)",
+        "final String id",
+        "final String label",
+        "final IconData? icon"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 506,
+      "kind": "class",
+      "name": "DsTabs",
+      "signature": "class DsTabs extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsTabs(super.key, required this.tabs, required this.selectedId, this.onSelected, this.style = DsTabsStyle.underline)",
+        "final List<DsTabItem> tabs",
+        "final String selectedId",
+        "final ValueChanged<String>? onSelected",
+        "final DsTabsStyle style",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 586,
+      "kind": "class",
+      "name": "DsFilterBar",
+      "signature": "class DsFilterBar extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsFilterBar(super.key, this.searchHint = 'Search', this.onSearchChanged, this.filters = const [], this.selectedFilters = const {}, this.onFilterToggled, this.onClear, this.actions = const [])",
+        "final String searchHint",
+        "final ValueChanged<String>? onSearchChanged",
+        "final List<String> filters",
+        "final Set<String> selectedFilters",
+        "final ValueChanged<String>? onFilterToggled",
+        "final VoidCallback? onClear",
+        "final List<Widget> actions",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 657,
+      "kind": "class",
+      "name": "DsPagination",
+      "signature": "class DsPagination extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsPagination(super.key, required this.page, required this.pageCount, this.totalCount, this.onPageChanged)",
+        "final int page",
+        "final int pageCount",
+        "final int? totalCount",
+        "final ValueChanged<int>? onPageChanged",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 737,
+      "kind": "class",
+      "name": "DsStepper",
+      "signature": "class DsStepper extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsStepper(super.key, required this.steps, required this.currentIndex)",
+        "final List<String> steps",
+        "final int currentIndex",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 805,
+      "kind": "class",
+      "name": "DsAccordionItem",
+      "signature": "@immutable class DsAccordionItem",
+      "doc": "",
+      "members": [
+        "DsAccordionItem(required this.title, required this.child, this.subtitle)",
+        "final String title",
+        "final String? subtitle",
+        "final Widget child"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 814,
+      "kind": "class",
+      "name": "DsAccordion",
+      "signature": "class DsAccordion extends StatefulWidget",
+      "doc": "",
+      "members": [
+        "DsAccordion(super.key, required this.items, this.initiallyExpanded = 0)",
+        "final List<DsAccordionItem> items",
+        "final int? initiallyExpanded",
+        "State<DsAccordion> createState()"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 870,
+      "kind": "class",
+      "name": "DsSurfaceCard",
+      "signature": "class DsSurfaceCard extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsSurfaceCard(super.key, required this.child, this.padding, this.onTap)",
+        "final Widget child",
+        "final EdgeInsetsGeometry? padding",
+        "final VoidCallback? onTap",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 902,
+      "kind": "enum",
+      "name": "DsMetricLayout",
+      "signature": "enum DsMetricLayout",
+      "doc": "",
+      "members": [
+        "compact",
+        "expanded"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 904,
+      "kind": "class",
+      "name": "DsMetricCard",
+      "signature": "class DsMetricCard extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsMetricCard(super.key, required this.label, required this.value, this.delta, this.tone = DsTone.primary, this.layout = DsMetricLayout.expanded, this.icon)",
+        "final String label",
+        "final String value",
+        "final String? delta",
+        "final DsTone tone",
+        "final DsMetricLayout layout",
+        "final IconData? icon",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 971,
+      "kind": "class",
+      "name": "DsModuleCard",
+      "signature": "class DsModuleCard extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsModuleCard(super.key, required this.title, this.subtitle, this.icon = Icons.widgets_outlined, this.status, this.statusTone = DsTone.neutral, this.actionLabel, this.onAction)",
+        "final String title",
+        "final String? subtitle",
+        "final IconData icon",
+        "final String? status",
+        "final DsTone statusTone",
+        "final String? actionLabel",
+        "final VoidCallback? onAction",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 1020,
+      "kind": "function",
+      "name": "showDsToast",
+      "signature": "void showDsToast(BuildContext context, required String message, DsTone tone = DsTone.neutral, Duration duration = const Duration(seconds: 3))",
+      "doc": "",
+      "members": [],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 1070,
+      "kind": "class",
+      "name": "DsChartLegendItem",
+      "signature": "@immutable class DsChartLegendItem",
+      "doc": "",
+      "members": [
+        "DsChartLegendItem(required this.label, required this.color)",
+        "final String label",
+        "final Color color"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 1078,
+      "kind": "class",
+      "name": "DsChartLegend",
+      "signature": "class DsChartLegend extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsChartLegend(super.key, required this.items)",
+        "final List<DsChartLegendItem> items",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 1108,
+      "kind": "class",
+      "name": "DsThemeToolbar",
+      "signature": "class DsThemeToolbar extends StatelessWidget",
+      "doc": "Compact theme mode and contrast switcher.",
+      "members": [
+        "DsThemeToolbar(super.key, required this.themeMode, required this.contrastMode, this.onThemeModeChanged, this.onContrastModeChanged)",
+        "final DsThemeMode themeMode",
+        "final DsContrastMode contrastMode",
+        "final ValueChanged<DsThemeMode>? onThemeModeChanged",
+        "final ValueChanged<DsContrastMode>? onContrastModeChanged",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 1156,
+      "kind": "class",
+      "name": "DsAlert",
+      "signature": "class DsAlert extends StatelessWidget",
+      "doc": "Inline feedback banner for info, success, warning, and danger messages.",
+      "members": [
+        "DsAlert(super.key, required this.title, this.description, this.tone = DsTone.info, this.icon, this.action, this.onDismiss)",
+        "final String title",
+        "final String? description",
+        "final DsTone tone",
+        "final IconData? icon",
+        "final Widget? action",
+        "final VoidCallback? onDismiss",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 1264,
+      "kind": "class",
+      "name": "DsBreadcrumbItem",
+      "signature": "@immutable class DsBreadcrumbItem",
+      "doc": "",
+      "members": [
+        "DsBreadcrumbItem(required this.label, this.onTap, this.icon)",
+        "final String label",
+        "final VoidCallback? onTap",
+        "final IconData? icon"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/molecules.dart",
+      "line": 1273,
+      "kind": "class",
+      "name": "DsBreadcrumbs",
+      "signature": "class DsBreadcrumbs extends StatelessWidget",
+      "doc": "Hierarchical path navigation with subtle chevron separators.",
+      "members": [
+        "DsBreadcrumbs(super.key, required this.items)",
+        "final List<DsBreadcrumbItem> items",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 9,
+      "kind": "enum",
+      "name": "DsModalPlacement",
+      "signature": "enum DsModalPlacement",
+      "doc": "",
+      "members": [
+        "dialog",
+        "sheet"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 11,
+      "kind": "function",
+      "name": "showDsModal",
+      "signature": "Future<T?> showDsModal(BuildContext context, required WidgetBuilder builder, DsModalPlacement placement = DsModalPlacement.dialog, String? title)",
+      "doc": "",
+      "members": [],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 66,
+      "kind": "class",
+      "name": "DsModal",
+      "signature": "class DsModal extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsModal(super.key, required this.child, this.title)",
+        "final Widget child",
+        "final String? title",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 95,
+      "kind": "function",
+      "name": "showDsConfirmDialog",
+      "signature": "Future<bool?> showDsConfirmDialog(BuildContext context, required String title, String? message, String confirmLabel = 'Confirm', String cancelLabel = 'Cancel', bool destructive = false)",
+      "doc": "",
+      "members": [],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 136,
+      "kind": "class",
+      "name": "DsMenuItem",
+      "signature": "@immutable class DsMenuItem",
+      "doc": "",
+      "members": [
+        "DsMenuItem(required this.label, this.icon, this.shortcut, this.onSelected, this.dividerBefore = false, this.destructive = false)",
+        "final String label",
+        "final IconData? icon",
+        "final String? shortcut",
+        "final VoidCallback? onSelected",
+        "final bool dividerBefore",
+        "final bool destructive"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 155,
+      "kind": "class",
+      "name": "DsMenu",
+      "signature": "class DsMenu extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsMenu(super.key, required this.items, this.icon = Icons.more_horiz, this.tooltip = 'Open menu')",
+        "final List<DsMenuItem> items",
+        "final IconData icon",
+        "final String tooltip",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 206,
+      "kind": "class",
+      "name": "DsTableColumn",
+      "signature": "@immutable class DsTableColumn",
+      "doc": "",
+      "members": [
+        "DsTableColumn(required this.label, this.sortable = true)",
+        "final String label",
+        "final bool sortable"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 214,
+      "kind": "enum",
+      "name": "DsTableStatus",
+      "signature": "enum DsTableStatus",
+      "doc": "",
+      "members": [
+        "ready",
+        "loading",
+        "empty"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 217,
+      "kind": "class",
+      "name": "DsCatalogTable",
+      "signature": "class DsCatalogTable extends StatelessWidget",
+      "doc": "Data table with optional sorting, loading and empty states, and pagination.",
+      "members": [
+        "DsCatalogTable(super.key, required this.columns, required this.rows, this.sortColumnIndex, this.sortAscending = true, this.onSort, this.status = DsTableStatus.ready, this.emptyLabel = 'No rows', this.page, this.pageCount, this.totalCount, this.onPageChanged)",
+        "final List<DsTableColumn> columns",
+        "final List<List<Widget>> rows",
+        "final int? sortColumnIndex",
+        "final bool sortAscending",
+        "final void Function(int columnIndex, bool ascending)? onSort",
+        "final DsTableStatus status",
+        "final String emptyLabel",
+        "final int? page",
+        "final int? pageCount",
+        "final int? totalCount",
+        "final ValueChanged<int>? onPageChanged",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 352,
+      "kind": "enum",
+      "name": "DsDateTimeMode",
+      "signature": "enum DsDateTimeMode",
+      "doc": "",
+      "members": [
+        "date",
+        "time",
+        "range"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 354,
+      "kind": "class",
+      "name": "DsDateTimeRange",
+      "signature": "@immutable class DsDateTimeRange",
+      "doc": "",
+      "members": [
+        "DsDateTimeRange(required this.start, required this.end)",
+        "final DateTime start",
+        "final DateTime end"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 392,
+      "kind": "class",
+      "name": "DsDateTimePicker",
+      "signature": "class DsDateTimePicker extends StatefulWidget",
+      "doc": "Inline calendar for a single date, a date range, or a time.",
+      "members": [
+        "DsDateTimePicker(super.key, this.mode = DsDateTimeMode.date, this.initialDate, this.initialRange, this.initialTime, this.onDateChanged, this.onRangeChanged, this.onTimeChanged, this.enabled = true)",
+        "final DsDateTimeMode mode",
+        "final DateTime? initialDate",
+        "final DsDateTimeRange? initialRange",
+        "final TimeOfDay? initialTime",
+        "final ValueChanged<DateTime>? onDateChanged",
+        "final ValueChanged<DsDateTimeRange>? onRangeChanged",
+        "final ValueChanged<TimeOfDay>? onTimeChanged",
+        "final bool enabled",
+        "State<DsDateTimePicker> createState()"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 728,
+      "kind": "class",
+      "name": "DsNavItem",
+      "signature": "@immutable @immutable class DsNavItem",
+      "doc": "A side navigation entry. An item with [children] becomes an expandable group (disclosure) whose submenu lists those children.",
+      "members": [
+        "DsNavItem(required this.id, required this.label, this.icon, this.badge, this.section, this.children = const [], this.initiallyExpanded = false, this.selectParentOnTap = false)",
+        "final String id",
+        "final String label",
+        "final IconData? icon",
+        "final String? badge",
+        "final String? section",
+        "final List<DsNavItem> children",
+        "final bool initiallyExpanded",
+        "final bool selectParentOnTap",
+        "get bool hasChildren",
+        "bool containsId(String? id)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 776,
+      "kind": "enum",
+      "name": "DsSideNavTone",
+      "signature": "enum DsSideNavTone",
+      "doc": "",
+      "members": [
+        "surface",
+        "brand",
+        "inverse"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 778,
+      "kind": "enum",
+      "name": "DsRailSubmenuBehavior",
+      "signature": "enum DsRailSubmenuBehavior",
+      "doc": "What a group does when activated in the large-icon rail (collapsed) style.",
+      "members": [
+        "flyout",
+        "expandInline"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 790,
+      "kind": "class",
+      "name": "DsTopBar",
+      "signature": "class DsTopBar extends StatelessWidget implements PreferredSizeWidget",
+      "doc": "",
+      "members": [
+        "DsTopBar(super.key, required this.title, this.subtitle, this.breadcrumb, this.leading, this.search, this.actions = const [])",
+        "final String title",
+        "final String? subtitle",
+        "final String? breadcrumb",
+        "final Widget? leading",
+        "final Widget? search",
+        "final List<Widget> actions",
+        "get Size preferredSize",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 885,
+      "kind": "class",
+      "name": "DsSideNav",
+      "signature": "class DsSideNav extends StatefulWidget",
+      "doc": "Side navigation with optional expandable submenus. Selection is controlled: pass [selectedId] and react to [onSelected]. Items with [DsNavItem.children] render as expandable groups. Expansion is uncontrolled by default (see [DsNavItem.initiallyExpanded]) or controlled through [expandedIds] and [onExpandedChanged]. A group auto-expands when the selection moves to one of its descendants from outside, and shows an active indicator while it contains the selected item. In [collapsed] (rail) mode a group opens a flyout menu with its children.",
+      "members": [
+        "DsSideNav(super.key, required this.items, required this.selectedId, this.onSelected, this.collapsed = false, this.tone = DsSideNavTone.surface, this.header, this.footer, this.expandedIds, this.onExpandedChanged, this.width = 272, this.railWidth = 88, this.fillWidth = false, this.railSubmenuBehavior = DsRailSubmenuBehavior.flyout, this.onRailExpandRequested)",
+        "final List<DsNavItem> items",
+        "final String selectedId",
+        "final ValueChanged<String>? onSelected",
+        "final bool collapsed",
+        "final DsSideNavTone tone",
+        "final Widget? header",
+        "final Widget? footer",
+        "final Set<String>? expandedIds",
+        "final ValueChanged<Set<String>>? onExpandedChanged",
+        "final double width",
+        "final double railWidth",
+        "final bool fillWidth",
+        "final DsRailSubmenuBehavior railSubmenuBehavior",
+        "final ValueChanged<String>? onRailExpandRequested",
+        "State<DsSideNav> createState()"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 1800,
+      "kind": "class",
+      "name": "DsFooter",
+      "signature": "class DsFooter extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsFooter(super.key, required this.text, this.actions = const [], this.status)",
+        "final String text",
+        "final List<Widget> actions",
+        "final Widget? status",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 1853,
+      "kind": "enum",
+      "name": "DsDrawerSide",
+      "signature": "enum DsDrawerSide",
+      "doc": "",
+      "members": [
+        "right",
+        "left"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 1855,
+      "kind": "function",
+      "name": "showDsDrawer",
+      "signature": "Future<T?> showDsDrawer(BuildContext context, required String title, String? subtitle, required WidgetBuilder builder, List<Widget> actions = const [], DsDrawerSide side = DsDrawerSide.right, double width = 420)",
+      "doc": "Slide-over side panel for details, filters, or secondary workflows.",
+      "members": [],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 1988,
+      "kind": "class",
+      "name": "DsCommandItem",
+      "signature": "@immutable class DsCommandItem",
+      "doc": "",
+      "members": [
+        "DsCommandItem(required this.id, required this.label, required this.icon, this.group = 'General', this.subtitle, this.shortcut, this.onSelected)",
+        "final String id",
+        "final String label",
+        "final IconData icon",
+        "final String group",
+        "final String? subtitle",
+        "final String? shortcut",
+        "final VoidCallback? onSelected"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 2009,
+      "kind": "class",
+      "name": "DsCommandPalette",
+      "signature": "class DsCommandPalette extends StatefulWidget",
+      "doc": "Cmd+K quick-search and command launcher panel.",
+      "members": [
+        "DsCommandPalette(super.key, required this.items, this.hint = 'Type a command or search…', this.emptyLabel = 'No matching commands', this.onCommandSelected)",
+        "final List<DsCommandItem> items",
+        "final String hint",
+        "final String emptyLabel",
+        "final ValueChanged<DsCommandItem>? onCommandSelected",
+        "State<DsCommandPalette> createState()"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 2207,
+      "kind": "function",
+      "name": "showDsCommandPalette",
+      "signature": "Future<DsCommandItem?> showDsCommandPalette(BuildContext context, required List<DsCommandItem> items, String hint = 'Type a command or search…')",
+      "doc": "Opens [DsCommandPalette] inside a centered modal dialog.",
+      "members": [],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 2234,
+      "kind": "class",
+      "name": "DsTimelineItem",
+      "signature": "@immutable class DsTimelineItem",
+      "doc": "",
+      "members": [
+        "DsTimelineItem(required this.title, required this.timestamp, this.description, this.tone = DsTone.primary, this.icon, this.trailing)",
+        "final String title",
+        "final String timestamp",
+        "final String? description",
+        "final DsTone tone",
+        "final IconData? icon",
+        "final Widget? trailing"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/organisms.dart",
+      "line": 2253,
+      "kind": "class",
+      "name": "DsTimeline",
+      "signature": "class DsTimeline extends StatelessWidget",
+      "doc": "Vertical activity and audit timeline with tone markers and connector line.",
+      "members": [
+        "DsTimeline(super.key, required this.items)",
+        "final List<DsTimelineItem> items",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/outlined_field.dart",
+      "line": 3,
+      "kind": "enum",
+      "name": "DsFieldStyle",
+      "signature": "enum DsFieldStyle",
+      "doc": "Field style of catalog inputs that can sit next to [DsTextField]-style fields.",
+      "members": [
+        "labelAbove",
+        "outlined"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/outlined_field.dart",
+      "line": 13,
+      "kind": "function",
+      "name": "dsOutlinedFieldDecoration",
+      "signature": "InputDecoration dsOutlinedFieldDecoration(BuildContext context, required String label, required bool enabled, String? hint, String? helper, String? errorText, Widget? suffixIcon)",
+      "doc": "Decoration shared by DsTextField and the outlined DsSelect. It intentionally sets only what DsTextField set, so the ambient [InputDecorationTheme] supplies the outline, fill, padding and typography and both controls render identically.",
+      "members": [],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/side_nav_panel.dart",
+      "line": 8,
+      "kind": "enum",
+      "name": "DsSideNavStyleMode",
+      "signature": "enum DsSideNavStyleMode",
+      "doc": "How the side menu chooses between its two visual styles. See [DsSideNavPanel] for how the toggle button and drag resizing interact with this mode.",
+      "members": [
+        "auto",
+        "expanded",
+        "rail"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/side_nav_panel.dart",
+      "line": 24,
+      "kind": "enum",
+      "name": "DsSideNavStyle",
+      "signature": "enum DsSideNavStyle",
+      "doc": "Visual style of the side menu.",
+      "members": [
+        "expanded",
+        "rail"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/side_nav_panel.dart",
+      "line": 33,
+      "kind": "class",
+      "name": "DsSideNavPanel",
+      "signature": "class DsSideNavPanel extends StatefulWidget",
+      "doc": "Side menu column with drag resizing, style switching, hide/restore and a content area beside it. The column hosts a [DsSideNav]. Its width can be dragged with the divider between the menu and [child]; the minimum width is [railWidth], the width of the large-icon rail. The style is resolved from [styleMode] (or the initial [DsSideNavStyleMode.auto]) and the current width: * `auto`: rail below [expandThreshold], expanded at or above it. * `expanded` / `rail`: pinned by the toggle button. * Dragging the divider always returns to `auto`, so widening past the threshold switches to the expanded style and narrowing switches to rail. * The toggle button pins the opposite of the currently rendered style and resizes the column to [railWidth] or to the last expanded width. * Hiding collapses the column to a thin [hiddenStripWidth] strip with a single restore button. Restoring brings back the previous width and mode.",
+      "members": [
+        "DsSideNavPanel(super.key, required this.items, required this.selectedId, required this.child, this.onSelected, this.tone = DsSideNavTone.surface, this.header, this.navFooter, this.railSubmenuBehavior = DsRailSubmenuBehavior.flyout, this.styleMode, this.initialStyleMode = DsSideNavStyleMode.auto, this.onStyleModeChanged, this.width, this.initialWidth = 272, this.onWidthChanged, this.hidden, this.initiallyHidden = false, this.onHiddenChanged, this.resizable = true, this.hideable = true, this.showControls = true, this.railWidth = 88, this.expandThreshold = 168, this.maxWidth = 420, this.hiddenStripWidth = 28, this.expandedIds, this.onExpandedChanged)",
+        "final List<DsNavItem> items",
+        "final String selectedId",
+        "final ValueChanged<String>? onSelected",
+        "final Widget child",
+        "final DsSideNavTone tone",
+        "final Widget? header",
+        "final Widget? navFooter",
+        "final DsRailSubmenuBehavior railSubmenuBehavior",
+        "final DsSideNavStyleMode? styleMode",
+        "final DsSideNavStyleMode initialStyleMode",
+        "final ValueChanged<DsSideNavStyleMode>? onStyleModeChanged",
+        "final double? width",
+        "final double initialWidth",
+        "final ValueChanged<double>? onWidthChanged",
+        "final bool? hidden",
+        "final bool initiallyHidden",
+        "final ValueChanged<bool>? onHiddenChanged",
+        "final bool resizable",
+        "final bool hideable",
+        "final bool showControls",
+        "final double railWidth",
+        "final double expandThreshold",
+        "final double maxWidth",
+        "final double hiddenStripWidth",
+        "final Set<String>? expandedIds",
+        "final ValueChanged<Set<String>>? onExpandedChanged",
+        "State<DsSideNavPanel> createState()"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/templates.dart",
+      "line": 10,
+      "kind": "class",
+      "name": "DsAppShell",
+      "signature": "class DsAppShell extends StatelessWidget",
+      "doc": "Top bar, optional side nav, scrollable body and optional footer.",
+      "members": [
+        "DsAppShell(super.key, required this.title, required this.navItems, required this.selectedNavId, required this.body, this.subtitle, this.breadcrumb, this.search, this.onNavSelected, this.actions = const [], this.footer, this.sideNavTone = DsSideNavTone.surface, this.brandHeader, this.sideNavFooter, this.maxContentWidth, this.sideNavPanel = true, this.railSubmenuBehavior = DsRailSubmenuBehavior.flyout, this.sideNavStyleMode, this.initialSideNavStyleMode = DsSideNavStyleMode.auto, this.onSideNavStyleModeChanged, this.sideNavWidth, this.initialSideNavWidth = 272, this.onSideNavWidthChanged, this.sideNavHidden, this.onSideNavHiddenChanged, this.sideNavResizable = true, this.sideNavHideable = true)",
+        "final String title",
+        "final String? subtitle",
+        "final String? breadcrumb",
+        "final Widget? search",
+        "final List<DsNavItem> navItems",
+        "final String selectedNavId",
+        "final ValueChanged<String>? onNavSelected",
+        "final Widget body",
+        "final List<Widget> actions",
+        "final Widget? footer",
+        "final DsSideNavTone sideNavTone",
+        "final Widget? brandHeader",
+        "final Widget? sideNavFooter",
+        "final double? maxContentWidth",
+        "final bool sideNavPanel",
+        "final DsRailSubmenuBehavior railSubmenuBehavior",
+        "final DsSideNavStyleMode? sideNavStyleMode",
+        "final DsSideNavStyleMode initialSideNavStyleMode",
+        "final ValueChanged<DsSideNavStyleMode>? onSideNavStyleModeChanged",
+        "final double? sideNavWidth",
+        "final double initialSideNavWidth",
+        "final ValueChanged<double>? onSideNavWidthChanged",
+        "final bool? sideNavHidden",
+        "final ValueChanged<bool>? onSideNavHiddenChanged",
+        "final bool sideNavResizable",
+        "final bool sideNavHideable",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/templates.dart",
+      "line": 172,
+      "kind": "class",
+      "name": "DsHubTemplate",
+      "signature": "class DsHubTemplate extends StatelessWidget",
+      "doc": "Executive hub with page header, responsive KPI grid and primary/secondary body.",
+      "members": [
+        "DsHubTemplate(super.key, required this.title, required this.body, this.eyebrow, this.subtitle, this.actions = const [], this.metrics = const [], this.secondaryBody)",
+        "final String title",
+        "final String? eyebrow",
+        "final String? subtitle",
+        "final List<Widget> actions",
+        "final List<Widget> metrics",
+        "final Widget body",
+        "final Widget? secondaryBody",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/templates.dart",
+      "line": 302,
+      "kind": "class",
+      "name": "DsAuthTemplate",
+      "signature": "class DsAuthTemplate extends StatelessWidget",
+      "doc": "Centered authentication card with subtle surface backdrop and optional split aside.",
+      "members": [
+        "DsAuthTemplate(super.key, required this.title, required this.child, this.eyebrow, this.subtitle, this.brandMark, this.footer, this.aside)",
+        "final String title",
+        "final String? eyebrow",
+        "final String? subtitle",
+        "final Widget? brandMark",
+        "final Widget child",
+        "final Widget? footer",
+        "final Widget? aside",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/templates.dart",
+      "line": 443,
+      "kind": "class",
+      "name": "DsSectionTemplate",
+      "signature": "class DsSectionTemplate extends StatelessWidget",
+      "doc": "Admin management section with header, optional toolbar and card/table body.",
+      "members": [
+        "DsSectionTemplate(super.key, required this.title, required this.child, this.breadcrumb, this.subtitle, this.actions = const [], this.toolbar, this.wrapInCard = true)",
+        "final String title",
+        "final String? breadcrumb",
+        "final String? subtitle",
+        "final List<Widget> actions",
+        "final Widget? toolbar",
+        "final Widget child",
+        "final bool wrapInCard",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/templates.dart",
+      "line": 531,
+      "kind": "class",
+      "name": "DsOnboardingTemplate",
+      "signature": "class DsOnboardingTemplate extends StatelessWidget",
+      "doc": "Multi-step onboarding flow with DsStepper, elevated step card, and navigation footer.",
+      "members": [
+        "DsOnboardingTemplate(super.key, required this.steps, required this.currentStep, required this.title, required this.child, this.subtitle, this.brandMark, this.onBack, this.onSkip, this.onContinue, this.continueLabel, this.backLabel = 'Back', this.skipLabel = 'Skip for now')",
+        "final List<String> steps",
+        "final int currentStep",
+        "final String title",
+        "final String? subtitle",
+        "final Widget? brandMark",
+        "final Widget child",
+        "final VoidCallback? onBack",
+        "final VoidCallback? onSkip",
+        "final VoidCallback? onContinue",
+        "final String? continueLabel",
+        "final String backLabel",
+        "final String skipLabel",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/templates.dart",
+      "line": 695,
+      "kind": "class",
+      "name": "DsSettingsSection",
+      "signature": "@immutable class DsSettingsSection",
+      "doc": "",
+      "members": [
+        "DsSettingsSection(required this.id, required this.label, required this.icon, required this.child)",
+        "final String id",
+        "final String label",
+        "final IconData icon",
+        "final Widget child"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/templates.dart",
+      "line": 710,
+      "kind": "class",
+      "name": "DsSettingsTemplate",
+      "signature": "class DsSettingsTemplate extends StatelessWidget",
+      "doc": "Sectioned settings/preferences layout with sub-nav and sticky save bar. Standalone (default) the template fills a bounded height, scrolls its own content and pins the save bar to the bottom. Set [embedded] to true to place it inside another scrolling template, such as [DsSectionTemplate] or a tab body: the outer scroll, the page title and the stretched layout are dropped, while the section menu, the content and the optional save bar stay, and the template sizes itself to its content. A standalone template that receives an unbounded height also falls back to this content-sized layout instead of throwing a layout error.",
+      "members": [
+        "DsSettingsTemplate(super.key, required this.title, required this.sections, required this.selectedSectionId, required this.onSectionSelected, this.subtitle, this.onSave, this.onDiscard, this.saveLabel = 'Save changes', this.discardLabel = 'Discard', this.embedded = false, this.wideBreakpoint = 820)",
+        "final String title",
+        "final String? subtitle",
+        "final List<DsSettingsSection> sections",
+        "final String selectedSectionId",
+        "final ValueChanged<String> onSectionSelected",
+        "final VoidCallback? onSave",
+        "final VoidCallback? onDiscard",
+        "final String saveLabel",
+        "final String discardLabel",
+        "final bool embedded",
+        "final double wideBreakpoint",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/templates.dart",
+      "line": 1016,
+      "kind": "class",
+      "name": "DsDetailMetaItem",
+      "signature": "@immutable class DsDetailMetaItem",
+      "doc": "",
+      "members": [
+        "DsDetailMetaItem(required this.label, required this.value)",
+        "final String label",
+        "final Widget value"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_foundation",
+      "file": "packages/ds_foundation/lib/src/templates.dart",
+      "line": 1024,
+      "kind": "class",
+      "name": "DsDetailTemplate",
+      "signature": "class DsDetailTemplate extends StatelessWidget",
+      "doc": "Entity/record detail page with breadcrumbs, header, main content, metadata sidebar, and timeline.",
+      "members": [
+        "DsDetailTemplate(super.key, required this.title, required this.body, this.breadcrumbs = const [], this.subtitle, this.status, this.actions = const [], this.metadata = const [], this.timeline = const [])",
+        "final String title",
+        "final String? subtitle",
+        "final List<DsBreadcrumbItem> breadcrumbs",
+        "final Widget? status",
+        "final List<Widget> actions",
+        "final Widget body",
+        "final List<DsDetailMetaItem> metadata",
+        "final List<DsTimelineItem> timeline",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_foundation",
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_starter",
+      "file": "packages/ds_starter/lib/src/components.dart",
+      "line": 4,
+      "kind": "enum",
+      "name": "DsButtonVariant",
+      "signature": "enum DsButtonVariant",
+      "doc": "",
+      "members": [
+        "primary",
+        "secondary",
+        "outline",
+        "ghost",
+        "destructive"
+      ],
+      "visibleIn": [
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_starter",
+      "file": "packages/ds_starter/lib/src/components.dart",
+      "line": 6,
+      "kind": "class",
+      "name": "DsButton",
+      "signature": "class DsButton extends StatelessWidget",
+      "doc": "Opinionated button. Visuals come from the ambient [BrandConfig].",
+      "members": [
+        "DsButton(super.key, required this.label, this.onPressed, this.variant = DsButtonVariant.primary, this.icon, this.leading, this.loading = false)",
+        "final String label",
+        "final VoidCallback? onPressed",
+        "final DsButtonVariant variant",
+        "final IconData? icon",
+        "final Widget? leading",
+        "final bool loading",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_starter",
+      "file": "packages/ds_starter/lib/src/components.dart",
+      "line": 111,
+      "kind": "class",
+      "name": "DsTextField",
+      "signature": "class DsTextField extends StatelessWidget",
+      "doc": "Labeled text field with helper and error text. [enabled] false shows a muted field that cannot be focused or edited. [readOnly] keeps the normal look but blocks edits while the text stays selectable and copyable. Set [maxLines] above 1 (or null for unlimited growth) for a multiline field with a multiline keyboard and newline action.",
+      "members": [
+        "DsTextField(super.key, required this.label, this.controller, this.hint, this.helper, this.errorText, this.obscureText = false, this.keyboardType, this.onSubmitted, this.suffix, this.autofillHints, this.enabled = true, this.readOnly = false, this.minLines, this.maxLines = 1, this.textInputAction, this.onChanged)",
+        "final String label",
+        "final TextEditingController? controller",
+        "final String? hint",
+        "final String? helper",
+        "final String? errorText",
+        "final bool obscureText",
+        "final TextInputType? keyboardType",
+        "final ValueChanged<String>? onSubmitted",
+        "final Widget? suffix",
+        "final Iterable<String>? autofillHints",
+        "final bool enabled",
+        "final bool readOnly",
+        "final int? minLines",
+        "final int? maxLines",
+        "final TextInputAction? textInputAction",
+        "final ValueChanged<String>? onChanged",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_starter",
+      "file": "packages/ds_starter/lib/src/components.dart",
+      "line": 200,
+      "kind": "class",
+      "name": "DsCard",
+      "signature": "class DsCard extends StatelessWidget",
+      "doc": "Surface card used by dashboards.",
+      "members": [
+        "DsCard(super.key, required this.child, this.padding, this.onTap)",
+        "final Widget child",
+        "final EdgeInsetsGeometry? padding",
+        "final VoidCallback? onTap",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_starter",
+      "file": "packages/ds_starter/lib/src/components.dart",
+      "line": 227,
+      "kind": "class",
+      "name": "DsStatCard",
+      "signature": "class DsStatCard extends StatelessWidget",
+      "doc": "KPI tile.",
+      "members": [
+        "DsStatCard(super.key, required this.label, required this.value, this.delta, this.icon)",
+        "final String label",
+        "final String value",
+        "final String? delta",
+        "final IconData? icon",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_starter",
+      "file": "packages/ds_starter/lib/src/components.dart",
+      "line": 273,
+      "kind": "enum",
+      "name": "DsBadgeTone",
+      "signature": "enum DsBadgeTone",
+      "doc": "",
+      "members": [
+        "neutral",
+        "success",
+        "warning",
+        "danger",
+        "info"
+      ],
+      "visibleIn": [
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_starter",
+      "file": "packages/ds_starter/lib/src/components.dart",
+      "line": 275,
+      "kind": "class",
+      "name": "DsBadge",
+      "signature": "class DsBadge extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsBadge(super.key, required this.label, this.tone = DsBadgeTone.neutral)",
+        "final String label",
+        "final DsBadgeTone tone",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_starter",
+      "file": "packages/ds_starter/lib/src/components.dart",
+      "line": 312,
+      "kind": "class",
+      "name": "DsDataTable",
+      "signature": "class DsDataTable extends StatelessWidget",
+      "doc": "Simple data table for admin lists.",
+      "members": [
+        "DsDataTable(super.key, required this.columns, required this.rows)",
+        "final List<String> columns",
+        "final List<List<Widget>> rows",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_starter",
+      "file": "packages/ds_starter/lib/src/navigation.dart",
+      "line": 3,
+      "kind": "class",
+      "name": "DsSectionAction",
+      "signature": "@immutable class DsSectionAction",
+      "doc": "Action that belongs to one section, shown in the section header.",
+      "members": [
+        "DsSectionAction(required this.id, required this.label, this.icon, this.onPressed)",
+        "final String id",
+        "final String label",
+        "final IconData? icon",
+        "final VoidCallback? onPressed"
+      ],
+      "visibleIn": [
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_starter",
+      "file": "packages/ds_starter/lib/src/navigation.dart",
+      "line": 19,
+      "kind": "class",
+      "name": "DsSectionOption",
+      "signature": "@immutable class DsSectionOption",
+      "doc": "Sub-option inside a section, such as a filter, tab or nested page.",
+      "members": [
+        "DsSectionOption(required this.id, required this.label, this.icon)",
+        "final String id",
+        "final String label",
+        "final IconData? icon"
+      ],
+      "visibleIn": [
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_starter",
+      "file": "packages/ds_starter/lib/src/navigation.dart",
+      "line": 33,
+      "kind": "class",
+      "name": "DsNavSection",
+      "signature": "@immutable class DsNavSection",
+      "doc": "Top-level admin section with its own sub-options and actions.",
+      "members": [
+        "DsNavSection(required this.id, required this.label, required this.icon, this.options = const [], this.actions = const [])",
+        "final String id",
+        "final String label",
+        "final IconData icon",
+        "final List<DsSectionOption> options",
+        "final List<DsSectionAction> actions"
+      ],
+      "visibleIn": [
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_starter",
+      "file": "packages/ds_starter/lib/src/shell.dart",
+      "line": 7,
+      "kind": "class",
+      "name": "DsAdminShell",
+      "signature": "class DsAdminShell extends StatelessWidget",
+      "doc": "Responsive admin shell for web, desktop and mobile. Compact widths use a bottom navigation bar, medium widths use a rail, and expanded widths use a side navigation. The selected section can expose sub-options and section-specific actions.",
+      "members": [
+        "DsAdminShell(super.key, required this.sections, required this.selectedSectionId, required this.onSectionSelected, required this.body, this.selectedOptionId, this.onOptionSelected, this.title, this.actions = const [], this.userLabel, this.railSubmenuBehavior = DsRailSubmenuBehavior.flyout, this.sideNavStyleMode, this.onSideNavStyleModeChanged, this.sideNavWidth, this.onSideNavWidthChanged, this.sideNavHidden, this.onSideNavHiddenChanged, this.sideNavResizable = true, this.sideNavHideable = true)",
+        "final List<DsNavSection> sections",
+        "final String selectedSectionId",
+        "final ValueChanged<String> onSectionSelected",
+        "final String? selectedOptionId",
+        "final ValueChanged<String>? onOptionSelected",
+        "final Widget body",
+        "final String? title",
+        "final List<Widget> actions",
+        "final String? userLabel",
+        "final DsRailSubmenuBehavior railSubmenuBehavior",
+        "final DsSideNavStyleMode? sideNavStyleMode",
+        "final ValueChanged<DsSideNavStyleMode>? onSideNavStyleModeChanged",
+        "final double? sideNavWidth",
+        "final ValueChanged<double>? onSideNavWidthChanged",
+        "final bool? sideNavHidden",
+        "final ValueChanged<bool>? onSideNavHiddenChanged",
+        "final bool sideNavResizable",
+        "final bool sideNavHideable",
+        "static String optionNavId(String sectionId, String optionId)",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_starter",
+      "file": "packages/ds_starter/lib/src/states.dart",
+      "line": 6,
+      "kind": "class",
+      "name": "DsEmptyState",
+      "signature": "class DsEmptyState extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsEmptyState(super.key, required this.title, this.message, this.actionLabel, this.onAction, this.icon = Icons.inbox_outlined)",
+        "final String title",
+        "final String? message",
+        "final String? actionLabel",
+        "final VoidCallback? onAction",
+        "final IconData icon",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_starter",
+      "file": "packages/ds_starter/lib/src/states.dart",
+      "line": 49,
+      "kind": "class",
+      "name": "DsLoadingState",
+      "signature": "class DsLoadingState extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsLoadingState(super.key, this.label = 'Loading')",
+        "final String label",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_starter",
+      "file": "packages/ds_starter/lib/src/states.dart",
+      "line": 69,
+      "kind": "class",
+      "name": "DsErrorState",
+      "signature": "class DsErrorState extends StatelessWidget",
+      "doc": "",
+      "members": [
+        "DsErrorState(super.key, required this.title, this.message, this.onRetry)",
+        "final String title",
+        "final String? message",
+        "final VoidCallback? onRetry",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_starter",
+      "file": "packages/ds_starter/lib/src/templates.dart",
+      "line": 6,
+      "kind": "class",
+      "name": "DsLoginPage",
+      "signature": "class DsLoginPage extends StatefulWidget",
+      "doc": "Login template with brand panel on expanded layouts.",
+      "members": [
+        "DsLoginPage(super.key, this.title = 'Sign in', this.subtitle, this.onSubmit, this.onForgotPassword, this.errorText, this.submitting = false)",
+        "final String title",
+        "final String? subtitle",
+        "final void Function(String email, String password)? onSubmit",
+        "final VoidCallback? onForgotPassword",
+        "final String? errorText",
+        "final bool submitting",
+        "State<DsLoginPage> createState()"
+      ],
+      "visibleIn": [
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_starter",
+      "file": "packages/ds_starter/lib/src/templates.dart",
+      "line": 141,
+      "kind": "class",
+      "name": "DsOnboardingStep",
+      "signature": "@immutable class DsOnboardingStep",
+      "doc": "One onboarding step.",
+      "members": [
+        "DsOnboardingStep(required this.title, required this.body, this.optional = false)",
+        "final String title",
+        "final Widget body",
+        "final bool optional"
+      ],
+      "visibleIn": [
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_starter",
+      "file": "packages/ds_starter/lib/src/templates.dart",
+      "line": 155,
+      "kind": "class",
+      "name": "DsOnboardingPage",
+      "signature": "class DsOnboardingPage extends StatefulWidget",
+      "doc": "Step-by-step onboarding template.",
+      "members": [
+        "DsOnboardingPage(super.key, required this.steps, this.onFinished, this.onSkip)",
+        "final List<DsOnboardingStep> steps",
+        "final VoidCallback? onFinished",
+        "final VoidCallback? onSkip",
+        "State<DsOnboardingPage> createState()"
+      ],
+      "visibleIn": [
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_starter",
+      "file": "packages/ds_starter/lib/src/templates.dart",
+      "line": 234,
+      "kind": "class",
+      "name": "DsStarterApp",
+      "signature": "class DsStarterApp extends StatelessWidget",
+      "doc": "Convenience app that wires [BrandConfig] into Material themes.",
+      "members": [
+        "DsStarterApp(super.key, required this.brand, required this.home, this.themeMode = ThemeMode.system)",
+        "final BrandConfig brand",
+        "final Widget home",
+        "final ThemeMode themeMode",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_starter",
+        "ds_shadcn",
+        "ds_mix",
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_shadcn",
+      "file": "packages/ds_shadcn/lib/src/shadcn_bridge.dart",
+      "line": 7,
+      "kind": "class",
+      "name": "ShadcnBrandBridge",
+      "signature": "class ShadcnBrandBridge",
+      "doc": "Maps a [BrandConfig] to a shadcn color scheme and theme with WCAG-safe dark-mode contrast (including dark or achromatic brand primaries like Zinc).",
+      "members": [
+        "static double contrastRatio(Color a, Color b)",
+        "static ShadColorScheme colorScheme(BrandConfig brand, Brightness brightness = Brightness.light)",
+        "static ShadThemeData theme(BrandConfig brand, Brightness brightness = Brightness.light)"
+      ],
+      "visibleIn": [
+        "ds_shadcn"
+      ]
+    },
+    {
+      "package": "ds_shadcn",
+      "file": "packages/ds_shadcn/lib/src/shadcn_bridge.dart",
+      "line": 131,
+      "kind": "class",
+      "name": "ShadcnBrandApp",
+      "signature": "class ShadcnBrandApp extends StatelessWidget",
+      "doc": "App root for the minimalist tier.",
+      "members": [
+        "ShadcnBrandApp(super.key, required this.brand, required this.home, this.brightness = Brightness.light)",
+        "final BrandConfig brand",
+        "final Widget home",
+        "final Brightness brightness",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_shadcn"
+      ]
+    },
+    {
+      "package": "ds_shadcn",
+      "file": "packages/ds_shadcn/lib/src/shadcn_bridge.dart",
+      "line": 162,
+      "kind": "class",
+      "name": "ShadcnAdminShellAdapter",
+      "signature": "class ShadcnAdminShellAdapter extends StatelessWidget",
+      "doc": "Admin shell adapter that keeps the restricted shell structure while the surrounding app uses shadcn_ui theming.",
+      "members": [
+        "ShadcnAdminShellAdapter(super.key, required this.sections, required this.selectedSectionId, required this.onSectionSelected, required this.body, this.selectedOptionId, this.onOptionSelected, this.title, this.railSubmenuBehavior = DsRailSubmenuBehavior.flyout, this.sideNavStyleMode, this.onSideNavStyleModeChanged, this.sideNavWidth, this.onSideNavWidthChanged, this.sideNavHidden, this.onSideNavHiddenChanged)",
+        "final List<DsNavSection> sections",
+        "final String selectedSectionId",
+        "final ValueChanged<String> onSectionSelected",
+        "final String? selectedOptionId",
+        "final ValueChanged<String>? onOptionSelected",
+        "final Widget body",
+        "final String? title",
+        "final DsRailSubmenuBehavior railSubmenuBehavior",
+        "final DsSideNavStyleMode? sideNavStyleMode",
+        "final ValueChanged<DsSideNavStyleMode>? onSideNavStyleModeChanged",
+        "final double? sideNavWidth",
+        "final ValueChanged<double>? onSideNavWidthChanged",
+        "final bool? sideNavHidden",
+        "final ValueChanged<bool>? onSideNavHiddenChanged",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_shadcn"
+      ]
+    },
+    {
+      "package": "ds_mix",
+      "file": "packages/ds_mix/lib/src/mix_tokens.dart",
+      "line": 5,
+      "kind": "class",
+      "name": "DsMixTokens",
+      "signature": "class DsMixTokens",
+      "doc": "Named Mix tokens derived from a [BrandConfig].",
+      "members": [
+        "static primary",
+        "static secondary",
+        "static surface",
+        "static ink",
+        "static danger",
+        "static spaceSm",
+        "static spaceMd",
+        "static spaceLg",
+        "static radiusMd",
+        "static radiusLg",
+        "static Map<ColorToken, Color> colors(BrandConfig brand)",
+        "static Map<SpaceToken, double> spaces(BrandConfig brand)",
+        "static Map<RadiusToken, Radius> radii(BrandConfig brand)"
+      ],
+      "visibleIn": [
+        "ds_mix"
+      ]
+    },
+    {
+      "package": "ds_mix",
+      "file": "packages/ds_mix/lib/src/mix_tokens.dart",
+      "line": 42,
+      "kind": "class",
+      "name": "DsMixScope",
+      "signature": "class DsMixScope extends StatelessWidget",
+      "doc": "Installs Mix tokens and the Material brand theme for custom compositions.",
+      "members": [
+        "DsMixScope(super.key, required this.brand, required this.child)",
+        "final BrandConfig brand",
+        "final Widget child",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_mix"
+      ]
+    },
+    {
+      "package": "ds_mix",
+      "file": "packages/ds_mix/lib/src/primitives.dart",
+      "line": 5,
+      "kind": "class",
+      "name": "DsMixSurface",
+      "signature": "class DsMixSurface extends StatelessWidget",
+      "doc": "Composable surface primitive. Callers may replace [style] entirely.",
+      "members": [
+        "DsMixSurface(super.key, required this.child, this.style)",
+        "final Widget child",
+        "final BoxStyler? style",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_mix"
+      ]
+    },
+    {
+      "package": "ds_mix",
+      "file": "packages/ds_mix/lib/src/primitives.dart",
+      "line": 28,
+      "kind": "class",
+      "name": "DsMixButton",
+      "signature": "class DsMixButton extends StatelessWidget",
+      "doc": "Composable action primitive. The style is fully overridable.",
+      "members": [
+        "DsMixButton(super.key, required this.label, this.onPressed, this.style, this.icon, this.leading)",
+        "final String label",
+        "final VoidCallback? onPressed",
+        "final BoxStyler? style",
+        "final IconData? icon",
+        "final Widget? leading",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_mix"
+      ]
+    },
+    {
+      "package": "ds_material",
+      "file": "packages/ds_material/lib/src/material_presets.dart",
+      "line": 4,
+      "kind": "enum",
+      "name": "DsMaterialPreset",
+      "signature": "enum DsMaterialPreset",
+      "doc": "Visual density presets inspired by catalog-ready Material 3 admin layouts.",
+      "members": [
+        "comfortable",
+        "compact",
+        "highContrast"
+      ],
+      "visibleIn": [
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_material",
+      "file": "packages/ds_material/lib/src/material_presets.dart",
+      "line": 7,
+      "kind": "class",
+      "name": "DsMaterialThemes",
+      "signature": "class DsMaterialThemes",
+      "doc": "Builds Material 3 themes from [BrandConfig] plus a catalog preset.",
+      "members": [
+        "static ThemeData light(BrandConfig brand, DsMaterialPreset preset = DsMaterialPreset.comfortable)",
+        "static ThemeData dark(BrandConfig brand, DsMaterialPreset preset = DsMaterialPreset.comfortable)"
+      ],
+      "visibleIn": [
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_material",
+      "file": "packages/ds_material/lib/src/material_presets.dart",
+      "line": 42,
+      "kind": "class",
+      "name": "DsMaterialApp",
+      "signature": "class DsMaterialApp extends StatelessWidget",
+      "doc": "Material 3 app that reuses the restricted admin templates.",
+      "members": [
+        "DsMaterialApp(super.key, required this.brand, required this.home, this.preset = DsMaterialPreset.comfortable)",
+        "final BrandConfig brand",
+        "final Widget home",
+        "final DsMaterialPreset preset",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_material"
+      ]
+    },
+    {
+      "package": "ds_material",
+      "file": "packages/ds_material/lib/src/material_presets.dart",
+      "line": 66,
+      "kind": "class",
+      "name": "DsMaterialAdminShell",
+      "signature": "class DsMaterialAdminShell extends StatelessWidget",
+      "doc": "Catalog-ready admin shell. Structure stays the starter shell; density comes from the selected Material preset.",
+      "members": [
+        "DsMaterialAdminShell(super.key, required this.sections, required this.selectedSectionId, required this.onSectionSelected, required this.body, this.selectedOptionId, this.onOptionSelected, this.title, this.railSubmenuBehavior = DsRailSubmenuBehavior.flyout, this.sideNavStyleMode, this.onSideNavStyleModeChanged, this.sideNavWidth, this.onSideNavWidthChanged, this.sideNavHidden, this.onSideNavHiddenChanged)",
+        "final List<DsNavSection> sections",
+        "final String selectedSectionId",
+        "final ValueChanged<String> onSectionSelected",
+        "final String? selectedOptionId",
+        "final ValueChanged<String>? onOptionSelected",
+        "final Widget body",
+        "final String? title",
+        "final DsRailSubmenuBehavior railSubmenuBehavior",
+        "final DsSideNavStyleMode? sideNavStyleMode",
+        "final ValueChanged<DsSideNavStyleMode>? onSideNavStyleModeChanged",
+        "final double? sideNavWidth",
+        "final ValueChanged<double>? onSideNavWidthChanged",
+        "final bool? sideNavHidden",
+        "final ValueChanged<bool>? onSideNavHiddenChanged",
+        "Widget build(BuildContext context)"
+      ],
+      "visibleIn": [
+        "ds_material"
+      ]
+    }
+  ]
+}
