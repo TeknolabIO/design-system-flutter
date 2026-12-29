@@ -133,6 +133,18 @@ The default style is `DsFieldStyle.outlined`. Outlined style matches `DsTextFiel
 
 Added in v1 commit `c2ebf17`.
 
+### Locale policy
+
+Calendar month names, weekday names, the first day of the week, and displayed dates and times follow a locale. The resolution order is the widget `locale`, then `DsLocaleScope`, then `Localizations.maybeLocaleOf(context)`, then the platform locale, then `en_US`. Names and formats come from `package:intl` date symbols, which are bundled and load synchronously, including on web and Wasm.
+
+The first day of the week follows `DateSymbols.FIRSTDAYOFWEEK`. In `intl` 0.20.3, `en_US`, `pt_BR` and `ja_JP` start on Sunday; `es_ES`, `fr_FR`, `de_DE` and `en_GB` start on Monday.
+
+Tooltips and accessibility names use `MaterialLocalizations` when the app provides it, and otherwise keep the English default. Apps are not required to add `flutter_localizations`. Translated Material strings appear only when the app installs those delegates and lists the locale in `supportedLocales`.
+
+Each of these strings also has an override parameter. Summary prefixes `Selected:` and `From … (pick end)` stay English unless `selectedLabelBuilder` or `rangeStartLabelBuilder` is set. `Close drawer`, `Previous slide`, `Next slide`, `Decrease`, `Increase`, and the expand, collapse, hide and resize side-navigation labels have no Material equivalent and stay English unless overridden.
+
+Added in v1 commit `bbca4ed`.
+
 
 ### DsAccordion
 `DsAccordion({Key? key, required List<DsAccordionItem> items, int? initiallyExpanded = 0})`
