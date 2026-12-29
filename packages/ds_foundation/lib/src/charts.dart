@@ -609,12 +609,20 @@ class DsCarousel extends StatefulWidget {
     this.height = 240,
     this.showControls = true,
     this.showCounter = true,
+    this.previousSlideTooltip,
+    this.nextSlideTooltip,
   });
 
   final List<Widget> children;
   final double height;
   final bool showControls;
   final bool showCounter;
+
+  /// Tooltip of the previous-slide button. Defaults to `Previous slide`.
+  final String? previousSlideTooltip;
+
+  /// Tooltip of the next-slide button. Defaults to `Next slide`.
+  final String? nextSlideTooltip;
 
   @override
   State<DsCarousel> createState() => _DsCarouselState();
@@ -682,7 +690,7 @@ class _DsCarouselState extends State<DsCarousel> {
                         ),
                         child: DsIconButton(
                           icon: Icons.chevron_left,
-                          tooltip: 'Previous slide',
+                          tooltip: widget.previousSlideTooltip ?? 'Previous slide',
                           variant: DsIconButtonVariant.outline,
                           size: 36,
                           iconSize: 20,
@@ -709,7 +717,7 @@ class _DsCarouselState extends State<DsCarousel> {
                         ),
                         child: DsIconButton(
                           icon: Icons.chevron_right,
-                          tooltip: 'Next slide',
+                          tooltip: widget.nextSlideTooltip ?? 'Next slide',
                           variant: DsIconButtonVariant.outline,
                           size: 36,
                           iconSize: 20,

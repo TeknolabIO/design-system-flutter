@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import 'atoms.dart';
 import 'look.dart';
+import 'locale.dart';
 import 'molecules.dart';
 
 enum DsModalPlacement { dialog, sheet }
@@ -157,16 +158,21 @@ class DsMenu extends StatelessWidget {
     super.key,
     required this.items,
     this.icon = Icons.more_horiz,
-    this.tooltip = 'Open menu',
+    this.tooltip,
   });
 
   final List<DsMenuItem> items;
   final IconData icon;
-  final String tooltip;
+  /// Tooltip of the menu button. Defaults to
+  /// [MaterialLocalizations.showMenuTooltip], or `Open menu`.
+  final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
     final paint = DsPaint.of(context);
+    final resolvedTooltip = tooltip ??
+        dsMaterialLocalizations(context)?.showMenuTooltip ??
+        'Open menu';
     return MenuAnchor(
       style: MenuStyle(
         backgroundColor: WidgetStatePropertyAll(paint.colors.surface),
@@ -194,7 +200,7 @@ class DsMenu extends StatelessWidget {
       builder: (context, controller, child) {
         return DsIconButton(
           icon: icon,
-          tooltip: tooltip,
+          tooltip: resolvedTooltip,
           variant: DsIconButtonVariant.outline,
           onPressed: () => controller.isOpen ? controller.close() : controller.open(),
         );
@@ -363,36 +369,6 @@ class DsDateTimeRange {
   final DateTime end;
 }
 
-const List<String> _kMonthNames = <String>[
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
-const List<String> _kShortMonthNames = <String>[
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
-
 /// Inline calendar for a single date, a date range, or a time.
 class DsDateTimePicker extends StatefulWidget {
   const DsDateTimePicker({
@@ -405,6 +381,12 @@ class DsDateTimePicker extends StatefulWidget {
     this.onRangeChanged,
     this.onTimeChanged,
     this.enabled = true,
+    this.locale,
+    this.previousMonthTooltip,
+    this.nextMonthTooltip,
+    this.selectTimeLabel,
+    this.selectedLabelBuilder,
+    this.rangeStartLabelBuilder,
   });
 
   final DsDateTimeMode mode;
@@ -417,6 +399,33 @@ class DsDateTimePicker extends StatefulWidget {
 
   /// When false, the picker is muted and ignores day, month and time changes.
   final bool enabled;
+
+  /// Locale for month names, weekday names, the first day of the week, and the
+  /// displayed date and time.
+  ///
+  /// When null, the picker uses [DsLocaleScope], then the app locale, then the
+  /// platform locale, then `en_US`.
+  final Locale? locale;
+
+  /// Tooltip of the previous-month button. Defaults to
+  /// [MaterialLocalizations.previousMonthTooltip].
+  final String? previousMonthTooltip;
+
+  /// Tooltip of the next-month button. Defaults to
+  /// [MaterialLocalizations.nextMonthTooltip].
+  final String? nextMonthTooltip;
+
+  /// Heading of the time picker. Defaults to
+  /// [MaterialLocalizations.timePickerDialHelpText].
+  final String? selectTimeLabel;
+
+  /// Builds the summary under a selected date. Receives the locale-formatted
+  /// date. Defaults to `Selected: <date>`.
+  final String Function(String formattedDate)? selectedLabelBuilder;
+
+  /// Builds the summary after the first day of a range is picked. Receives the
+  /// locale-formatted start date. Defaults to `From <date> (pick end)`.
+  final String Function(String formattedDate)? rangeStartLabelBuilder;
 
   @override
   State<DsDateTimePicker> createState() => _DsDateTimePickerState();
@@ -476,8 +485,6 @@ class _DsDateTimePickerState extends State<DsDateTimePicker> {
   bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
-  String _formatShort(DateTime d) =>
-      '${_kShortMonthNames[d.month - 1]} ${d.day}, ${d.year}';
 
   @override
   Widget build(BuildContext context) {
@@ -491,9 +498,9 @@ class _DsDateTimePickerState extends State<DsDateTimePicker> {
 
   Widget _buildPicker(BuildContext context) {
     final paint = DsPaint.of(context);
+    final calendar = DsCalendarLocale.of(context, widget.locale);
+    final material = dsMaterialLocalizations(context);
     if (widget.mode == DsDateTimeMode.time) {
-      final hh = _time.hour.toString().padLeft(2, '0');
-      final mm = _time.minute.toString().padLeft(2, '0');
       return DsSurfaceCard(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -504,7 +511,9 @@ class _DsDateTimePickerState extends State<DsDateTimePicker> {
                 Icon(Icons.schedule_outlined, size: 16, color: paint.colors.muted),
                 const SizedBox(width: 6),
                 Text(
-                  'Select Time',
+                  widget.selectTimeLabel ??
+                      material?.timePickerDialHelpText ??
+                      'Select Time',
                   style: TextStyle(
                     color: paint.colors.muted,
                     fontSize: 12,
@@ -519,7 +528,7 @@ class _DsDateTimePickerState extends State<DsDateTimePicker> {
                     borderRadius: BorderRadius.circular(99),
                   ),
                   child: Text(
-                    '$hh:$mm',
+                    calendar.time(_time),
                     style: TextStyle(
                       color: paint.colors.primary,
                       fontWeight: FontWeight.w700,
@@ -572,21 +581,28 @@ class _DsDateTimePickerState extends State<DsDateTimePicker> {
 
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final firstWeekday = DateTime(_month.year, _month.month, 1).weekday;
     final daysInMonth = DateTime(_month.year, _month.month + 1, 0).day;
-    final leading = firstWeekday - 1;
+    final leading = calendar.leadingBlanks(
+      DateTime(_month.year, _month.month, 1).weekday,
+    );
     final cells = leading + daysInMonth;
-    final monthLabel = '${_kMonthNames[_month.month - 1]} ${_month.year}';
+    final monthLabel = calendar.monthYear(_month);
+    final weekdayLabels = calendar.weekdayLabels;
 
     String? summary;
     if (widget.mode == DsDateTimeMode.range) {
       if (_rangeStart != null && _rangeEnd != null) {
-        summary = '${_formatShort(_rangeStart!)} – ${_formatShort(_rangeEnd!)}';
+        summary =
+            '${calendar.mediumDate(_rangeStart!)} – ${calendar.mediumDate(_rangeEnd!)}';
       } else if (_rangeStart != null) {
-        summary = 'From ${_formatShort(_rangeStart!)} (pick end)';
+        final start = calendar.mediumDate(_rangeStart!);
+        summary = widget.rangeStartLabelBuilder?.call(start) ??
+            'From $start (pick end)';
       }
     } else if (_selected != null) {
-      summary = 'Selected: ${_formatShort(_selected!)}';
+      final selected = calendar.mediumDate(_selected!);
+      summary = widget.selectedLabelBuilder?.call(selected) ??
+          'Selected: $selected';
     }
 
     return DsSurfaceCard(
@@ -599,7 +615,9 @@ class _DsDateTimePickerState extends State<DsDateTimePicker> {
               children: [
                 DsIconButton(
                   icon: Icons.chevron_left,
-                  tooltip: 'Previous month',
+                  tooltip: widget.previousMonthTooltip ??
+                      material?.previousMonthTooltip ??
+                      'Previous month',
                   variant: DsIconButtonVariant.outline,
                   size: 32,
                   iconSize: 18,
@@ -618,7 +636,9 @@ class _DsDateTimePickerState extends State<DsDateTimePicker> {
                 ),
                 DsIconButton(
                   icon: Icons.chevron_right,
-                  tooltip: 'Next month',
+                  tooltip: widget.nextMonthTooltip ??
+                      material?.nextMonthTooltip ??
+                      'Next month',
                   variant: DsIconButtonVariant.outline,
                   size: 32,
                   iconSize: 18,
@@ -629,7 +649,7 @@ class _DsDateTimePickerState extends State<DsDateTimePicker> {
             SizedBox(height: paint.brand.spacing.md),
             Row(
               children: [
-                for (final label in const ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'])
+                for (final label in weekdayLabels)
                   Expanded(
                     child: Text(
                       label,
@@ -1865,12 +1885,15 @@ Future<T?> showDsDrawer<T>(
   List<Widget> actions = const [],
   DsDrawerSide side = DsDrawerSide.right,
   double width = 420,
+  String? barrierLabel,
+  String? closeTooltip,
 }) {
   final scope = DsCatalogScope.maybeOf(context);
+  final material = dsMaterialLocalizations(context);
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: true,
-    barrierLabel: 'Close drawer',
+    barrierLabel: barrierLabel ?? 'Close drawer',
     barrierColor: Colors.black.withValues(alpha: 0.5),
     transitionDuration: const Duration(milliseconds: 240),
     pageBuilder: (dialogContext, _, _) {
@@ -1936,7 +1959,9 @@ Future<T?> showDsDrawer<T>(
                           ),
                           DsIconButton(
                             icon: Icons.close,
-                            tooltip: 'Close',
+                            tooltip: closeTooltip ??
+                                material?.closeButtonTooltip ??
+                                'Close',
                             size: 32,
                             onPressed: () => Navigator.of(dialogContext).pop(),
                           ),

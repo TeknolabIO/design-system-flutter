@@ -82,6 +82,7 @@ function serverInstructions(catalog: Catalog): string {
       "Selects: DsSelect.style (DsFieldStyle, default labelAbove) accepts DsFieldStyle.outlined for the DsTextField look with a floating label, plus helper and errorText, so selects align with text fields in a grid. See 'DsSelect outlined style' in AGENTS.md.",
       "Stepper: DsStepper.labelPosition (DsStepLabelPosition, default right) accepts top, bottom, left and right. top and bottom centre the label and wrap it onto up to two lines instead of ellipsizing. See 'DsStepper label position' in AGENTS.md.",
       "Localizable labels: DsOnboardingTemplate.stepLabelBuilder (current is 1-based, default STEP X OF Y) and label parameters on DsOnboardingPage, DsLoginPage, DsFilterBar, DsErrorState, DsDetailTemplate and DsCatalogTable keep the current English defaults. See 'Localizable labels' in AGENTS.md.",
+      "Locale-aware calendar: DsDateTimePicker.locale overrides DsLocaleScope, then the app locale, then the platform locale, then en_US. Month names, weekday names, first day of week and displayed date/time follow intl. Tooltips use MaterialLocalizations when present. See Locale-aware calendar and tooltips in AGENTS.md.",
       "The same guidance is available as MCP prompts: use-default-design-system plus one prompt per skill (prompts/list and prompts/get).",
     ].join(" ");
   }

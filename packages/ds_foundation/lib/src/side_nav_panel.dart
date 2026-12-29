@@ -2,8 +2,41 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'atoms.dart';
+import 'locale.dart';
 import 'look.dart';
 import 'organisms.dart';
+
+
+/// Tooltips and accessibility names of [DsSideNavPanel] controls.
+///
+/// A null field keeps the built-in English text, except [showMenuTooltip],
+/// which uses [MaterialLocalizations.showMenuTooltip] when that localization
+/// is available.
+class DsSideNavLabels {
+  const DsSideNavLabels({
+    this.expandMenuTooltip,
+    this.collapseMenuTooltip,
+    this.hideMenuTooltip,
+    this.showMenuTooltip,
+    this.resizeNavigationLabel,
+  });
+
+  /// Tooltip of the style toggle while the menu is a rail. Default: `Expand menu`.
+  final String? expandMenuTooltip;
+
+  /// Tooltip of the style toggle while the menu is expanded.
+  /// Default: `Collapse menu to rail`.
+  final String? collapseMenuTooltip;
+
+  /// Tooltip of the hide button. Default: `Hide menu`.
+  final String? hideMenuTooltip;
+
+  /// Tooltip of the restore button on the hidden strip.
+  final String? showMenuTooltip;
+
+  /// Semantics label of the resize divider. Default: `Resize navigation`.
+  final String? resizeNavigationLabel;
+}
 
 /// How the side menu chooses between its two visual styles.
 ///
@@ -75,6 +108,7 @@ class DsSideNavPanel extends StatefulWidget {
     this.hiddenStripWidth = 28,
     this.expandedIds,
     this.onExpandedChanged,
+    this.labels = const DsSideNavLabels(),
   });
 
   final List<DsNavItem> items;
@@ -116,6 +150,9 @@ class DsSideNavPanel extends StatefulWidget {
   final double hiddenStripWidth;
   final Set<String>? expandedIds;
   final ValueChanged<Set<String>>? onExpandedChanged;
+
+  /// Tooltips and the resize label of the panel controls.
+  final DsSideNavLabels labels;
 
   @override
   State<DsSideNavPanel> createState() => _DsSideNavPanelState();
@@ -248,6 +285,7 @@ class _DsSideNavPanelState extends State<DsSideNavPanel> {
           ? _SideNavPanelControls(
               rail: rail,
               hideable: widget.hideable,
+              labels: widget.labels,
               onToggleStyle: _toggleStyle,
               onHide: () => _setHidden(true),
             )
@@ -292,6 +330,7 @@ class _DsSideNavPanelState extends State<DsSideNavPanel> {
     final column = hidden
         ? _HiddenStrip(
             width: widget.hiddenStripWidth,
+            labels: widget.labels,
             onRestore: () => _setHidden(false),
           )
         : LayoutBuilder(
@@ -315,6 +354,7 @@ class _DsSideNavPanelState extends State<DsSideNavPanel> {
         ),
         if (!hidden && widget.resizable)
           _ResizeDivider(
+            labels: widget.labels,
             focused: _dividerFocused,
             width: _currentWidth,
             minWidth: widget.railWidth,
@@ -341,10 +381,12 @@ class _SideNavPanelControls extends StatelessWidget {
     required this.hideable,
     required this.onToggleStyle,
     required this.onHide,
+    required this.labels,
   });
 
   final bool rail;
   final bool hideable;
+  final DsSideNavLabels labels;
   final VoidCallback onToggleStyle;
   final VoidCallback onHide;
 
@@ -352,7 +394,9 @@ class _SideNavPanelControls extends StatelessWidget {
   Widget build(BuildContext context) {
     final paint = DsPaint.of(context);
     final toggle = DsTooltip(
-      message: rail ? 'Expand menu' : 'Collapse menu to rail',
+      message: rail
+          ? (labels.expandMenuTooltip ?? 'Expand menu')
+          : (labels.collapseMenuTooltip ?? 'Collapse menu to rail'),
       child: DsIconButton(
         key: const ValueKey('ds-side-nav-style-toggle'),
         icon: rail ? Icons.keyboard_double_arrow_right : Icons.keyboard_double_arrow_left,
@@ -361,7 +405,7 @@ class _SideNavPanelControls extends StatelessWidget {
     );
     final hide = hideable
         ? DsTooltip(
-            message: 'Hide menu',
+            message: labels.hideMenuTooltip ?? 'Hide menu',
             child: DsIconButton(
               key: const ValueKey('ds-side-nav-hide'),
               icon: Icons.view_sidebar_outlined,
@@ -403,9 +447,14 @@ class _SideNavPanelControls extends StatelessWidget {
 }
 
 class _HiddenStrip extends StatelessWidget {
-  const _HiddenStrip({required this.width, required this.onRestore});
+  const _HiddenStrip({
+    required this.width,
+    required this.onRestore,
+    required this.labels,
+  });
 
   final double width;
+  final DsSideNavLabels labels;
   final VoidCallback onRestore;
 
   @override
@@ -421,7 +470,9 @@ class _HiddenStrip extends StatelessWidget {
       alignment: Alignment.topCenter,
       padding: const EdgeInsets.only(top: 14),
       child: DsTooltip(
-        message: 'Show menu',
+        message: labels.showMenuTooltip ??
+            dsMaterialLocalizations(context)?.showMenuTooltip ??
+            'Show menu',
         child: IconButton(
         key: const ValueKey('ds-side-nav-restore'),
         padding: EdgeInsets.zero,
@@ -437,6 +488,7 @@ class _HiddenStrip extends StatelessWidget {
 
 class _ResizeDivider extends StatelessWidget {
   const _ResizeDivider({
+    required this.labels,
     required this.focused,
     required this.width,
     required this.minWidth,
@@ -450,6 +502,7 @@ class _ResizeDivider extends StatelessWidget {
     required this.focusColor,
   });
 
+  final DsSideNavLabels labels;
   final bool focused;
   final double width;
   final double minWidth;
@@ -466,7 +519,7 @@ class _ResizeDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       slider: true,
-      label: 'Resize navigation',
+      label: labels.resizeNavigationLabel ?? 'Resize navigation',
       value: width.round().toString(),
       child: Focus(
         onFocusChange: onFocusChange,

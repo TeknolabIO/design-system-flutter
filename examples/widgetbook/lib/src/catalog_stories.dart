@@ -313,6 +313,7 @@ List<WidgetbookComponent> buildFoundationOrganismComponents() => [
     name: 'Tables & Date/Time Pickers',
     useCases: [
       _case('DsCatalogTable & DsDateTimePicker', (context) => _frame(const _TableDemo())),
+      _case('DsDateTimePicker locale', (context) => _frame(const _DatePickerLocaleDemo())),
     ],
   ),
   WidgetbookComponent(
@@ -2425,6 +2426,52 @@ class _StepperLabelPositionDemo extends StatelessWidget {
           child: DsStepper(steps: _long, currentIndex: 1, labelPosition: position),
         ),
       ],
+    );
+  }
+}
+
+class _DatePickerLocaleDemo extends StatelessWidget {
+  const _DatePickerLocaleDemo();
+
+  static const _locales = <String, Locale>{
+    'en_US': Locale('en', 'US'),
+    'pt_BR': Locale('pt', 'BR'),
+    'es_ES': Locale('es', 'ES'),
+    'fr_FR': Locale('fr', 'FR'),
+    'de_DE': Locale('de', 'DE'),
+    'ja_JP': Locale('ja', 'JP'),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final name = context.knobs.object.dropdown<String>(
+      label: 'Locale',
+      options: _locales.keys.toList(),
+      initialOption: 'pt_BR',
+    );
+    final locale = _locales[name]!;
+    final now = DateTime(2026, 3, 15);
+    return DsLocaleScope(
+      locale: locale,
+      child: Wrap(
+        spacing: 16,
+        runSpacing: 16,
+        alignment: WrapAlignment.center,
+        children: [
+          DsDateTimePicker(initialDate: now),
+          DsDateTimePicker(
+            mode: DsDateTimeMode.range,
+            initialRange: DsDateTimeRange(
+              start: DateTime(2026, 3, 8),
+              end: DateTime(2026, 3, 16),
+            ),
+          ),
+          const DsDateTimePicker(
+            mode: DsDateTimeMode.time,
+            initialTime: TimeOfDay(hour: 14, minute: 5),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -376,7 +376,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byTooltip('Open navigation'));
+    await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Setup / MCP'));
     await tester.pumpAndSettle();

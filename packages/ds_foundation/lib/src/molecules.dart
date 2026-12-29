@@ -2,6 +2,7 @@ import 'package:ds_tokens/ds_tokens.dart';
 import 'package:flutter/material.dart';
 
 import 'atoms.dart';
+import 'locale.dart';
 import 'look.dart';
 import 'outlined_field.dart';
 
@@ -442,6 +443,8 @@ class DsQuantityStepper extends StatelessWidget {
     this.max = 99,
     this.step = 1,
     this.enabled = true,
+    this.decreaseTooltip,
+    this.increaseTooltip,
   });
 
   final int value;
@@ -452,6 +455,12 @@ class DsQuantityStepper extends StatelessWidget {
 
   /// When false, both buttons are disabled and the value is muted.
   final bool enabled;
+
+  /// Tooltip of the decrease button. Defaults to `Decrease`.
+  final String? decreaseTooltip;
+
+  /// Tooltip of the increase button. Defaults to `Increase`.
+  final String? increaseTooltip;
 
   @override
   Widget build(BuildContext context) {
@@ -467,7 +476,7 @@ class DsQuantityStepper extends StatelessWidget {
         children: [
           DsIconButton(
             icon: Icons.remove,
-            tooltip: 'Decrease',
+            tooltip: decreaseTooltip ?? 'Decrease',
             onPressed: !enabled || onChanged == null || value <= min ? null : () => onChanged!(value - step),
           ),
           SizedBox(
@@ -483,7 +492,7 @@ class DsQuantityStepper extends StatelessWidget {
           ),
           DsIconButton(
             icon: Icons.add,
-            tooltip: 'Increase',
+            tooltip: increaseTooltip ?? 'Increase',
             onPressed: !enabled || onChanged == null || value >= max ? null : () => onChanged!(value + step),
           ),
         ],
@@ -665,6 +674,8 @@ class DsPagination extends StatelessWidget {
     required this.pageCount,
     this.totalCount,
     this.onPageChanged,
+    this.previousPageTooltip,
+    this.nextPageTooltip,
   });
 
   final int page;
@@ -672,9 +683,18 @@ class DsPagination extends StatelessWidget {
   final int? totalCount;
   final ValueChanged<int>? onPageChanged;
 
+  /// Tooltip of the previous-page button. Defaults to
+  /// [MaterialLocalizations.previousPageTooltip].
+  final String? previousPageTooltip;
+
+  /// Tooltip of the next-page button. Defaults to
+  /// [MaterialLocalizations.nextPageTooltip].
+  final String? nextPageTooltip;
+
   @override
   Widget build(BuildContext context) {
     final paint = DsPaint.of(context);
+    final material = dsMaterialLocalizations(context);
     final pages = <int>[];
     final start = (page - 2).clamp(1, pageCount < 1 ? 1 : pageCount);
     final end = (start + 4).clamp(1, pageCount < 1 ? 1 : pageCount);
@@ -687,7 +707,7 @@ class DsPagination extends StatelessWidget {
       children: [
         DsIconButton(
           icon: Icons.chevron_left,
-          tooltip: 'Previous page',
+          tooltip: previousPageTooltip ?? material?.previousPageTooltip ?? 'Previous page',
           variant: DsIconButtonVariant.outline,
           size: 36,
           onPressed: page > 1 && onPageChanged != null ? () => onPageChanged!(page - 1) : null,
@@ -723,7 +743,7 @@ class DsPagination extends StatelessWidget {
           ),
         DsIconButton(
           icon: Icons.chevron_right,
-          tooltip: 'Next page',
+          tooltip: nextPageTooltip ?? material?.nextPageTooltip ?? 'Next page',
           variant: DsIconButtonVariant.outline,
           size: 36,
           onPressed: page < pageCount && onPageChanged != null ? () => onPageChanged!(page + 1) : null,
@@ -1285,6 +1305,7 @@ class DsAlert extends StatelessWidget {
     this.icon,
     this.action,
     this.onDismiss,
+    this.dismissTooltip,
   });
 
   final String title;
@@ -1293,6 +1314,10 @@ class DsAlert extends StatelessWidget {
   final IconData? icon;
   final Widget? action;
   final VoidCallback? onDismiss;
+
+  /// Tooltip of the dismiss button. Defaults to
+  /// [MaterialLocalizations.modalBarrierDismissLabel].
+  final String? dismissTooltip;
 
   IconData _defaultIcon() {
     switch (tone) {
@@ -1371,7 +1396,9 @@ class DsAlert extends StatelessWidget {
             SizedBox(width: paint.brand.spacing.xs),
             DsIconButton(
               icon: Icons.close,
-              tooltip: 'Dismiss',
+              tooltip: dismissTooltip ??
+                  dsMaterialLocalizations(context)?.modalBarrierDismissLabel ??
+                  'Dismiss',
               size: 28,
               iconSize: 16,
               onPressed: onDismiss,

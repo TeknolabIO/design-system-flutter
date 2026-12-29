@@ -285,4 +285,64 @@ Built-in English strings can be replaced without changing the default text.
 - `DsCatalogTable.loadingLabel` (`Loading rows`). `emptyLabel` (`No rows`) was already a parameter.
 - `DsFileDrop.label` (`Drop files here`) and `browseLabel` (`Browse files`), `DsSettingsTemplate.saveLabel` (`Save changes`) and `discardLabel` (`Discard`), and `DsLoadingState.label` (`Loading`) were already parameters.
 
-Not parameterized in this release: semantic tooltips and control names such as `Previous slide`, `Next slide`, `Previous page`, `Next page`, `Decrease`, `Increase`, `Dismiss`, `Close`, `Close drawer`, side-navigation tooltips, and the calendar month and weekday names.
+Calendar names and the remaining tooltips are covered in the next section.
+
+## Locale-aware calendar and tooltips
+
+`DsDateTimePicker` takes month names, weekday names, the first day of the week, and the displayed date and time from a locale.
+
+Resolution order:
+
+1. The picker's own `locale` (`Locale?`, default `null`).
+2. The nearest `DsLocaleScope.locale`.
+3. `Localizations.maybeLocaleOf(context)`, which is the locale Flutter resolved for the app.
+4. The platform locale.
+5. `en_US`.
+
+`DsLocaleScope` is an app-level default:
+
+```dart
+DsLocaleScope(
+  locale: const Locale('pt', 'BR'),
+  child: app,
+)
+```
+
+A region such as `fr_FR` falls back to the language (`fr`) when `intl` has no regional symbols. `intl` date symbols are bundled, including on web and Wasm, and load synchronously. Apps do not call `initializeDateFormatting`.
+
+The first day of the week follows `intl` `DateSymbols.FIRSTDAYOFWEEK` (0 = Monday, 6 = Sunday). `en_US`, `pt_BR` and `ja_JP` start on Sunday. `es_ES`, `fr_FR`, `de_DE` and `en_GB` start on Monday.
+
+The month heading uses `DateFormat.yMMMM`, the selected date and range use `DateFormat.yMMMd`, and the time badge uses `DateFormat.jm` (12-hour or 24-hour per locale).
+
+The app locale is the locale Flutter resolved. To let the system locale reach the calendar, list it in `MaterialApp.supportedLocales`. `flutter_localizations` is not required for calendar names. Without it, an unsupported locale can fall back to `en_US`; set `DsDateTimePicker.locale` or `DsLocaleScope` instead.
+
+Summary prefixes stay English unless overridden:
+
+- `selectedLabelBuilder`: `String Function(String formattedDate)?`, default `Selected: <date>`.
+- `rangeStartLabelBuilder`: `String Function(String formattedDate)?`, default `From <date> (pick end)`.
+
+Tooltips and accessibility names use `MaterialLocalizations` when that localization is in the tree. `MaterialApp` always installs English `DefaultMaterialLocalizations`. Translated strings need `flutter_localizations`:
+
+```dart
+MaterialApp(
+  localizationsDelegates: GlobalMaterialLocalizations.delegates,
+  supportedLocales: const [Locale('en', 'US'), Locale('pt', 'BR')],
+)
+```
+
+Without those delegates, a `pt_BR` app still shows the English Material strings. The design system does not require `flutter_localizations`.
+
+| Control | Default source | Override |
+| --- | --- | --- |
+| Previous / next month | `previousMonthTooltip` / `nextMonthTooltip` | `DsDateTimePicker.previousMonthTooltip`, `nextMonthTooltip` |
+| Select time | `timePickerDialHelpText` | `DsDateTimePicker.selectTimeLabel` |
+| Previous / next page | `previousPageTooltip` / `nextPageTooltip` | `DsPagination.previousPageTooltip`, `nextPageTooltip` |
+| Dismiss alert | `modalBarrierDismissLabel` | `DsAlert.dismissTooltip` |
+| Close drawer button | `closeButtonTooltip` | `showDsDrawer(closeTooltip: ...)` |
+| Open menu | `showMenuTooltip` (`Show menu`; previously the fixed text `Open menu`) | `DsMenu.tooltip` |
+| Open navigation | `openAppDrawerTooltip` (`Open navigation menu`; previously `Open navigation`) | `DsAppShell.openNavigationTooltip` |
+| Show menu on the hidden side-nav strip | `showMenuTooltip` | `DsSideNavLabels.showMenuTooltip` |
+| Previous / next slide | English `Previous slide` / `Next slide` | `DsCarousel.previousSlideTooltip`, `nextSlideTooltip` |
+| Decrease / increase | English `Decrease` / `Increase` | `DsQuantityStepper.decreaseTooltip`, `increaseTooltip` |
+| Close drawer barrier | English `Close drawer` | `showDsDrawer(barrierLabel: ...)` |
+| Expand / collapse / hide menu, resize navigation | English | `DsSideNavLabels` and `DsAppShell.sideNavLabels` |

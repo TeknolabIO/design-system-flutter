@@ -258,7 +258,7 @@ void main() {
     await tester.pumpWidget(shell());
     await tester.pumpAndSettle();
     expect(find.byType(DsSideNavPanel), findsNothing);
-    await tester.tap(find.byTooltip('Open navigation'));
+    await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Network'));
     await tester.pumpAndSettle();

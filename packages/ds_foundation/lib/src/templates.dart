@@ -2,6 +2,7 @@ import 'package:ds_tokens/ds_tokens.dart';
 import 'package:flutter/material.dart';
 
 import 'atoms.dart';
+import 'locale.dart';
 import 'look.dart';
 import 'molecules.dart';
 import 'organisms.dart';
@@ -37,6 +38,8 @@ class DsAppShell extends StatelessWidget {
     this.onSideNavHiddenChanged,
     this.sideNavResizable = true,
     this.sideNavHideable = true,
+    this.openNavigationTooltip,
+    this.sideNavLabels = const DsSideNavLabels(),
   });
 
   final String title;
@@ -70,6 +73,13 @@ class DsAppShell extends StatelessWidget {
   final ValueChanged<bool>? onSideNavHiddenChanged;
   final bool sideNavResizable;
   final bool sideNavHideable;
+
+  /// Tooltip of the narrow-layout menu button. Defaults to
+  /// [MaterialLocalizations.openAppDrawerTooltip], or `Open navigation`.
+  final String? openNavigationTooltip;
+
+  /// Tooltips and the resize label of the side navigation panel.
+  final DsSideNavLabels sideNavLabels;
 
   @override
   Widget build(BuildContext context) {
@@ -118,6 +128,7 @@ class DsAppShell extends StatelessWidget {
                   onHiddenChanged: onSideNavHiddenChanged,
                   resizable: sideNavResizable,
                   hideable: sideNavHideable,
+                  labels: sideNavLabels,
                   child: Column(
                     children: [
                       Builder(
@@ -150,7 +161,10 @@ class DsAppShell extends StatelessWidget {
                             ? null
                             : DsIconButton(
                                 icon: Icons.menu,
-                                tooltip: 'Open navigation',
+                                tooltip: openNavigationTooltip ??
+                                    dsMaterialLocalizations(context)
+                                        ?.openAppDrawerTooltip ??
+                                    'Open navigation',
                                 onPressed: () => Scaffold.of(context).openDrawer(),
                               ),
                         actions: actions,
