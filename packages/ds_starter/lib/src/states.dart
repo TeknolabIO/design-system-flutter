@@ -72,11 +72,15 @@ class DsErrorState extends StatelessWidget {
     required this.title,
     this.message,
     this.onRetry,
+    this.retryLabel = 'Try again',
   });
 
   final String title;
   final String? message;
   final VoidCallback? onRetry;
+
+  /// Retry action label. Defaults to `Try again`.
+  final String retryLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +88,7 @@ class DsErrorState extends StatelessWidget {
       title: title,
       message: message,
       icon: Icons.error_outline,
-      actionLabel: onRetry == null ? null : 'Try again',
+      actionLabel: onRetry == null ? null : retryLabel,
       onAction: onRetry,
     );
   }

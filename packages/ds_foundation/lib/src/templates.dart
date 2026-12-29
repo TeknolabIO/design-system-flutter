@@ -528,6 +528,8 @@ class DsSectionTemplate extends StatelessWidget {
 }
 
 
+String _defaultStepLabel(int current, int total) => 'STEP $current OF $total';
+
 /// Multi-step onboarding flow with DsStepper, elevated step card, and navigation footer.
 class DsOnboardingTemplate extends StatelessWidget {
   const DsOnboardingTemplate({
@@ -544,6 +546,7 @@ class DsOnboardingTemplate extends StatelessWidget {
     this.continueLabel,
     this.backLabel = 'Back',
     this.skipLabel = 'Skip for now',
+    this.stepLabelBuilder,
   });
 
   final List<String> steps;
@@ -558,6 +561,10 @@ class DsOnboardingTemplate extends StatelessWidget {
   final String? continueLabel;
   final String backLabel;
   final String skipLabel;
+
+  /// Builds the step counter above the title. [current] is 1-based.
+  /// Defaults to the English text `STEP X OF Y`.
+  final String Function(int current, int total)? stepLabelBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -610,7 +617,7 @@ class DsOnboardingTemplate extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          'STEP ${currentStep + 1} OF ${steps.length}',
+                          (stepLabelBuilder ?? _defaultStepLabel)(currentStep + 1, steps.length),
                           style: TextStyle(
                             color: paint.colors.primary,
                             fontSize: 11,
@@ -1033,6 +1040,8 @@ class DsDetailTemplate extends StatelessWidget {
     this.actions = const [],
     this.metadata = const [],
     this.timeline = const [],
+    this.detailsLabel = 'Details',
+    this.timelineLabel = 'Activity Timeline',
   });
 
   final String title;
@@ -1043,6 +1052,12 @@ class DsDetailTemplate extends StatelessWidget {
   final Widget body;
   final List<DsDetailMetaItem> metadata;
   final List<DsTimelineItem> timeline;
+
+  /// Metadata sidebar heading. Defaults to `Details`.
+  final String detailsLabel;
+
+  /// Timeline heading. Defaults to `Activity Timeline`.
+  final String timelineLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -1059,7 +1074,7 @@ class DsDetailTemplate extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Details',
+                  detailsLabel,
                   style: TextStyle(
                     color: paint.colors.ink,
                     fontSize: 14,
@@ -1099,7 +1114,7 @@ class DsDetailTemplate extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Activity Timeline',
+                        timelineLabel,
                         style: TextStyle(
                           color: paint.colors.ink,
                           fontSize: 15,

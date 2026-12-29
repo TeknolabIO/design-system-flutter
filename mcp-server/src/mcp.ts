@@ -80,6 +80,8 @@ function serverInstructions(catalog: Catalog): string {
       "Settings: use DsSettingsTemplate for parameter settings; pass embedded: true to place it inside DsSectionTemplate or a tab body (for example the Parameters tab of a Setup page). Use DsCatalogButton or DsButton instead of raw Material buttons, and DsButton leading for logo buttons. See 'Settings templates, catalog buttons and leading button widgets' in AGENTS.md.",
       "Form fields: DsCatalogTextField and DsTextField accept enabled (default true), readOnly (default false), minLines (default null) and maxLines (default 1; above 1 or null is multiline). DsSelect, DsSwitch, DsCheckbox, DsRadio, DsRadioGroup, DsSegmentedControl, DsQuantityStepper, DsDateTimePicker and DsFileDrop accept enabled (default true). Use enabled: false for inherited values and readOnly: true for immutable IDs. See 'Form field states: disabled, read-only and multiline' in AGENTS.md.",
       "Selects: DsSelect.style (DsFieldStyle, default labelAbove) accepts DsFieldStyle.outlined for the DsTextField look with a floating label, plus helper and errorText, so selects align with text fields in a grid. See 'DsSelect outlined style' in AGENTS.md.",
+      "Stepper: DsStepper.labelPosition (DsStepLabelPosition, default right) accepts top, bottom, left and right. top and bottom centre the label and wrap it onto up to two lines instead of ellipsizing. See 'DsStepper label position' in AGENTS.md.",
+      "Localizable labels: DsOnboardingTemplate.stepLabelBuilder (current is 1-based, default STEP X OF Y) and label parameters on DsOnboardingPage, DsLoginPage, DsFilterBar, DsErrorState, DsDetailTemplate and DsCatalogTable keep the current English defaults. See 'Localizable labels' in AGENTS.md.",
       "The same guidance is available as MCP prompts: use-default-design-system plus one prompt per skill (prompts/list and prompts/get).",
     ].join(" ");
   }
@@ -389,6 +391,7 @@ function starterSnippet(catalog: Catalog, pkg: string): string {
         "// Multiline / read-only: DsCatalogTextField(label: 'Prompt', minLines: 3, maxLines: 8); DsCatalogTextField(label: 'Node Group ID', readOnly: true)",
         "// Full guide: AGENTS.md, section 'Form field states: disabled, read-only and multiline'.",
         "// Outlined select aligned with text fields: DsSelect<String>(label: 'VFS cache mode', style: DsFieldStyle.outlined, value: mode, enabled: customized, onChanged: ..., items: ...)",
+        "// Stepper labels below the circles: DsStepper(steps: steps, currentIndex: step, labelPosition: DsStepLabelPosition.bottom)",
         "",
         "void main() {",
         "  runApp(ShadApp(",

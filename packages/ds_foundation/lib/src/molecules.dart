@@ -593,6 +593,7 @@ class DsFilterBar extends StatelessWidget {
     this.onFilterToggled,
     this.onClear,
     this.actions = const [],
+    this.clearLabel = 'Clear',
   });
 
   final String searchHint;
@@ -602,6 +603,9 @@ class DsFilterBar extends StatelessWidget {
   final ValueChanged<String>? onFilterToggled;
   final VoidCallback? onClear;
   final List<Widget> actions;
+
+  /// Label of the clear button. Defaults to `Clear`.
+  final String clearLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -643,7 +647,7 @@ class DsFilterBar extends StatelessWidget {
           ),
         if (onClear != null)
           DsCatalogButton(
-            label: 'Clear',
+            label: clearLabel,
             variant: DsCatalogButtonVariant.ghost,
             size: DsCatalogButtonSize.sm,
             onPressed: onClear,
@@ -734,70 +738,188 @@ class DsPagination extends StatelessWidget {
   }
 }
 
+/// Where a [DsStepper] label sits relative to its step circle.
+enum DsStepLabelPosition {
+  /// Label centred above the circle, wrapping onto up to two lines.
+  top,
+
+  /// Label centred below the circle, wrapping onto up to two lines.
+  bottom,
+
+  /// Label to the left of the circle, mirroring [right].
+  left,
+
+  /// Label to the right of the circle. Current default.
+  right,
+}
+
 class DsStepper extends StatelessWidget {
   const DsStepper({
     super.key,
     required this.steps,
     required this.currentIndex,
+    this.labelPosition = DsStepLabelPosition.right,
   });
 
   final List<String> steps;
   final int currentIndex;
 
+  /// Label placement. Defaults to [DsStepLabelPosition.right], the original
+  /// layout with the label beside the circle.
+  final DsStepLabelPosition labelPosition;
+
   @override
   Widget build(BuildContext context) {
     final paint = DsPaint.of(context);
+    if (labelPosition == DsStepLabelPosition.top ||
+        labelPosition == DsStepLabelPosition.bottom) {
+      return _verticalLabels(paint);
+    }
+    final labelOnLeft = labelPosition == DsStepLabelPosition.left;
     return Row(
       children: [
         for (var i = 0; i < steps.length; i++) ...[
-          Container(
-            width: 30,
-            height: 30,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: i <= currentIndex ? paint.colors.primary : paint.colors.surface,
-              border: Border.all(
-                color: i <= currentIndex ? paint.colors.primary : paint.colors.border,
-                width: i == currentIndex ? paint.borderWidth + 0.5 : paint.borderWidth,
-              ),
-            ),
-            child: i < currentIndex
-                ? Icon(Icons.check, size: 15, color: paint.colors.onPrimary)
-                : Text(
-                    '${i + 1}',
-                    style: TextStyle(
-                      color: i == currentIndex ? paint.colors.onPrimary : paint.colors.muted,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12,
-                    ),
-                  ),
-          ),
-          SizedBox(width: paint.brand.spacing.sm),
-          Flexible(
-            child: Text(
-              steps[i],
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: i <= currentIndex ? paint.colors.ink : paint.colors.muted,
-                fontWeight: i == currentIndex ? FontWeight.w700 : FontWeight.w500,
-                fontSize: 13,
-              ),
-            ),
-          ),
-          if (i < steps.length - 1)
-            Expanded(
-              child: Container(
-                height: 2,
-                margin: EdgeInsets.symmetric(horizontal: paint.brand.spacing.sm),
-                decoration: BoxDecoration(
-                  color: i < currentIndex ? paint.colors.primary : paint.colors.border,
-                  borderRadius: BorderRadius.circular(99),
-                ),
-              ),
-            ),
+          if (labelOnLeft) ...[
+            Flexible(child: _sideLabel(paint, i)),
+            SizedBox(width: paint.brand.spacing.sm),
+          ],
+          _circle(paint, i),
+          if (!labelOnLeft) ...[
+            SizedBox(width: paint.brand.spacing.sm),
+            Flexible(child: _sideLabel(paint, i)),
+          ],
+          if (i < steps.length - 1) _sideConnector(paint, i),
         ],
       ],
+    );
+  }
+
+  Widget _circle(DsPaint paint, int i) {
+    return Container(
+      width: 30,
+      height: 30,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: i <= currentIndex ? paint.colors.primary : paint.colors.surface,
+        border: Border.all(
+          color: i <= currentIndex ? paint.colors.primary : paint.colors.border,
+          width: i == currentIndex ? paint.borderWidth + 0.5 : paint.borderWidth,
+        ),
+      ),
+      child: i < currentIndex
+          ? Icon(Icons.check, size: 15, color: paint.colors.onPrimary)
+          : Text(
+              '${i + 1}',
+              style: TextStyle(
+                color: i == currentIndex ? paint.colors.onPrimary : paint.colors.muted,
+                fontWeight: FontWeight.w700,
+                fontSize: 12,
+              ),
+            ),
+    );
+  }
+
+  TextStyle _labelStyle(DsPaint paint, int i) {
+    return TextStyle(
+      color: i <= currentIndex ? paint.colors.ink : paint.colors.muted,
+      fontWeight: i == currentIndex ? FontWeight.w700 : FontWeight.w500,
+      fontSize: 13,
+    );
+  }
+
+  Widget _sideLabel(DsPaint paint, int i) {
+    return Text(
+      steps[i],
+      overflow: TextOverflow.ellipsis,
+      style: _labelStyle(paint, i),
+    );
+  }
+
+  Widget _sideConnector(DsPaint paint, int i) {
+    return Expanded(
+      child: Container(
+        height: 2,
+        margin: EdgeInsets.symmetric(horizontal: paint.brand.spacing.sm),
+        decoration: BoxDecoration(
+          color: i < currentIndex ? paint.colors.primary : paint.colors.border,
+          borderRadius: BorderRadius.circular(99),
+        ),
+      ),
+    );
+  }
+
+  Widget _verticalLabels(DsPaint paint) {
+    final above = labelPosition == DsStepLabelPosition.top;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < steps.length; i++)
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (above) ...[
+                  _stackedLabel(paint, i),
+                  SizedBox(height: paint.brand.spacing.sm),
+                ],
+                SizedBox(
+                  height: 30,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: i == 0
+                                ? const SizedBox.shrink()
+                                : _line(paint, i - 1 < currentIndex),
+                          ),
+                          const SizedBox(width: 30),
+                          Expanded(
+                            child: i == steps.length - 1
+                                ? const SizedBox.shrink()
+                                : _line(paint, i < currentIndex),
+                          ),
+                        ],
+                      ),
+                      _circle(paint, i),
+                    ],
+                  ),
+                ),
+                if (!above) ...[
+                  SizedBox(height: paint.brand.spacing.sm),
+                  _stackedLabel(paint, i),
+                ],
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _line(DsPaint paint, bool done) {
+    return Container(
+      height: 2,
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      decoration: BoxDecoration(
+        color: done ? paint.colors.primary : paint.colors.border,
+        borderRadius: BorderRadius.circular(99),
+      ),
+    );
+  }
+
+  Widget _stackedLabel(DsPaint paint, int i) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Text(
+        steps[i],
+        textAlign: TextAlign.center,
+        maxLines: 2,
+        softWrap: true,
+        overflow: TextOverflow.clip,
+        style: _labelStyle(paint, i),
+      ),
     );
   }
 }

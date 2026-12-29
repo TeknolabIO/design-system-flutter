@@ -13,6 +13,12 @@ class DsLoginPage extends StatefulWidget {
     this.onForgotPassword,
     this.errorText,
     this.submitting = false,
+    this.submitLabel = 'Sign in',
+    this.forgotPasswordLabel = 'Forgot password',
+    this.emailLabel = 'Email',
+    this.passwordLabel = 'Password',
+    this.showPasswordTooltip = 'Show password',
+    this.hidePasswordTooltip = 'Hide password',
   });
 
   final String title;
@@ -21,6 +27,24 @@ class DsLoginPage extends StatefulWidget {
   final VoidCallback? onForgotPassword;
   final String? errorText;
   final bool submitting;
+
+  /// Submit button label. Defaults to `Sign in`.
+  final String submitLabel;
+
+  /// Forgot-password button label. Defaults to `Forgot password`.
+  final String forgotPasswordLabel;
+
+  /// Email field label. Defaults to `Email`.
+  final String emailLabel;
+
+  /// Password field label. Defaults to `Password`.
+  final String passwordLabel;
+
+  /// Tooltip when the password is hidden. Defaults to `Show password`.
+  final String showPasswordTooltip;
+
+  /// Tooltip when the password is visible. Defaults to `Hide password`.
+  final String hidePasswordTooltip;
 
   @override
   State<DsLoginPage> createState() => _DsLoginPageState();
@@ -65,20 +89,20 @@ class _DsLoginPageState extends State<DsLoginPage> {
             ],
             SizedBox(height: brand.spacing.lg),
             DsTextField(
-              label: 'Email',
+              label: widget.emailLabel,
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
             ),
             SizedBox(height: brand.spacing.md),
             DsTextField(
-              label: 'Password',
+              label: widget.passwordLabel,
               controller: _password,
               obscureText: _obscure,
               autofillHints: const [AutofillHints.password],
               onSubmitted: (_) => _submit(),
               suffix: IconButton(
-                tooltip: _obscure ? 'Show password' : 'Hide password',
+                tooltip: _obscure ? widget.showPasswordTooltip : widget.hidePasswordTooltip,
                 onPressed: () => setState(() => _obscure = !_obscure),
                 icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
               ),
@@ -92,13 +116,13 @@ class _DsLoginPageState extends State<DsLoginPage> {
             ],
             SizedBox(height: brand.spacing.lg),
             DsButton(
-              label: 'Sign in',
+              label: widget.submitLabel,
               loading: widget.submitting,
               onPressed: _submit,
             ),
             if (widget.onForgotPassword != null)
               DsButton(
-                label: 'Forgot password',
+                label: widget.forgotPasswordLabel,
                 variant: DsButtonVariant.ghost,
                 onPressed: widget.onForgotPassword,
               ),
@@ -159,11 +183,27 @@ class DsOnboardingPage extends StatefulWidget {
     required this.steps,
     this.onFinished,
     this.onSkip,
+    this.skipLabel = 'Skip',
+    this.backLabel = 'Back',
+    this.nextLabel = 'Next',
+    this.finishLabel = 'Finish',
   });
 
   final List<DsOnboardingStep> steps;
   final VoidCallback? onFinished;
   final VoidCallback? onSkip;
+
+  /// Defaults to `Skip`.
+  final String skipLabel;
+
+  /// Defaults to `Back`.
+  final String backLabel;
+
+  /// Defaults to `Next`.
+  final String nextLabel;
+
+  /// Defaults to `Finish`.
+  final String finishLabel;
 
   @override
   State<DsOnboardingPage> createState() => _DsOnboardingPageState();
@@ -184,7 +224,7 @@ class _DsOnboardingPageState extends State<DsOnboardingPage> {
         actions: [
           if (step.optional || widget.onSkip != null)
             DsButton(
-              label: 'Skip',
+              label: widget.skipLabel,
               variant: DsButtonVariant.ghost,
               onPressed: widget.onSkip ?? _next,
             ),
@@ -207,13 +247,13 @@ class _DsOnboardingPageState extends State<DsOnboardingPage> {
               children: [
                 if (_index > 0)
                   DsButton(
-                    label: 'Back',
+                    label: widget.backLabel,
                     variant: DsButtonVariant.ghost,
                     onPressed: () => setState(() => _index -= 1),
                   ),
                 const Spacer(),
                 DsButton(
-                  label: last ? 'Finish' : 'Next',
+                  label: last ? widget.finishLabel : widget.nextLabel,
                   onPressed: last ? widget.onFinished : _next,
                 ),
               ],

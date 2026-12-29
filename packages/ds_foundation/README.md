@@ -469,3 +469,40 @@ Row(
   ],
 );
 ```
+
+## DsStepper label position
+
+`DsStepper.labelPosition` (`DsStepLabelPosition`, default `DsStepLabelPosition.right`) places each step label relative to its circle.
+
+| Value | Layout |
+| --- | --- |
+| `right` (default) | Label to the right of the circle. This is the previous layout, and a long label still ellipsizes. |
+| `left` | Label to the left of the circle, mirroring `right`. |
+| `bottom` | Label centred below the circle, wrapping onto up to two lines instead of ellipsizing. |
+| `top` | Label centred above the circle, wrapping onto up to two lines instead of ellipsizing. |
+
+With `top` or `bottom`, steps are evenly distributed and connectors are aligned to the circle centres. `DsStepper` has no subtitle or description. Use `bottom` when labels are long or the width is narrow, for example onboarding at 390 px.
+
+```dart
+DsStepper(
+  steps: const ['Create your account', 'Configure the workspace settings', 'Review and finish onboarding'],
+  currentIndex: 1,
+  labelPosition: DsStepLabelPosition.bottom,
+)
+```
+
+## Localizable labels
+
+Built-in English strings can be replaced without changing the default text.
+
+- `DsOnboardingTemplate.stepLabelBuilder` (`String Function(int current, int total)?`, default `null`). `current` is 1-based. When null, the label is `STEP X OF Y`, unchanged. Example: `(current, total) => 'Passo $current de $total'`.
+- `DsOnboardingTemplate.backLabel` (`Back`), `skipLabel` (`Skip for now`) and `continueLabel` were already parameters. The continue button still defaults to `Continue`, or `Finish setup` on the last step.
+- `DsOnboardingPage`: `skipLabel` (`Skip`), `backLabel` (`Back`), `nextLabel` (`Next`), `finishLabel` (`Finish`).
+- `DsLoginPage`: `submitLabel` (`Sign in`), `forgotPasswordLabel` (`Forgot password`), `emailLabel` (`Email`), `passwordLabel` (`Password`), `showPasswordTooltip` (`Show password`), `hidePasswordTooltip` (`Hide password`).
+- `DsFilterBar.clearLabel` (`Clear`). `searchHint` (`Search`) was already a parameter.
+- `DsErrorState.retryLabel` (`Try again`).
+- `DsDetailTemplate.detailsLabel` (`Details`) and `timelineLabel` (`Activity Timeline`).
+- `DsCatalogTable.loadingLabel` (`Loading rows`). `emptyLabel` (`No rows`) was already a parameter.
+- `DsFileDrop.label` (`Drop files here`) and `browseLabel` (`Browse files`), `DsSettingsTemplate.saveLabel` (`Save changes`) and `discardLabel` (`Discard`), and `DsLoadingState.label` (`Loading`) were already parameters.
+
+Not parameterized in this release: semantic tooltips and control names such as `Previous slide`, `Next slide`, `Previous page`, `Next page`, `Decrease`, `Increase`, `Dismiss`, `Close`, `Close drawer`, side-navigation tooltips, and the calendar month and weekday names.

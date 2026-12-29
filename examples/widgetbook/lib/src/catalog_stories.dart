@@ -284,6 +284,7 @@ List<WidgetbookComponent> buildFoundationMoleculeComponents() => [
     useCases: [
       _case('TextField, Select, RadioGroup, Segmented, Stepper & FileDrop', (context) => _frame(const _FieldsDemo())),
       _case('DsSelect outlined style (DsTextField look)', (context) => _frame(const _OutlinedSelectDemo())),
+      _case('DsStepper label position', (context) => _frame(const _StepperLabelPositionDemo())),
       _case('Disabled / read-only / multiline fields', (context) => _frame(const _FieldStatesDemo())),
     ],
   ),
@@ -2393,6 +2394,37 @@ class _OutlinedSelectDemo extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _StepperLabelPositionDemo extends StatelessWidget {
+  const _StepperLabelPositionDemo();
+
+  static const _long = [
+    'Create your account',
+    'Configure the workspace settings',
+    'Review and finish onboarding',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final position = context.knobs.object.dropdown<DsStepLabelPosition>(
+      label: 'Label position',
+      options: DsStepLabelPosition.values,
+      initialOption: DsStepLabelPosition.bottom,
+      labelBuilder: (value) => value.name,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DsStepper(steps: _long, currentIndex: 1, labelPosition: position),
+        const SizedBox(height: 32),
+        SizedBox(
+          width: 390,
+          child: DsStepper(steps: _long, currentIndex: 1, labelPosition: position),
+        ),
+      ],
     );
   }
 }

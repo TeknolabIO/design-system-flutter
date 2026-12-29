@@ -225,6 +225,7 @@ class DsCatalogTable extends StatelessWidget {
     this.onSort,
     this.status = DsTableStatus.ready,
     this.emptyLabel = 'No rows',
+    this.loadingLabel = 'Loading rows',
     this.page,
     this.pageCount,
     this.totalCount,
@@ -238,6 +239,9 @@ class DsCatalogTable extends StatelessWidget {
   final void Function(int columnIndex, bool ascending)? onSort;
   final DsTableStatus status;
   final String emptyLabel;
+
+  /// Loading label. Defaults to `Loading rows`.
+  final String loadingLabel;
   final int? page;
   final int? pageCount;
   final int? totalCount;
@@ -248,9 +252,9 @@ class DsCatalogTable extends StatelessWidget {
     final paint = DsPaint.of(context);
     Widget body;
     if (status == DsTableStatus.loading) {
-      body = const Padding(
+      body = Padding(
         padding: EdgeInsets.all(28),
-        child: Center(child: DsSpinner(label: 'Loading rows')),
+        child: Center(child: DsSpinner(label: loadingLabel)),
       );
     } else if (status == DsTableStatus.empty || rows.isEmpty) {
       body = Padding(
