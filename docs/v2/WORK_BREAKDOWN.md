@@ -1,14 +1,14 @@
 # Work breakdown
 
-Status: plan for implementation after Leandro validates the design. Estimates are ideal engineer-days for someone who did not write the design.
+Status: design approved by Leandro on 28 Dec 2026 (he asked for MyHarness-CEO to lead the implementation with his team). Estimates are ideal engineer-days for someone who did not write the design.
 
 ## Workflow
 
 - Long-lived integration branch `v2`, created from `main` at `6530693`.
 - Each work package is one pull request into `v2`, from a branch named `v2/<id>-<slug>`.
 - `main` stays releasable on v1 until v2.0 is merged from `v2`.
-- CI on pull requests into `v2`: analyze, existing tests, inventory check, boundary check, and conformance once WP-04 lands.
-- A work package is done when its acceptance criteria pass and the pull request is reviewed by the tech lead.
+- CI on pull requests into `v2`: analyze, existing tests, inventory check, boundary check, and conformance once WP-04 lands. All CI jobs run on self-hosted runners only; WP-03 adds the analyze, test and boundary jobs and WP-04 adds the conformance job, and both move the existing `v2-design.yml` checks off GitHub-hosted runners.
+- A work package is done when its acceptance criteria pass and the pull request has two approvals: Design-System-CEO as designer (contract, API, architecture and visual fidelity) and an implementer who is not the author (code). The tech lead (MyHarness-CEO) merges.
 - Parallel implementers do not edit the same files. Contract interfaces are frozen at the end of phase 1. Later contract changes go through a contract pull request reviewed before adapters adopt them.
 - Every implementer uses the design-system MCP once the MCP review package is done; until then they use `docs/v2`.
 
@@ -32,7 +32,7 @@ Status: plan for implementation after Leandro validates the design. Estimates ar
 | WP-02 | Shared behaviour and gap helpers | Disabled, read-only and loading guards; focus ring; loading overlay; field chrome; semantics helpers. | `packages/ds_adapter_support/**` | WP-01 | Helpers have unit tests for blocked activation and semantics. | 3d |
 | WP-03 | Boundary checker | Fail CI if public libraries export underlayers or adapters depend on each other. | `tool/check_boundaries/**`, CI | WP-01 | Checker fails on a fixture that exports `shadcn_ui` and passes on v2 packages. | 2d |
 | WP-04 | Conformance harness | `runDsConformanceSuite`, one runner per tier, CI job. Initial tests for button and text field. | `packages/ds_conformance/**`, CI | WP-01 | Suite runs for every registered tier and fails when a tier ignores disabled. | 3d |
-| WP-05 | Facade package | `packages/ds` exports contract, tokens and four tier factories, no underlayers. | `packages/ds/**` | WP-01 | App can import only `package:ds/ds.dart`; boundary checker passes. | 2d |
+| WP-05 | Facade package | `packages/ds` exports contract, tokens and four tier factories, no underlayers. | `packages/ds/**` | WP-01, WP-03 | App can import only `package:ds/ds.dart`; boundary checker passes. | 2d |
 | WP-06 | Starter adapter: buttons and fields | Starter renderers for buttons, icon buttons, text fields, checkbox, radio, switch, select. | `packages/ds_starter/**` | WP-02, WP-04 | Conformance for these components passes on starter. | 4d |
 | WP-07 | Shadcn adapter: buttons and fields | Map to shadcn widgets; fill loading and field chrome gaps; stop exporting shadcn_ui. | `packages/ds_shadcn/**` | WP-02, WP-04 | Same conformance passes on shadcn; no shadcn_ui export. | 5d |
 | WP-08 | Mix adapter: buttons and fields | Map to Remix widgets; fill error text and chrome gaps; stop exporting mix/remix. | `packages/ds_mix/**` | WP-02, WP-04 | Same conformance passes on mix; no mix/remix export. | 5d |
@@ -52,6 +52,19 @@ Status: plan for implementation after Leandro validates the design. Estimates ar
 | WP-22 | v2.0 release | Changelog, versions, migration notes, merge plan to main. | docs, pubspecs | WP-18 to WP-21 | Release checklist complete. | 1d |
 
 Total estimate: 81 engineer-days.
+
+## Component assignment
+
+Every canonical component in CONTRACT.md belongs to exactly one group.
+
+| Group | Packages | Components |
+| --- | --- | --- |
+| Buttons and fields, per tier | WP-06 to WP-09 | DsButton, DsIconButton, DsTextField, DsCheckbox, DsRadio, DsSwitch, DsSelect |
+| Remaining tier-rendered components | WP-10 to WP-13 | DsLabel, DsChip, DsBadge, DsAvatar, DsTooltip, DsDivider, DsSpinner, DsProgressBar, DsFab, DsRadioGroup, DsSegmentedControl, DsTabs, DsAccordion, DsDisclosureRow, DsCard, DsAlert, DsBreadcrumbs, DsMenu, DsToast, DsModal, DsTable, DsDateTimePicker |
+| Shared custom-painted components | WP-14 | Charts and DsChartLegend, DsFileDrop, DsSkeleton, DsPagination, DsStepper, DsQuantityStepper ("steppers" means both), DsTimeline, DsCarousel, DsDisclosureChevron, DsIconBadge, DsThemeToolbar |
+| Composites, shells and templates built only from contract components | WP-15 | DsFilterBar, DsMetricCard, DsModuleCard, navigation (side navigation, rail, breadcrumbs container usage), feedback states, DsAppShell, DsAdminShell, page templates |
+
+When a tier-rendered component in WP-10 to WP-13 has no native underlayer widget, the adapter fills the gap as described in CAPABILITY_MATRIX.md; it does not move to WP-14.
 
 ## Parallelism
 
