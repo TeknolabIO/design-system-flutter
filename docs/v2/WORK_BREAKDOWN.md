@@ -8,7 +8,8 @@ Status: design approved by Leandro on 28 Dec 2026 (he asked for MyHarness-CEO to
 - Each work package is one pull request into `v2`, from a branch named `v2/<id>-<slug>`.
 - `main` stays releasable on v1 until v2.0 is merged from `v2`.
 - CI on pull requests into `v2`: analyze, existing tests, inventory check, boundary check, and conformance once WP-04 lands. All CI jobs run on self-hosted runners only; WP-03 adds the analyze, test and boundary jobs and WP-04 adds the conformance job, and both move the existing `v2-design.yml` checks off GitHub-hosted runners.
-- A work package is done when its acceptance criteria pass and the pull request has two approvals: Design-System-CEO as designer (contract, API, architecture and visual fidelity) and an implementer who is not the author (code). The tech lead (MyHarness-CEO) merges.
+- A work package is done when its acceptance criteria pass, self-hosted CI is green and an implementer who is not the author approves the code review; the tech lead (MyHarness-CEO) merges into `v2`. Review flow changed on 1 Jan 2027 (relayed by MyHarness-CEO as Leandro's decision): Design-System-CEO no longer reviews each pull request. When the whole plan is done, Design-System-CEO runs one consolidated design review of `v2` and sends a single report; the tech lead dispatches the fixes, and the cycle repeats until `v2` is stable and released.
+- Contract changes (names, parameters, defaults, behaviour in CONTRACT.md) still need Design-System-CEO's sign-off before implementation; implementers must not diverge from CONTRACT.md silently.
 - Parallel implementers do not edit the same files. Contract interfaces are frozen at the end of phase 1. Later contract changes go through a contract pull request reviewed before adapters adopt them.
 - Every implementer uses the design-system MCP once the MCP review package is done; until then they use `docs/v2`.
 
