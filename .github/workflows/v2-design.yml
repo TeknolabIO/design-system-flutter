@@ -6,17 +6,25 @@ on:
   pull_request:
     branches: [v2]
 
+permissions:
+  contents: read
+
 jobs:
-  inventory-and-skeleton:
-    runs-on: ubuntu-latest
+  inventory-and-contract:
+    runs-on: [self-hosted, linux, flutter]
     steps:
       - uses: actions/checkout@v4
-      - uses: dart-lang/setup-dart@v1
+        with:
+          persist-credentials: false
+      - run: flutter --version
       - name: Inventory generator dependencies
         working-directory: tool/api_inventory
         run: dart pub get
       - name: Inventory is up to date
         run: dart run tool/api_inventory/bin/api_inventory.dart --check
-      - name: Contract skeleton analyzes
+      - name: Analyze contract
         working-directory: packages/ds_contract
         run: dart pub get && dart analyze
+      - name: Test contract
+        working-directory: packages/ds_contract
+        run: flutter test --no-pub

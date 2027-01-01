@@ -1,0 +1,452 @@
+part of '../ds_contract.dart';
+
+class DsTextField extends StatelessWidget {
+  const DsTextField({
+    super.key,
+    required this.label,
+    this.controller,
+    this.hint,
+    this.helper,
+    this.errorText,
+    this.obscureText = false,
+    this.keyboardType,
+    this.onSubmitted,
+    this.onChanged,
+    this.suffix,
+    this.prefixIcon,
+    this.autofillHints,
+    this.enabled = true,
+    this.readOnly = false,
+    this.minLines,
+    this.maxLines = 1,
+    this.textInputAction,
+    this.style = DsFieldStyle.outlined,
+    this.variant = DsFieldVariant.outline,
+  });
+  final String label;
+  final TextEditingController? controller;
+  final String? hint;
+  final String? helper;
+  final String? errorText;
+  final bool obscureText;
+  final TextInputType? keyboardType;
+  final ValueChanged<String>? onSubmitted;
+  final ValueChanged<String>? onChanged;
+  final Widget? suffix;
+  final Widget? prefixIcon;
+  final Iterable<String>? autofillHints;
+  final bool enabled;
+  final bool readOnly;
+  final int? minLines;
+  final int? maxLines;
+  final TextInputAction? textInputAction;
+  final DsFieldStyle style;
+  final DsFieldVariant variant;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = enabled && (readOnly || onChanged != null);
+    return _control(
+      enabled: active,
+      label: label,
+      readOnly: readOnly,
+      disabledValue: obscureText ? null : controller?.text,
+      hint: errorText,
+      child: DsTierScope.of(context).renderers.textField.build(
+        context,
+        DsTextFieldProps(
+          label: label,
+          controller: controller,
+          hint: hint,
+          helper: helper,
+          errorText: errorText,
+          obscureText: obscureText,
+          keyboardType: keyboardType,
+          onSubmitted: active && !readOnly ? onSubmitted : null,
+          onChanged: active && !readOnly ? onChanged : null,
+          suffix: suffix,
+          prefixIcon: prefixIcon,
+          autofillHints: autofillHints,
+          enabled: active,
+          readOnly: readOnly,
+          minLines: minLines,
+          maxLines: maxLines,
+          textInputAction: textInputAction,
+          style: style,
+          variant: variant,
+        ),
+      ),
+    );
+  }
+}
+
+@immutable
+class DsTextFieldProps {
+  const DsTextFieldProps({
+    required this.label,
+    required this.controller,
+    required this.hint,
+    required this.helper,
+    required this.errorText,
+    required this.obscureText,
+    required this.keyboardType,
+    required this.onSubmitted,
+    required this.onChanged,
+    required this.suffix,
+    required this.prefixIcon,
+    required this.autofillHints,
+    required this.enabled,
+    required this.readOnly,
+    required this.minLines,
+    required this.maxLines,
+    required this.textInputAction,
+    required this.style,
+    required this.variant,
+  });
+  final String label;
+  final TextEditingController? controller;
+  final String? hint;
+  final String? helper;
+  final String? errorText;
+  final bool obscureText;
+  final TextInputType? keyboardType;
+  final ValueChanged<String>? onSubmitted;
+  final ValueChanged<String>? onChanged;
+  final Widget? suffix;
+  final Widget? prefixIcon;
+  final Iterable<String>? autofillHints;
+  final bool enabled;
+  final bool readOnly;
+  final int? minLines;
+  final int? maxLines;
+  final TextInputAction? textInputAction;
+  final DsFieldStyle style;
+  final DsFieldVariant variant;
+}
+
+abstract interface class DsTextFieldRenderer {
+  Widget build(BuildContext context, DsTextFieldProps props);
+}
+
+class DsCheckbox extends StatelessWidget {
+  const DsCheckbox({
+    super.key,
+    required this.value,
+    this.onChanged,
+    this.label,
+    this.tristate = false,
+    this.enabled = true,
+  });
+  final bool? value;
+  final ValueChanged<bool?>? onChanged;
+  final String? label;
+  final bool tristate;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = enabled && onChanged != null;
+    return _control(
+      enabled: active,
+      label: label,
+      checked: value ?? false,
+      mixed: tristate && value == null,
+      activate: () => onChanged!(
+        value == true ? (tristate ? null : false) : value == false,
+      ),
+      child: DsTierScope.of(context).renderers.checkbox.build(
+        context,
+        DsCheckboxProps(
+          value: value,
+          onChanged: active ? onChanged : null,
+          label: label,
+          tristate: tristate,
+          enabled: active,
+        ),
+      ),
+    );
+  }
+}
+
+@immutable
+class DsCheckboxProps {
+  const DsCheckboxProps({
+    required this.value,
+    required this.onChanged,
+    required this.label,
+    required this.tristate,
+    required this.enabled,
+  });
+  final bool? value;
+  final ValueChanged<bool?>? onChanged;
+  final String? label;
+  final bool tristate;
+  final bool enabled;
+}
+
+abstract interface class DsCheckboxRenderer {
+  Widget build(BuildContext context, DsCheckboxProps props);
+}
+
+class DsRadio<T> extends StatelessWidget {
+  const DsRadio({
+    super.key,
+    required this.value,
+    required this.groupValue,
+    this.onChanged,
+    this.label,
+    this.enabled = true,
+  });
+  final T value;
+  final T? groupValue;
+  final ValueChanged<T?>? onChanged;
+  final String? label;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = enabled && onChanged != null;
+    return _control(
+      enabled: active,
+      label: label,
+      checked: value == groupValue,
+      activate: () => onChanged!(value),
+      child: DsTierScope.of(context).renderers.radio.build<T>(
+        context,
+        DsRadioProps<T>(
+          value: value,
+          groupValue: groupValue,
+          onChanged: active ? onChanged : null,
+          label: label,
+          enabled: active,
+        ),
+      ),
+    );
+  }
+}
+
+@immutable
+class DsRadioProps<T> {
+  const DsRadioProps({
+    required this.value,
+    required this.groupValue,
+    required this.onChanged,
+    required this.label,
+    required this.enabled,
+  });
+  final T value;
+  final T? groupValue;
+  final ValueChanged<T?>? onChanged;
+  final String? label;
+  final bool enabled;
+}
+
+abstract interface class DsRadioRenderer {
+  Widget build<T>(BuildContext context, DsRadioProps<T> props);
+}
+
+class DsSwitch extends StatelessWidget {
+  const DsSwitch({
+    super.key,
+    required this.value,
+    this.onChanged,
+    this.label,
+    this.enabled = true,
+  });
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final String? label;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = enabled && onChanged != null;
+    return _control(
+      enabled: active,
+      label: label,
+      toggled: value,
+      activate: () => onChanged!(!value),
+      child: DsTierScope.of(context).renderers.switchControl.build(
+        context,
+        DsSwitchProps(
+          value: value,
+          onChanged: active ? onChanged : null,
+          label: label,
+          enabled: active,
+        ),
+      ),
+    );
+  }
+}
+
+@immutable
+class DsSwitchProps {
+  const DsSwitchProps({
+    required this.value,
+    required this.onChanged,
+    required this.label,
+    required this.enabled,
+  });
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final String? label;
+  final bool enabled;
+}
+
+abstract interface class DsSwitchRenderer {
+  Widget build(BuildContext context, DsSwitchProps props);
+}
+
+class DsSelect<T> extends StatelessWidget {
+  const DsSelect({
+    super.key,
+    required this.label,
+    required this.items,
+    this.value,
+    this.onChanged,
+    this.hint = 'Select',
+    this.enabled = true,
+    this.style = DsFieldStyle.outlined,
+    this.helper,
+    this.errorText,
+  });
+  final String label;
+  final List<DsSelectItem<T>> items;
+  final T? value;
+  final ValueChanged<T?>? onChanged;
+  final String hint;
+  final bool enabled;
+  final DsFieldStyle style;
+  final String? helper;
+  final String? errorText;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = enabled && onChanged != null;
+    return _control(
+      enabled: active,
+      label: label,
+      hint: errorText,
+      disabledValue: active
+          ? null
+          : items.where((item) => item.value == value).firstOrNull?.label,
+      child: DsTierScope.of(context).renderers.select.build<T>(
+        context,
+        DsSelectProps<T>(
+          label: label,
+          items: items,
+          value: value,
+          onChanged: active ? onChanged : null,
+          hint: hint,
+          enabled: active,
+          style: style,
+          helper: helper,
+          errorText: errorText,
+        ),
+      ),
+    );
+  }
+}
+
+@immutable
+class DsSelectProps<T> {
+  const DsSelectProps({
+    required this.label,
+    required this.items,
+    required this.value,
+    required this.onChanged,
+    required this.hint,
+    required this.enabled,
+    required this.style,
+    required this.helper,
+    required this.errorText,
+  });
+  final String label;
+  final List<DsSelectItem<T>> items;
+  final T? value;
+  final ValueChanged<T?>? onChanged;
+  final String hint;
+  final bool enabled;
+  final DsFieldStyle style;
+  final String? helper;
+  final String? errorText;
+}
+
+abstract interface class DsSelectRenderer {
+  Widget build<T>(BuildContext context, DsSelectProps<T> props);
+}
+
+class DsDateTimePicker extends StatelessWidget {
+  const DsDateTimePicker({
+    super.key,
+    this.mode = DsDateTimeMode.date,
+    this.initialDate,
+    this.initialRange,
+    this.initialTime,
+    this.onDateChanged,
+    this.onRangeChanged,
+    this.onTimeChanged,
+    this.enabled = true,
+  });
+  final DsDateTimeMode mode;
+  final DateTime? initialDate;
+  final DsDateTimeRange? initialRange;
+  final TimeOfDay? initialTime;
+  final ValueChanged<DateTime>? onDateChanged;
+  final ValueChanged<DsDateTimeRange>? onRangeChanged;
+  final ValueChanged<TimeOfDay>? onTimeChanged;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final active =
+        enabled &&
+        switch (mode) {
+          DsDateTimeMode.date => onDateChanged != null,
+          DsDateTimeMode.time => onTimeChanged != null,
+          DsDateTimeMode.range => onRangeChanged != null,
+        };
+    return _control(
+      enabled: active,
+      child: DsTierScope.of(context).renderers.dateTimePicker.build(
+        context,
+        DsDateTimePickerProps(
+          mode: mode,
+          initialDate: initialDate,
+          initialRange: initialRange,
+          initialTime: initialTime,
+          onDateChanged: active ? onDateChanged : null,
+          onRangeChanged: active ? onRangeChanged : null,
+          onTimeChanged: active ? onTimeChanged : null,
+          enabled: active,
+        ),
+      ),
+    );
+  }
+}
+
+@immutable
+class DsDateTimePickerProps {
+  const DsDateTimePickerProps({
+    required this.mode,
+    required this.initialDate,
+    required this.initialRange,
+    required this.initialTime,
+    required this.onDateChanged,
+    required this.onRangeChanged,
+    required this.onTimeChanged,
+    required this.enabled,
+  });
+  final DsDateTimeMode mode;
+  final DateTime? initialDate;
+  final DsDateTimeRange? initialRange;
+  final TimeOfDay? initialTime;
+  final ValueChanged<DateTime>? onDateChanged;
+  final ValueChanged<DsDateTimeRange>? onRangeChanged;
+  final ValueChanged<TimeOfDay>? onTimeChanged;
+  final bool enabled;
+}
+
+abstract interface class DsDateTimePickerRenderer {
+  Widget build(BuildContext context, DsDateTimePickerProps props);
+}
