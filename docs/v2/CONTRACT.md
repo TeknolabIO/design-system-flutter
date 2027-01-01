@@ -6,7 +6,8 @@ Conventions:
 
 - Every parameter listed without `required` is optional and shows its default.
 - `enabled` defaults to `true` on every interactive component. `enabled: false` means the control is visible, announced as disabled, and cannot be activated by pointer, keyboard or semantics actions.
-- `onPressed: null` or `onChanged: null` also disables the control, matching Flutter conventions. The control is disabled when `enabled` is false or its callback is null.
+- A null callback disables a control only when that callback is its activation path, matching Flutter conventions for buttons and value controls: `onPressed: null` on `DsButton`, `DsIconButton` and `DsFab`, and `onChanged: null` on `DsCheckbox`, `DsRadio`, `DsSwitch`, `DsSelect`, `DsRadioGroup`, `DsSegmentedControl` and `DsTabs`.
+- A null callback does not disable a component when it only means "not interactive". This covers display chips (`DsChip` with no `onSelected` or `onDeleted`), disclosure rows without `onToggle`, read-only date pickers (`DsDateTimePicker` without a change callback, which still shows and allows reading the calendar), and controller-only text fields. A `DsTextField` is disabled only by `enabled: false`.
 - Sizes use `DsSize { sm, md, lg }` unless a component documents its own size enum kept for compatibility.
 - Callbacks are nullable. Widgets are controlled unless stated otherwise.
 - Appearance parameters that only make sense for one underlayer are not part of the contract.
@@ -38,7 +39,7 @@ Decision: in v2, both `DsTextField` and `DsSelect` default to `DsFieldStyle.outl
 | Hover | Pointer hover has a visible affordance where the platform has a pointer. |
 | Keyboard | Enter and Space activate buttons, checkboxes, switches and radios. Arrow keys move within radio groups, tabs, segmented controls and menus. Escape closes overlays. |
 | Semantics | Each control exposes role, label, value, enabled, selected/checked, and hint where relevant. Icon-only controls require a tooltip or semantic label. |
-| Hit target | Interactive controls are at least 48x48 logical pixels in the hit area on touch platforms, even if the painted control is smaller. |
+| Hit target | Interactive controls are at least 48x48 logical pixels in the hit area on touch platforms, even if the painted control is smaller. The 48x48 minimum enlarges the hit area without changing the layout size. |
 
 ## Atoms
 
@@ -137,6 +138,8 @@ Added in v1 commit `c2ebf17`.
 
 Calendar month names, weekday names, the first day of the week, and displayed dates and times follow a locale. The resolution order is the widget `locale`, then `DsLocaleScope`, then `Localizations.maybeLocaleOf(context)`, then the platform locale, then `en_US`. Names and formats come from `package:intl` date symbols, which are bundled and load synchronously, including on web and Wasm.
 
+`DsLocaleScope({Key? key, required Locale locale, required Widget child})` is an `InheritedWidget` that sets the app-level locale for design-system dates and calendars. `DsLocaleScope.maybeOf(context)` returns the nearest scope locale, or null. A widget's own `locale` wins over the scope, and the scope wins over the app locale.
+
 The first day of the week follows `DateSymbols.FIRSTDAYOFWEEK`. In `intl` 0.20.3, `en_US`, `pt_BR` and `ja_JP` start on Sunday; `es_ES`, `fr_FR`, `de_DE` and `en_GB` start on Monday.
 
 Tooltips and accessibility names use `MaterialLocalizations` when the app provides it, and otherwise keep the English default. Apps are not required to add `flutter_localizations`. Translated Material strings appear only when the app installs those delegates and lists the locale in `supportedLocales`.
@@ -164,13 +167,17 @@ Canonical replacement for `DsMetricCard` and `DsStatCard`.
 `DsModuleCard({Key? key, required String title, String? subtitle, IconData icon = Icons.widgets_outlined, String? status, DsTone statusTone = DsTone.neutral, String? actionLabel, VoidCallback? onAction})`
 
 ### DsAlert
-`DsAlert({Key? key, required String title, String? description, DsTone tone = DsTone.info, IconData? icon, Widget? action, VoidCallback? onDismiss})`
+`DsAlert({Key? key, required String title, String? description, DsTone tone = DsTone.info, IconData? icon, Widget? action, VoidCallback? onDismiss, String? dismissTooltip})`
+
+`dismissTooltip` defaults to `null`. When it is null, the dismiss tooltip is `MaterialLocalizations.modalBarrierDismissLabel` if that localization is available, otherwise `Dismiss`.
 
 ### DsBreadcrumbs
 `DsBreadcrumbs({Key? key, required List<DsBreadcrumbItem> items})`
 
 ### DsMenu
-`DsMenu({Key? key, required List<DsMenuItem> items, IconData icon = Icons.more_horiz, String tooltip = 'Open menu', bool enabled = true})`
+`DsMenu({Key? key, required List<DsMenuItem> items, IconData icon = Icons.more_horiz, String? tooltip, bool enabled = true})`
+
+`tooltip` defaults to `null`. When it is null, the tooltip is `MaterialLocalizations.showMenuTooltip` if that localization is available, otherwise `Open menu`.
 
 ### DsToast
 Shown with `showDsToast(BuildContext context, {required String message, DsTone tone = DsTone.neutral, String? actionLabel, VoidCallback? onAction})`.
@@ -179,11 +186,13 @@ Shown with `showDsToast(BuildContext context, {required String message, DsTone t
 `showDsModal(BuildContext context, {required Widget child, String? title, DsModalPlacement placement = DsModalPlacement.dialog})` and `showDsConfirmDialog(...)`.
 
 ### DsTable
-`DsTable({Key? key, required List<DsTableColumn> columns, required List<List<Widget>> rows, int? sortColumnIndex, bool sortAscending = true, void Function(int column, bool ascending)? onSort, DsTableStatus status = DsTableStatus.ready, String emptyLabel = 'No rows', int? page, int? pageCount, int? totalCount, ValueChanged<int>? onPageChanged})`
+`DsTable({Key? key, required List<DsTableColumn> columns, required List<List<Widget>> rows, int? sortColumnIndex, bool sortAscending = true, void Function(int column, bool ascending)? onSort, DsTableStatus status = DsTableStatus.ready, String emptyLabel = 'No rows', int? page, int? pageCount, int? totalCount, ValueChanged<int>? onPageChanged, String loadingLabel = 'Loading rows'})`
 Canonical replacement for `DsCatalogTable` and `DsDataTable`.
 
 ### DsDateTimePicker
-`DsDateTimePicker({Key? key, DsDateTimeMode mode = DsDateTimeMode.date, DateTime? initialDate, DsDateTimeRange? initialRange, TimeOfDay? initialTime, ValueChanged<DateTime>? onDateChanged, ValueChanged<DsDateTimeRange>? onRangeChanged, ValueChanged<TimeOfDay>? onTimeChanged, bool enabled = true})`
+`DsDateTimePicker({Key? key, DsDateTimeMode mode = DsDateTimeMode.date, DateTime? initialDate, DsDateTimeRange? initialRange, TimeOfDay? initialTime, ValueChanged<DateTime>? onDateChanged, ValueChanged<DsDateTimeRange>? onRangeChanged, ValueChanged<TimeOfDay>? onTimeChanged, bool enabled = true, Locale? locale, String? previousMonthTooltip, String? nextMonthTooltip, String? selectTimeLabel, String Function(String formattedDate)? selectedLabelBuilder, String Function(String formattedDate)? rangeStartLabelBuilder})`
+
+`locale` defaults to `null` and overrides the locale used for month names, weekday names, the first day of the week, and the displayed date and time. See "Locale policy". `previousMonthTooltip`, `nextMonthTooltip` and `selectTimeLabel` default to `null`; when null they use `MaterialLocalizations.previousMonthTooltip`, `nextMonthTooltip` and `timePickerDialHelpText` if available, otherwise `Previous month`, `Next month` and `Select Time`. `selectedLabelBuilder` and `rangeStartLabelBuilder` default to `null`, which keeps `Selected: <date>` and `From <date> (pick end)`.
 
 ### DsFileDrop
 `DsFileDrop({Key? key, List<DsFileItem> files = const [], VoidCallback? onBrowse, ValueChanged<List<DsFileItem>>? onFilesChanged, String label = 'Drop files here', String browseLabel = 'Browse files', bool enabled = true})`
