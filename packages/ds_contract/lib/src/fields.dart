@@ -45,9 +45,8 @@ class DsTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final active = enabled && (readOnly || onChanged != null);
     return _control(
-      enabled: active,
+      enabled: enabled,
       label: label,
       readOnly: readOnly,
       disabledValue: obscureText ? null : controller?.text,
@@ -62,12 +61,12 @@ class DsTextField extends StatelessWidget {
           errorText: errorText,
           obscureText: obscureText,
           keyboardType: keyboardType,
-          onSubmitted: active && !readOnly ? onSubmitted : null,
-          onChanged: active && !readOnly ? onChanged : null,
+          onSubmitted: enabled && !readOnly ? onSubmitted : null,
+          onChanged: enabled && !readOnly ? onChanged : null,
           suffix: suffix,
           prefixIcon: prefixIcon,
           autofillHints: autofillHints,
-          enabled: active,
+          enabled: enabled,
           readOnly: readOnly,
           minLines: minLines,
           maxLines: maxLines,
@@ -387,6 +386,12 @@ class DsDateTimePicker extends StatelessWidget {
     this.onRangeChanged,
     this.onTimeChanged,
     this.enabled = true,
+    this.locale,
+    this.previousMonthTooltip,
+    this.nextMonthTooltip,
+    this.selectTimeLabel,
+    this.selectedLabelBuilder,
+    this.rangeStartLabelBuilder,
   });
   final DsDateTimeMode mode;
   final DateTime? initialDate;
@@ -396,18 +401,24 @@ class DsDateTimePicker extends StatelessWidget {
   final ValueChanged<DsDateTimeRange>? onRangeChanged;
   final ValueChanged<TimeOfDay>? onTimeChanged;
   final bool enabled;
+  final Locale? locale;
+  final String? previousMonthTooltip;
+  final String? nextMonthTooltip;
+  final String? selectTimeLabel;
+  final String Function(String formattedDate)? selectedLabelBuilder;
+  final String Function(String formattedDate)? rangeStartLabelBuilder;
 
   @override
   Widget build(BuildContext context) {
-    final active =
-        enabled &&
-        switch (mode) {
-          DsDateTimeMode.date => onDateChanged != null,
-          DsDateTimeMode.time => onTimeChanged != null,
-          DsDateTimeMode.range => onRangeChanged != null,
-        };
+    final labels = _materialLabels(context);
+    final interactive = switch (mode) {
+      DsDateTimeMode.date => onDateChanged != null,
+      DsDateTimeMode.time => onTimeChanged != null,
+      DsDateTimeMode.range => onRangeChanged != null,
+    };
     return _control(
-      enabled: active,
+      enabled: enabled,
+      interactive: interactive,
       child: DsTierScope.of(context).renderers.dateTimePicker.build(
         context,
         DsDateTimePickerProps(
@@ -415,10 +426,30 @@ class DsDateTimePicker extends StatelessWidget {
           initialDate: initialDate,
           initialRange: initialRange,
           initialTime: initialTime,
-          onDateChanged: active ? onDateChanged : null,
-          onRangeChanged: active ? onRangeChanged : null,
-          onTimeChanged: active ? onTimeChanged : null,
-          enabled: active,
+          onDateChanged: enabled ? onDateChanged : null,
+          onRangeChanged: enabled ? onRangeChanged : null,
+          onTimeChanged: enabled ? onTimeChanged : null,
+          enabled: enabled,
+          locale:
+              locale ??
+              DsLocaleScope.maybeOf(context) ??
+              Localizations.maybeLocaleOf(context) ??
+              WidgetsBinding.instance.platformDispatcher.locales.firstOrNull ??
+              const Locale('en', 'US'),
+          previousMonthTooltip:
+              previousMonthTooltip ??
+              labels?.previousMonthTooltip ??
+              'Previous month',
+          nextMonthTooltip:
+              nextMonthTooltip ?? labels?.nextMonthTooltip ?? 'Next month',
+          selectTimeLabel:
+              selectTimeLabel ??
+              labels?.timePickerDialHelpText ??
+              'Select Time',
+          selectedLabelBuilder:
+              selectedLabelBuilder ?? (date) => 'Selected: $date',
+          rangeStartLabelBuilder:
+              rangeStartLabelBuilder ?? (date) => 'From $date (pick end)',
         ),
       ),
     );
@@ -436,6 +467,12 @@ class DsDateTimePickerProps {
     required this.onRangeChanged,
     required this.onTimeChanged,
     required this.enabled,
+    required this.locale,
+    required this.previousMonthTooltip,
+    required this.nextMonthTooltip,
+    required this.selectTimeLabel,
+    required this.selectedLabelBuilder,
+    required this.rangeStartLabelBuilder,
   });
   final DsDateTimeMode mode;
   final DateTime? initialDate;
@@ -445,6 +482,12 @@ class DsDateTimePickerProps {
   final ValueChanged<DsDateTimeRange>? onRangeChanged;
   final ValueChanged<TimeOfDay>? onTimeChanged;
   final bool enabled;
+  final Locale locale;
+  final String previousMonthTooltip;
+  final String nextMonthTooltip;
+  final String selectTimeLabel;
+  final String Function(String formattedDate) selectedLabelBuilder;
+  final String Function(String formattedDate) rangeStartLabelBuilder;
 }
 
 abstract interface class DsDateTimePickerRenderer {

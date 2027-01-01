@@ -1,5 +1,10 @@
 import 'package:ds_contract/ds_contract.dart';
 import 'package:ds_tokens/ds_tokens.dart' show DsTokens;
+import 'package:flutter/foundation.dart';
+// Use the same SDK Material types as the contract on older Flutter versions.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart'
+    show MaterialApp, Material, TextField, MaterialLocalizations;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,6 +41,16 @@ class _Registry implements DsRendererRegistry {
   @override
   final _Checkbox checkbox = _Checkbox();
   @override
+  final _Chip chip = _Chip();
+  @override
+  final _DisclosureRow disclosureRow = _DisclosureRow();
+  @override
+  final _DateTimePicker dateTimePicker = _DateTimePicker();
+  @override
+  final _Alert alert = _Alert();
+  @override
+  final _Table table = _Table();
+  @override
   final _Menu menu = _Menu();
   @override
   final _Modal modal = _Modal();
@@ -71,6 +86,14 @@ class _Field implements DsTextFieldRenderer {
   @override
   Widget build(BuildContext context, DsTextFieldProps props) {
     this.props = props;
+    if (props.controller != null) {
+      return TextField(
+        controller: props.controller,
+        enabled: props.enabled,
+        readOnly: props.readOnly,
+        onChanged: props.onChanged,
+      );
+    }
     return const Focus(autofocus: true, child: SizedBox());
   }
 }
@@ -94,6 +117,51 @@ class _Checkbox implements DsCheckboxRenderer {
   @override
   Widget build(BuildContext context, DsCheckboxProps props) =>
       const Focus(autofocus: true, child: SizedBox());
+}
+
+class _Chip implements DsChipRenderer {
+  late DsChipProps props;
+  @override
+  Widget build(BuildContext context, DsChipProps props) {
+    this.props = props;
+    return const Text('Chip');
+  }
+}
+
+class _DisclosureRow implements DsDisclosureRowRenderer {
+  late DsDisclosureRowProps props;
+  @override
+  Widget build(BuildContext context, DsDisclosureRowProps props) {
+    this.props = props;
+    return const Text('DisclosureRow');
+  }
+}
+
+class _DateTimePicker implements DsDateTimePickerRenderer {
+  late DsDateTimePickerProps props;
+  @override
+  Widget build(BuildContext context, DsDateTimePickerProps props) {
+    this.props = props;
+    return const Text('DateTimePicker');
+  }
+}
+
+class _Alert implements DsAlertRenderer {
+  late DsAlertProps props;
+  @override
+  Widget build(BuildContext context, DsAlertProps props) {
+    this.props = props;
+    return const Text('Alert');
+  }
+}
+
+class _Table implements DsTableRenderer {
+  late DsTableProps props;
+  @override
+  Widget build(BuildContext context, DsTableProps props) {
+    this.props = props;
+    return const Text('Table');
+  }
 }
 
 class _Menu implements DsMenuRenderer {
@@ -236,6 +304,202 @@ void main() {
       },
     );
   }
+
+  testWidgets('display components keep enabled semantics without tap actions', (
+    tester,
+  ) async {
+    for (final widget in const <Widget>[
+      DsChip(label: 'Ready'),
+      DsDisclosureRow(title: 'Details', expanded: true),
+      DsDateTimePicker(),
+    ]) {
+      await tester.pumpWidget(tier.wrap(widget));
+      expect(
+        tester.getSemantics(find.byWidget(widget)),
+        isSemantics(
+          hasEnabledState: true,
+          isEnabled: true,
+          isButton: false,
+          hasTapAction: false,
+        ),
+      );
+      expect(find.byType(AbsorbPointer), findsNothing);
+      expect(find.byType(ExcludeFocus), findsNothing);
+    }
+    expect(tier.renderers.chip.props.enabled, isTrue);
+    expect(tier.renderers.disclosureRow.props.enabled, isTrue);
+    expect(tier.renderers.dateTimePicker.props.enabled, isTrue);
+  });
+
+  testWidgets('controller alone supports editing until explicitly disabled', (
+    tester,
+  ) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    Widget field(bool enabled) => MaterialApp(
+      home: Material(
+        child: tier.wrap(
+          DsTextField(label: 'Name', controller: controller, enabled: enabled),
+        ),
+      ),
+    );
+    await tester.pumpWidget(field(true));
+    expect(tier.renderers.textField.props.enabled, isTrue);
+    await tester.enterText(find.byType(TextField), 'Ada');
+    expect(controller.text, 'Ada');
+    await tester.pumpWidget(field(false));
+    expect(tier.renderers.textField.props.enabled, isFalse);
+    expect(
+      tester.getSemantics(find.byType(DsTextField)),
+      isSemantics(hasEnabledState: true, isEnabled: false),
+    );
+  });
+
+  testWidgets(
+    'touch platforms expand hits without resizing the button or text',
+    (tester) async {
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      var calls = 0;
+      Future<void> show(TargetPlatform platform) async {
+        debugDefaultTargetPlatformOverride = platform;
+        await tester.pumpWidget(
+          tier.wrap(DsButton(label: 'Go', onPressed: () => calls++)),
+        );
+      }
+
+      await show(TargetPlatform.linux);
+      final button = find.byType(DsButton);
+      final size = tester.getSize(button);
+      expect(size.width, lessThan(48));
+      expect(size.height, lessThan(48));
+      final center = tester.getCenter(button);
+      await tester.tapAt(center + const Offset(23, 23));
+      expect(calls, 0);
+      for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+        await show(platform);
+        expect(tester.getSize(button), size);
+        expect(tester.getSize(find.text('Go')), size);
+        calls = 0;
+        await tester.tapAt(center + const Offset(23, 23));
+        await tester.tapAt(center - const Offset(23, 23));
+        expect(calls, 2);
+        await tester.tapAt(center + const Offset(25, 0));
+        await tester.tapAt(center + const Offset(0, 25));
+        expect(calls, 2);
+      }
+    },
+  );
+
+  testWidgets('picker resolves scope, widget locale and label overrides', (
+    tester,
+  ) async {
+    Widget scoped(Widget picker) => tier.wrap(
+      DsLocaleScope(locale: const Locale('pt', 'BR'), child: picker),
+    );
+    await tester.pumpWidget(scoped(const DsDateTimePicker()));
+    final defaults = tier.renderers.dateTimePicker.props;
+    expect(defaults.locale, const Locale('pt', 'BR'));
+    expect(defaults.previousMonthTooltip, 'Previous month');
+    expect(defaults.nextMonthTooltip, 'Next month');
+    expect(defaults.selectTimeLabel, 'Select Time');
+    expect(defaults.selectedLabelBuilder('May'), 'Selected: May');
+    expect(defaults.rangeStartLabelBuilder('May'), 'From May (pick end)');
+    await tester.pumpWidget(
+      scoped(
+        DsDateTimePicker(
+          locale: const Locale('en', 'GB'),
+          previousMonthTooltip: 'Back',
+          nextMonthTooltip: 'Forward',
+          selectTimeLabel: 'Time',
+          selectedLabelBuilder: (date) => 'Day $date',
+          rangeStartLabelBuilder: (date) => 'Start $date',
+        ),
+      ),
+    );
+    final props = tier.renderers.dateTimePicker.props;
+    expect(props.locale, const Locale('en', 'GB'));
+    expect(props.previousMonthTooltip, 'Back');
+    expect(props.nextMonthTooltip, 'Forward');
+    expect(props.selectTimeLabel, 'Time');
+    expect(props.selectedLabelBuilder('May'), 'Day May');
+    expect(props.rangeStartLabelBuilder('May'), 'Start May');
+  });
+
+  testWidgets(
+    'without app localizations, use platform dates and English tooltips',
+    (tester) async {
+      final dispatcher = tester.binding.platformDispatcher;
+      addTearDown(dispatcher.clearLocalesTestValue);
+      dispatcher.localesTestValue = const [Locale('ja', 'JP')];
+      await tester.pumpWidget(
+        tier.wrap(
+          const Column(
+            children: [
+              DsDateTimePicker(),
+              DsMenu(items: []),
+              DsAlert(title: 'Info'),
+            ],
+          ),
+        ),
+      );
+      expect(
+        tier.renderers.dateTimePicker.props.locale,
+        const Locale('ja', 'JP'),
+      );
+      expect(tier.renderers.menu.props.tooltip, 'Open menu');
+      expect(tier.renderers.alert.props.dismissTooltip, 'Dismiss');
+      dispatcher.localesTestValue = const [];
+      await tester.pumpWidget(tier.wrap(const DsDateTimePicker()));
+      expect(
+        tier.renderers.dateTimePicker.props.locale,
+        const Locale('en', 'US'),
+      );
+    },
+  );
+
+  testWidgets('Material labels and app locale reach renderers', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: tier.wrap(
+          const Column(
+            children: [
+              DsDateTimePicker(),
+              DsMenu(items: []),
+              DsAlert(title: 'Info'),
+              DsTable(columns: [], rows: []),
+            ],
+          ),
+        ),
+      ),
+    );
+    final context = tester.element(find.byType(DsDateTimePicker));
+    final labels = MaterialLocalizations.of(context);
+    final picker = tier.renderers.dateTimePicker.props;
+    expect(picker.locale, Localizations.localeOf(context));
+    expect(picker.previousMonthTooltip, labels.previousMonthTooltip);
+    expect(picker.nextMonthTooltip, labels.nextMonthTooltip);
+    expect(picker.selectTimeLabel, labels.timePickerDialHelpText);
+    expect(tier.renderers.menu.props.tooltip, labels.showMenuTooltip);
+    expect(
+      tier.renderers.alert.props.dismissTooltip,
+      labels.modalBarrierDismissLabel,
+    );
+    expect(tier.renderers.table.props.loadingLabel, 'Loading rows');
+    await tester.pumpWidget(
+      tier.wrap(
+        const Column(
+          children: [
+            DsMenu(items: [], tooltip: 'Actions'),
+            DsAlert(title: 'Info', dismissTooltip: 'Close'),
+            DsTable(columns: [], rows: [], loadingLabel: 'Fetching'),
+          ],
+        ),
+      ),
+    );
+    expect(tier.renderers.menu.props.tooltip, 'Actions');
+    expect(tier.renderers.alert.props.dismissTooltip, 'Close');
+    expect(tier.renderers.table.props.loadingLabel, 'Fetching');
+  });
 
   testWidgets('read-only retains focus but strips editing and submit actions', (
     tester,

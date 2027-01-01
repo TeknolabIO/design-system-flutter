@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 // Flutter SDK types are required by the v2 API and supported on older SDKs.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 export 'package:ds_tokens/ds_tokens.dart'

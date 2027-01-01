@@ -248,9 +248,9 @@ class DsChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final active = enabled && (onSelected != null || onDeleted != null);
     return _control(
-      enabled: active,
+      enabled: enabled,
+      interactive: onSelected != null || onDeleted != null,
       label: label,
       selected: selected,
       child: DsTierScope.of(context).renderers.chip.build(
@@ -261,9 +261,9 @@ class DsChip extends StatelessWidget {
           tone: tone,
           selected: selected,
           icon: icon,
-          onSelected: active ? onSelected : null,
-          onDeleted: active ? onDeleted : null,
-          enabled: active,
+          onSelected: enabled ? onSelected : null,
+          onDeleted: enabled ? onDeleted : null,
+          enabled: enabled,
         ),
       ),
     );
@@ -313,12 +313,12 @@ class DsDisclosureRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final active = onToggle != null;
     return _control(
-      enabled: active,
+      enabled: true,
+      interactive: onToggle != null,
       label: title,
       expanded: expanded,
-      button: true,
+      button: onToggle != null,
       activate: onToggle,
       child: DsTierScope.of(context).renderers.disclosureRow.build(
         context,
@@ -327,8 +327,8 @@ class DsDisclosureRow extends StatelessWidget {
           expanded: expanded,
           subtitle: subtitle,
           leading: leading,
-          onToggle: active ? onToggle : null,
-          enabled: active,
+          onToggle: onToggle,
+          enabled: true,
         ),
       ),
     );
@@ -362,20 +362,22 @@ class DsMenu extends StatelessWidget {
     super.key,
     required this.items,
     this.icon = Icons.more_horiz,
-    this.tooltip = 'Open menu',
+    this.tooltip,
     this.enabled = true,
   });
   final List<DsMenuItem> items;
   final IconData icon;
-  final String tooltip;
+  final String? tooltip;
   final bool enabled;
 
   @override
   Widget build(BuildContext context) {
+    final resolvedTooltip =
+        tooltip ?? _materialLabels(context)?.showMenuTooltip ?? 'Open menu';
     final active = enabled && items.any((item) => item.onSelected != null);
     return _control(
       enabled: active,
-      label: tooltip,
+      label: resolvedTooltip,
       button: true,
       child: DsTierScope.of(context).renderers.menu.build(
         context,
@@ -393,7 +395,7 @@ class DsMenu extends StatelessWidget {
                     ),
                 ],
           icon: icon,
-          tooltip: tooltip,
+          tooltip: resolvedTooltip,
           enabled: active,
         ),
       ),

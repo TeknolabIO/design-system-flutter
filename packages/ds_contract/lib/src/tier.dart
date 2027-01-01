@@ -94,3 +94,20 @@ class DsApp extends StatelessWidget {
     ),
   );
 }
+
+/// Overrides the app locale for design-system calendars in this subtree.
+class DsLocaleScope extends InheritedWidget {
+  const DsLocaleScope({super.key, required this.locale, required super.child});
+
+  final Locale locale;
+
+  static Locale? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<DsLocaleScope>()?.locale;
+
+  @override
+  bool updateShouldNotify(DsLocaleScope oldWidget) =>
+      locale != oldWidget.locale;
+}
+
+MaterialLocalizations? _materialLabels(BuildContext context) =>
+    Localizations.of<MaterialLocalizations>(context, MaterialLocalizations);

@@ -300,6 +300,7 @@ class DsAlert extends StatelessWidget {
     this.icon,
     this.action,
     this.onDismiss,
+    this.dismissTooltip,
   });
   final String title;
   final String? description;
@@ -307,6 +308,7 @@ class DsAlert extends StatelessWidget {
   final IconData? icon;
   final Widget? action;
   final VoidCallback? onDismiss;
+  final String? dismissTooltip;
 
   @override
   Widget build(BuildContext context) {
@@ -319,6 +321,10 @@ class DsAlert extends StatelessWidget {
         icon: icon,
         action: action,
         onDismiss: onDismiss,
+        dismissTooltip:
+            dismissTooltip ??
+            _materialLabels(context)?.modalBarrierDismissLabel ??
+            'Dismiss',
       ),
     );
   }
@@ -333,6 +339,7 @@ class DsAlertProps {
     required this.icon,
     required this.action,
     required this.onDismiss,
+    required this.dismissTooltip,
   });
   final String title;
   final String? description;
@@ -340,6 +347,7 @@ class DsAlertProps {
   final IconData? icon;
   final Widget? action;
   final VoidCallback? onDismiss;
+  final String dismissTooltip;
 }
 
 abstract interface class DsAlertRenderer {

@@ -5,6 +5,7 @@ part of '../ds_contract.dart';
 Widget _control({
   required Widget child,
   required bool enabled,
+  bool interactive = true,
   String? label,
   String? hint,
   String? disabledValue,
@@ -20,13 +21,6 @@ Widget _control({
   VoidCallback? previous,
   VoidCallback? next,
 }) {
-  if (defaultTargetPlatform == TargetPlatform.android ||
-      defaultTargetPlatform == TargetPlatform.iOS) {
-    child = ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-      child: child,
-    );
-  }
   if (!enabled) {
     child = ExcludeFocus(child: AbsorbPointer(child: child));
   } else if (activate != null || next != null) {
@@ -52,7 +46,7 @@ Widget _control({
       child: child,
     );
   }
-  return Semantics(
+  final semantics = Semantics(
     enabled: enabled,
     button: button,
     checked: checked,
@@ -70,6 +64,50 @@ Widget _control({
     label: enabled ? null : label,
     child: child,
   );
+  if (enabled &&
+      interactive &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS)) {
+    return _TouchTarget(child: semantics);
+  }
+  return semantics;
+}
+
+class _TouchTarget extends SingleChildRenderObjectWidget {
+  const _TouchTarget({required super.child});
+
+  @override
+  RenderProxyBox createRenderObject(BuildContext context) =>
+      _RenderTouchTarget();
+}
+
+class _RenderTouchTarget extends RenderProxyBox {
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (size.contains(position)) {
+      return super.hitTest(result, position: position);
+    }
+    if (size.isEmpty) return false;
+
+    // Ancestors determine the available space. Redirect only the extra
+    // margin to the renderer, preserving the coordinate along long controls.
+    final center = size.center(Offset.zero);
+    final bounds = Rect.fromCenter(
+      center: center,
+      width: size.width < 48 ? 48 : size.width,
+      height: size.height < 48 ? 48 : size.height,
+    );
+    if (!bounds.contains(position)) return false;
+    final target = Offset(
+      position.dx < 0 || position.dx >= size.width ? center.dx : position.dx,
+      position.dy < 0 || position.dy >= size.height ? center.dy : position.dy,
+    );
+    return result.addWithPaintOffset(
+      offset: position - target,
+      position: position,
+      hitTest: (result, local) => super.hitTest(result, position: local),
+    );
+  }
 }
 
 VoidCallback? _move<T>(
