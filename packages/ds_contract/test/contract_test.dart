@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 // Use the same SDK Material types as the contract on older Flutter versions.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart'
-    show MaterialApp, Material, TextField, MaterialLocalizations;
+    show TimeOfDay, MaterialApp, Material, TextField, MaterialLocalizations;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -139,10 +139,14 @@ class _DisclosureRow implements DsDisclosureRowRenderer {
 
 class _DateTimePicker implements DsDateTimePickerRenderer {
   late DsDateTimePickerProps props;
+  int attempts = 0;
   @override
   Widget build(BuildContext context, DsDateTimePickerProps props) {
     this.props = props;
-    return const Text('DateTimePicker');
+    const content = Text('DateTimePicker');
+    if (props.enabled) return content;
+    // Even a renderer that leaves a gesture active must be guarded.
+    return GestureDetector(onTap: () => attempts++, child: content);
   }
 }
 
@@ -389,6 +393,134 @@ void main() {
       }
     },
   );
+
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    testWidgets('adjacent buttons prioritize actual bounds on $platform', (
+      tester,
+    ) async {
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      debugDefaultTargetPlatformOverride = platform;
+      final taps = <String>[];
+      await tester.pumpWidget(
+        tier.wrap(
+          Row(
+            children: [
+              for (final label in ['A', 'B'])
+                DsButton(label: label, onPressed: () => taps.add(label)),
+            ],
+          ),
+        ),
+      );
+      final a = tester.getRect(find.text('A'));
+      final b = tester.getRect(find.text('B'));
+      expect(a.right, b.left);
+      expect(b.center.dx - a.center.dx, lessThan(24));
+      await tester.tapAt(a.center);
+      await tester.tapAt(b.center);
+      await tester.tapAt(a.centerRight - const Offset(1, 0));
+      expect(taps, ['A', 'B', 'A']);
+    });
+  }
+
+  for (final mode in DsDateTimeMode.values) {
+    testWidgets('disabled picker describes $mode without activation', (
+      tester,
+    ) async {
+      final start = DateTime(2026, 4, 5);
+      final end = DateTime(2026, 4, 9);
+      const time = TimeOfDay(hour: 14, minute: 35);
+      var calls = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: tier.wrap(
+            DsDateTimePicker(
+              enabled: false,
+              mode: mode,
+              initialDate: start,
+              initialTime: time,
+              initialRange: DsDateTimeRange(start: start, end: end),
+              selectTimeLabel: 'Appointment time',
+              onDateChanged: (_) => calls++,
+              onRangeChanged: (_) => calls++,
+              onTimeChanged: (_) => calls++,
+            ),
+          ),
+        ),
+      );
+      final picker = find.byType(DsDateTimePicker);
+      final labels = MaterialLocalizations.of(tester.element(picker));
+      final (label, value) = switch (mode) {
+        DsDateTimeMode.date => (
+          labels.datePickerHelpText,
+          labels.formatFullDate(start),
+        ),
+        DsDateTimeMode.time => (
+          'Appointment time',
+          labels.formatTimeOfDay(time),
+        ),
+        DsDateTimeMode.range => (
+          labels.dateRangePickerHelpText,
+          '${labels.formatFullDate(start)} – ${labels.formatFullDate(end)}',
+        ),
+      };
+      expect(
+        tester.getSemantics(picker),
+        isSemantics(
+          label: label,
+          value: value,
+          hasEnabledState: true,
+          isEnabled: false,
+          hasTapAction: false,
+        ),
+      );
+      final props = tier.renderers.dateTimePicker.props;
+      expect(props.onDateChanged, isNull);
+      expect(props.onTimeChanged, isNull);
+      expect(props.onRangeChanged, isNull);
+      await tester.tap(picker);
+      expect(tier.renderers.dateTimePicker.attempts, 0);
+      expect(calls, 0);
+    });
+  }
+
+  for (final obscure in [false, true]) {
+    testWidgets('disabled field follows controller with obscureText=$obscure', (
+      tester,
+    ) async {
+      final controller = TextEditingController(text: 'Old');
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Material(
+            child: tier.wrap(
+              DsTextField(
+                label: 'Name',
+                enabled: false,
+                controller: controller,
+                obscureText: obscure,
+              ),
+            ),
+          ),
+        ),
+      );
+      void checkValue(String text) {
+        expect(
+          tester.getSemantics(find.byType(DsTextField)),
+          isSemantics(
+            label: 'Name',
+            value: obscure ? '' : text,
+            isEnabled: false,
+            hasSetTextAction: false,
+          ),
+        );
+      }
+
+      checkValue('Old');
+      controller.text = 'New';
+      await tester.pumpAndSettle();
+      checkValue('New');
+    });
+  }
 
   testWidgets('picker resolves scope, widget locale and label overrides', (
     tester,

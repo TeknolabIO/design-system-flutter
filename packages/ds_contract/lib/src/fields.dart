@@ -45,36 +45,44 @@ class DsTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _control(
+    final field = DsTierScope.of(context).renderers.textField.build(
+      context,
+      DsTextFieldProps(
+        label: label,
+        controller: controller,
+        hint: hint,
+        helper: helper,
+        errorText: errorText,
+        obscureText: obscureText,
+        keyboardType: keyboardType,
+        onSubmitted: enabled && !readOnly ? onSubmitted : null,
+        onChanged: enabled && !readOnly ? onChanged : null,
+        suffix: suffix,
+        prefixIcon: prefixIcon,
+        autofillHints: autofillHints,
+        enabled: enabled,
+        readOnly: readOnly,
+        minLines: minLines,
+        maxLines: maxLines,
+        textInputAction: textInputAction,
+        style: style,
+        variant: variant,
+      ),
+    );
+    Widget wrap(String? value) => _control(
       enabled: enabled,
       label: label,
       readOnly: readOnly,
-      disabledValue: obscureText ? null : controller?.text,
+      disabledValue: value,
       hint: errorText,
-      child: DsTierScope.of(context).renderers.textField.build(
-        context,
-        DsTextFieldProps(
-          label: label,
-          controller: controller,
-          hint: hint,
-          helper: helper,
-          errorText: errorText,
-          obscureText: obscureText,
-          keyboardType: keyboardType,
-          onSubmitted: enabled && !readOnly ? onSubmitted : null,
-          onChanged: enabled && !readOnly ? onChanged : null,
-          suffix: suffix,
-          prefixIcon: prefixIcon,
-          autofillHints: autofillHints,
-          enabled: enabled,
-          readOnly: readOnly,
-          minLines: minLines,
-          maxLines: maxLines,
-          textInputAction: textInputAction,
-          style: style,
-          variant: variant,
-        ),
-      ),
+      child: field,
+    );
+
+    final source = controller;
+    if (enabled || obscureText || source == null) return wrap(null);
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: source,
+      builder: (context, value, child) => wrap(value.text),
     );
   }
 }
@@ -410,7 +418,13 @@ class DsDateTimePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final labels = _materialLabels(context);
+    final material = _materialLabels(context);
+    final labels = material ?? const DefaultMaterialLocalizations();
+    final timeLabel =
+        selectTimeLabel ?? material?.timePickerDialHelpText ?? 'Select Time';
+    final range = initialRange;
+    final time = initialTime;
+    final date = initialDate;
     final interactive = switch (mode) {
       DsDateTimeMode.date => onDateChanged != null,
       DsDateTimeMode.time => onTimeChanged != null,
@@ -419,6 +433,30 @@ class DsDateTimePicker extends StatelessWidget {
     return _control(
       enabled: enabled,
       interactive: interactive,
+      label: switch (mode) {
+        DsDateTimeMode.date => labels.datePickerHelpText,
+        DsDateTimeMode.time => timeLabel,
+        DsDateTimeMode.range => labels.dateRangePickerHelpText,
+      },
+      disabledValue: enabled
+          ? null
+          : switch (mode) {
+              DsDateTimeMode.date =>
+                date == null ? null : labels.formatFullDate(date),
+              DsDateTimeMode.time =>
+                time == null
+                    ? null
+                    : labels.formatTimeOfDay(
+                        time,
+                        alwaysUse24HourFormat:
+                            MediaQuery.maybeAlwaysUse24HourFormatOf(context) ??
+                            false,
+                      ),
+              DsDateTimeMode.range =>
+                range == null
+                    ? null
+                    : '${labels.formatFullDate(range.start)} – ${labels.formatFullDate(range.end)}',
+            },
       child: DsTierScope.of(context).renderers.dateTimePicker.build(
         context,
         DsDateTimePickerProps(
@@ -438,14 +476,11 @@ class DsDateTimePicker extends StatelessWidget {
               const Locale('en', 'US'),
           previousMonthTooltip:
               previousMonthTooltip ??
-              labels?.previousMonthTooltip ??
+              material?.previousMonthTooltip ??
               'Previous month',
           nextMonthTooltip:
-              nextMonthTooltip ?? labels?.nextMonthTooltip ?? 'Next month',
-          selectTimeLabel:
-              selectTimeLabel ??
-              labels?.timePickerDialHelpText ??
-              'Select Time',
+              nextMonthTooltip ?? material?.nextMonthTooltip ?? 'Next month',
+          selectTimeLabel: timeLabel,
           selectedLabelBuilder:
               selectedLabelBuilder ?? (date) => 'Selected: $date',
           rangeStartLabelBuilder:

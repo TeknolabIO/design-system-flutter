@@ -98,6 +98,25 @@ class _RenderTouchTarget extends RenderProxyBox {
       height: size.height < 48 ? 48 : size.height,
     );
     if (!bounds.contains(position)) return false;
+    // A parent can visit us before the sibling under the pointer. Yield
+    // expanded hits to actual sibling bounds, independent of paint order.
+    final container = parent;
+    if (container is RenderBox) {
+      final point = localToGlobal(position, ancestor: container);
+      var overSibling = false;
+      container.visitChildren((sibling) {
+        if (overSibling ||
+            sibling == this ||
+            sibling is! RenderBox ||
+            !sibling.hasSize) {
+          return;
+        }
+        final local = sibling.globalToLocal(point, ancestor: container);
+        overSibling = sibling.size.contains(local);
+      });
+      if (overSibling) return false;
+    }
+
     final target = Offset(
       position.dx < 0 || position.dx >= size.width ? center.dx : position.dx,
       position.dy < 0 || position.dy >= size.height ? center.dy : position.dy,
