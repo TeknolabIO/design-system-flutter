@@ -86,15 +86,14 @@ class _Field implements DsTextFieldRenderer {
   @override
   Widget build(BuildContext context, DsTextFieldProps props) {
     this.props = props;
-    if (props.controller != null) {
-      return TextField(
-        controller: props.controller,
-        enabled: props.enabled,
-        readOnly: props.readOnly,
-        onChanged: props.onChanged,
-      );
-    }
-    return const Focus(autofocus: true, child: SizedBox());
+    return TextField(
+      controller: props.controller,
+      obscureText: props.obscureText,
+      enabled: props.enabled,
+      readOnly: props.readOnly,
+      onChanged: props.onChanged,
+      onSubmitted: props.onSubmitted,
+    );
   }
 }
 
@@ -360,6 +359,48 @@ void main() {
   });
 
   testWidgets(
+    'disabled field follows controller handoffs without taking ownership',
+    (tester) async {
+      final external = TextEditingController(text: 'Ada');
+      addTearDown(external.dispose);
+      Future<void> show(
+        TextEditingController? controller,
+        String expected,
+      ) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Material(
+              child: tier.wrap(
+                DsTextField(
+                  label: 'Name',
+                  controller: controller,
+                  enabled: false,
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(
+          tester
+              .widget<EditableText>(find.byType(EditableText))
+              .controller
+              .text,
+          expected,
+        );
+        expect(tester.getSemantics(find.byType(DsTextField)).value, expected);
+      }
+
+      await show(null, '');
+      await show(external, 'Ada');
+      await show(null, 'Ada');
+      external.text = 'Grace';
+      await tester.pump();
+      expect(tester.getSemantics(find.byType(DsTextField)).value, 'Ada');
+      await show(external, 'Grace');
+    },
+  );
+
+  testWidgets(
     'touch platforms expand hits without resizing the button or text',
     (tester) async {
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
@@ -395,6 +436,84 @@ void main() {
   );
 
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    for (final obscure in [false, true]) {
+      testWidgets(
+        'controller-free field survives disabling on $platform (obscure=$obscure)',
+        (tester) async {
+          addTearDown(() => debugDefaultTargetPlatformOverride = null);
+          debugDefaultTargetPlatformOverride = platform;
+          final changes = <String>[];
+          Widget field(bool enabled) => MaterialApp(
+            home: Material(
+              child: tier.wrap(
+                DsTextField(
+                  label: 'Name',
+                  enabled: enabled,
+                  obscureText: obscure,
+                  onChanged: changes.add,
+                ),
+              ),
+            ),
+          );
+          await tester.pumpWidget(field(true));
+          final editable = find.byType(EditableText);
+          await tester.enterText(editable, 'Ada');
+          final state = tester.state<EditableTextState>(editable);
+          await tester.pumpWidget(field(false));
+          await tester.pumpAndSettle();
+          expect(tester.widget<EditableText>(editable).controller.text, 'Ada');
+          expect(tester.state(editable), same(state));
+          expect(
+            tester.getSemantics(find.byType(DsTextField)),
+            isSemantics(
+              label: 'Name',
+              value: obscure ? '' : 'Ada',
+              isEnabled: false,
+              hasTapAction: false,
+              hasSetTextAction: false,
+            ),
+          );
+          await tester.tapAt(tester.getCenter(editable));
+          await tester.pump();
+          expect(
+            tester.widget<EditableText>(editable).focusNode.hasFocus,
+            isFalse,
+          );
+          expect(changes, ['Ada']);
+          await tester.pumpWidget(field(true));
+          expect(tester.state(editable), same(state));
+          expect(tester.widget<EditableText>(editable).controller.text, 'Ada');
+          await tester.enterText(editable, 'Grace');
+          expect(changes, ['Ada', 'Grace']);
+        },
+      );
+    }
+
+    testWidgets('empty siblings allow expanded hits on $platform', (
+      tester,
+    ) async {
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      debugDefaultTargetPlatformOverride = platform;
+      var calls = 0;
+      await tester.pumpWidget(
+        tier.wrap(
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox.square(dimension: 60),
+              DsButton(label: 'A', onPressed: () => calls++),
+              const SizedBox.square(dimension: 60),
+            ],
+          ),
+        ),
+      );
+      final center = tester.getCenter(find.text('A'));
+      for (final dx in [0.0, -23.0, 23.0, 25.0]) {
+        await tester.tapAt(center + Offset(dx, 0));
+      }
+      expect(calls, 3);
+    });
+
     testWidgets('adjacent buttons prioritize actual bounds on $platform', (
       tester,
     ) async {
@@ -637,15 +756,20 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      tier.wrap(
-        DsTextField(
-          label: 'Name',
-          readOnly: true,
-          onChanged: (_) => fail('Changed'),
-          onSubmitted: (_) => fail('Submitted'),
+      MaterialApp(
+        home: Material(
+          child: tier.wrap(
+            DsTextField(
+              label: 'Name',
+              readOnly: true,
+              onChanged: (_) => fail('Changed'),
+              onSubmitted: (_) => fail('Submitted'),
+            ),
+          ),
         ),
       ),
     );
+    await tester.tap(find.byType(TextField));
     await tester.pump();
     final props = tier.renderers.textField.props;
     expect(props.enabled, isTrue);
@@ -654,7 +778,10 @@ void main() {
     expect(props.onSubmitted, isNull);
     expect(props.style, DsFieldStyle.outlined);
     expect(props.variant, DsFieldVariant.outline);
-    expect(Focus.of(tester.element(find.byType(SizedBox))).hasFocus, isTrue);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+      isTrue,
+    );
   });
 
   testWidgets('select preserves typed options and normalizes disabled state', (

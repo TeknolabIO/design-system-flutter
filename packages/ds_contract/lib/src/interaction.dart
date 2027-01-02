@@ -99,7 +99,8 @@ class _RenderTouchTarget extends RenderProxyBox {
     );
     if (!bounds.contains(position)) return false;
     // A parent can visit us before the sibling under the pointer. Yield
-    // expanded hits to actual sibling bounds, independent of paint order.
+    // only to real hits. Probe within bounds to avoid recursively testing
+    // adjacent expanded margins, and keep the probe out of the event path.
     final container = parent;
     if (container is RenderBox) {
       final point = localToGlobal(position, ancestor: container);
@@ -112,7 +113,9 @@ class _RenderTouchTarget extends RenderProxyBox {
           return;
         }
         final local = sibling.globalToLocal(point, ancestor: container);
-        overSibling = sibling.size.contains(local);
+        overSibling =
+            sibling.size.contains(local) &&
+            sibling.hitTest(BoxHitTestResult(), position: local);
       });
       if (overSibling) return false;
     }

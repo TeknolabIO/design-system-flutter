@@ -45,11 +45,19 @@ class DsTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return _FieldEditor(field: this);
+  }
+
+  Widget _buildEditor(
+    BuildContext context,
+    TextEditingController source,
+    Key key,
+  ) {
     final field = DsTierScope.of(context).renderers.textField.build(
       context,
       DsTextFieldProps(
         label: label,
-        controller: controller,
+        controller: source,
         hint: hint,
         helper: helper,
         errorText: errorText,
@@ -75,15 +83,54 @@ class DsTextField extends StatelessWidget {
       readOnly: readOnly,
       disabledValue: value,
       hint: errorText,
-      child: field,
+      child: KeyedSubtree(key: key, child: field),
     );
 
-    final source = controller;
-    if (enabled || obscureText || source == null) return wrap(null);
+    if (enabled || obscureText) return wrap(null);
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: source,
       builder: (context, value, child) => wrap(value.text),
     );
+  }
+}
+
+class _FieldEditor extends StatefulWidget {
+  const _FieldEditor({required this.field});
+
+  final DsTextField field;
+
+  @override
+  State<_FieldEditor> createState() => _FieldEditorState();
+}
+
+class _FieldEditorState extends State<_FieldEditor> {
+  // Reparent the same renderer when focus, pointer and touch guards change.
+  final _editorKey = GlobalKey();
+  TextEditingController? _local;
+
+  @override
+  void didUpdateWidget(_FieldEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final previous = oldWidget.field.controller;
+    if (previous != null && widget.field.controller == null) {
+      _local = TextEditingController.fromValue(previous.value);
+    } else if (widget.field.controller != null) {
+      _local?.dispose();
+      _local = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _local?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final source =
+        widget.field.controller ?? (_local ??= TextEditingController());
+    return widget.field._buildEditor(context, source, _editorKey);
   }
 }
 
