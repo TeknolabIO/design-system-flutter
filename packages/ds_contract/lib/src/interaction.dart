@@ -98,9 +98,8 @@ class _RenderTouchTarget extends RenderProxyBox {
       height: size.height < 48 ? 48 : size.height,
     );
     if (!bounds.contains(position)) return false;
-    // A parent can visit us before the sibling under the pointer. Yield
-    // only to real hits. Probe within bounds to avoid recursively testing
-    // adjacent expanded margins, and keep the probe out of the event path.
+    // A parent can visit us before the control under the pointer. Probe
+    // only within sibling bounds so adjacent margins don't test each other.
     final container = parent;
     if (container is RenderBox) {
       final point = localToGlobal(position, ancestor: container);
@@ -113,9 +112,20 @@ class _RenderTouchTarget extends RenderProxyBox {
           return;
         }
         final local = sibling.globalToLocal(point, ancestor: container);
-        overSibling =
-            sibling.size.contains(local) &&
-            sibling.hitTest(BoxHitTestResult(), position: local);
+        if (!sibling.size.contains(local)) return;
+        final probe = BoxHitTestResult();
+        if (!sibling.hitTest(probe, position: local)) return;
+
+        // Painted backgrounds can report a hit without handling input.
+        // Respect gesture listeners and controls, including disabled ones
+        // whose AbsorbPointer hides the renderer's listener.
+        overSibling = probe.path.any((entry) {
+          final target = entry.target;
+          return target is RenderPointerListener ||
+              target is _RenderTouchTarget ||
+              (target is RenderSemanticsAnnotations &&
+                  target.properties.enabled != null);
+        });
       });
       if (overSibling) return false;
     }

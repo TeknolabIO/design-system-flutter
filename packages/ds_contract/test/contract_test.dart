@@ -489,6 +489,37 @@ void main() {
       );
     }
 
+    testWidgets('painted backgrounds allow expanded hits on $platform', (
+      tester,
+    ) async {
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      debugDefaultTargetPlatformOverride = platform;
+      var calls = 0;
+      await tester.pumpWidget(
+        tier.wrap(
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              const SizedBox.square(
+                dimension: 100,
+                child: ColoredBox(color: Color(0xFFFFFFFF)),
+              ),
+              DsButton(label: 'A', onPressed: () => calls++),
+            ],
+          ),
+        ),
+      );
+      final button = find.byType(DsButton);
+      expect(tester.getSize(button), tester.getSize(find.text('A')));
+      final center = tester.getCenter(button);
+      for (final dx in [0.0, -23.0, 23.0]) {
+        await tester.tapAt(center + Offset(dx, 0));
+      }
+      expect(calls, 3);
+      await tester.tapAt(center + const Offset(25, 0));
+      expect(calls, 3);
+    });
+
     testWidgets('empty siblings allow expanded hits on $platform', (
       tester,
     ) async {
@@ -513,6 +544,35 @@ void main() {
       }
       expect(calls, 3);
     });
+
+    testWidgets(
+      'expanded hits respect native and disabled controls on $platform',
+      (tester) async {
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        debugDefaultTargetPlatformOverride = platform;
+        final taps = <String>[];
+        await tester.pumpWidget(
+          tier.wrap(
+            Row(
+              children: [
+                GestureDetector(
+                  onTap: () => taps.add('A'),
+                  child: const Text('A'),
+                ),
+                const DsButton(label: 'B'),
+                DsButton(label: 'C', onPressed: () => taps.add('C')),
+              ],
+            ),
+          ),
+        );
+        final a = tester.getRect(find.text('A'));
+        final insideA = a.centerRight - const Offset(1, 0);
+        expect(tester.getCenter(find.text('C')).dx - insideA.dx, lessThan(24));
+        await tester.tapAt(insideA);
+        await tester.tapAt(tester.getCenter(find.text('B')));
+        expect(taps, ['A']);
+      },
+    );
 
     testWidgets('adjacent buttons prioritize actual bounds on $platform', (
       tester,
